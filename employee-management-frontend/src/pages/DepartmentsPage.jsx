@@ -1,0 +1,466 @@
+import { useState, useMemo, useCallback } from 'react';
+import {
+  Building2, CheckCircle, XCircle, Users, Plus,
+  Search, RotateCcw, AlertTriangle, X,
+  BarChart2, SlidersHorizontal,
+} from 'lucide-react';
+import { EMPLOYEES } from '../data/employeeData';
+import { INITIAL_DEPARTMENTS, nextDeptId, getManagerEmployees } from '../data/departmentData';
+import DeptTable      from '../components/departments/DeptTable';
+import DeptModal      from '../components/departments/DeptModal';
+import DeptViewDrawer from '../components/departments/DeptViewDrawer';
+import styles         from './DepartmentsPage.module.css';
+
+// ─── Filter helpers ───────────────────────────────────────────────────────────
+const DEFAULT_FILTERS = { search: '', status: '', managerId: '', sortBy: 'name' };
+
+function countActiveFilters(f) {
+  let n = 0;
+  if (f.search)     n++;
+  if (f.status)     n++;
+  if (f.managerId)  n++;
+  if (f.sortBy !== 'name') n++;
+  return n;
+}
+
+function applyFilters(depts, f, employees) {
+  let list = [...depts];
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    list = list.filter((d) =>
+      d.name.toLowerCase().includes(q) || d.id.toLowerCase().includes(q)
+    );
+  }
+  if (f.status)    list = list.filter((d) => d.status === f.status);
+  if (f.managerId) list = list.filter((d) => d.managerId === f.managerId);
+  const empCount = (name) => employees.filter((e) => e.department === name).length;
+  list.sort((a, b) => {
+    if (f.sortBy === 'employeeCount') return empCount(b.name) - empCount(a.name);
+    if (f.sortBy === 'createdDate')   return new Date(a.createdDate) - new Date(b.createdDate);
+    return a.name.localeCompare(b.name);
+  });
+  return list;
+}
+
+// ─── Statistics bar (inline, identical pattern to Employees page) ────────────
+function StatsBar({ open, departments, employees, onClose }) {
+  if (!open) return null;
+
+  const total    = departments.length;
+  const active   = departments.filter((d) => d.status === 'Active').length;
+  const inactive = departments.filter((d) => d.status === 'Inactive').length;
+  const empTotal = employees.length;
+
+  const ITEMS = [
+    { icon: Building2,   label: 'Total Departments',    value: total,    color: '#4f46e5' },
+    { icon: CheckCircle, label: 'Active Departments',   value: active,   color: '#10b981' },
+    { icon: XCircle,     label: 'Inactive Departments', value: inactive, color: '#ef4444' },
+    { icon: Users,       label: 'Total Employees',      value: empTotal, color: '#f59e0b' },
+  ];
+
+  return (
+    <div className={styles.statsBar} role="region" aria-label="Department statistics">
+      <div className={styles.statsItems}>
+        {ITEMS.map(({ icon: Icon, label, value, color }, idx) => (
+          <div key={label} className={styles.statsItem}>
+            {idx > 0 && <span className={styles.statsDivider} />}
+            <div className={styles.statsIconWrap} style={{ '--sc': color }}>
+              <Icon size={18} />
+            </div>
+            <div className={styles.statsText}>
+              <span className={styles.statsValue} style={{ color }}>{value}</span>
+              <span className={styles.statsLabel}>{label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button className={styles.statsCloseBtn} onClick={onClose} aria-label="Close statistics">
+        <X size={15} />
+      </button>
+    </div>
+  );
+}
+
+// ─── Filter popup ─────────────────────────────────────────────────────────────
+function FilterModal({ open, pending, onChange, onApply, onReset, onClose, managerOptions }) {
+  if (!open) return null;
+
+  function set(key, val) { onChange({ ...pending, [key]: val }); }
+
+  function handleApply() { onApply(); onClose(); }
+  function handleReset()  { onReset(); }
+
+  const activeCount = countActiveFilters(pending);
+
+  return (
+    <div className={styles.filterOverlay} onClick={onClose}>
+      <div className={styles.filterModal} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        {/* Header */}
+        <div className={styles.filterModalHeader}>
+          <div className={styles.filterModalHeaderLeft}>
+            <div className={styles.filterModalHeaderIcon}><SlidersHorizontal size={16} /></div>
+            <div>
+              <h2 className={styles.filterModalTitle}>Filter Departments</h2>
+              <p className={styles.filterModalSubtitle}>
+                {activeCount > 0 ? `${activeCount} filter${activeCount > 1 ? 's' : ''} active` : 'No filters applied'}
+              </p>
+            </div>
+          </div>
+          <button className={styles.filterModalCloseBtn} onClick={onClose} aria-label="Close filters">
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className={styles.filterBody}>
+
+          {/* Search */}
+          <div className={styles.filterField}>
+            <label className={styles.filterLabel}>Search</label>
+            <div className={styles.searchWrap}>
+              <Search size={14} className={styles.searchIcon} />
+              <input
+                className={styles.searchInput}
+                type="text"
+                placeholder="Department name or ID…"
+                value={pending.search}
+                onChange={(e) => set('search', e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Status */}
+          <div className={styles.filterField}>
+            <label className={styles.filterLabel}>Department Status</label>
+            <select className={styles.filterSelect} value={pending.status} onChange={(e) => set('status', e.target.value)}>
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+          {/* Manager */}
+          <div className={styles.filterField}>
+            <label className={styles.filterLabel}>Department Manager</label>
+            <select className={styles.filterSelect} value={pending.managerId} onChange={(e) => set('managerId', e.target.value)}>
+              <option value="">All Managers</option>
+              {managerOptions.map((e) => (
+                <option key={e.id} value={e.id}>{e.name} — {e.designation}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sort */}
+          <div className={styles.filterField}>
+            <label className={styles.filterLabel}>Sort By</label>
+            <select className={styles.filterSelect} value={pending.sortBy} onChange={(e) => set('sortBy', e.target.value)}>
+              <option value="name">Department Name</option>
+              <option value="employeeCount">Employee Count</option>
+              <option value="createdDate">Created Date</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className={styles.filterFooter}>
+          <button className={styles.filterResetBtn} onClick={handleReset}>
+            <RotateCcw size={14} />
+            Reset Filters
+          </button>
+          <div className={styles.filterFooterRight}>
+            <button className={styles.filterCancelBtn} onClick={onClose}>Cancel</button>
+            <button className={styles.filterApplyBtn} onClick={handleApply}>
+              Apply Filters
+              {activeCount > 0 && (
+                <span className={styles.applyBadge}>{activeCount}</span>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Delete-guard dialog ──────────────────────────────────────────────────────
+function DeleteDialog({ open, departments, deleteIds, employees, onConfirm, onCancel }) {
+  if (!open || !deleteIds) return null;
+
+  const targets      = departments.filter((d) => deleteIds.includes(d.id));
+  const hasEmployees = targets.some((d) => employees.some((e) => e.department === d.name));
+  const names        = targets.map((d) => d.name).join(', ');
+
+  if (hasEmployees) {
+    return (
+      <div className={styles.dlgOverlay} onClick={onCancel}>
+        <div className={styles.dlg} onClick={(e) => e.stopPropagation()} role="alertdialog">
+          <div className={styles.dlgIconWarn}><AlertTriangle size={22} /></div>
+          <button className={styles.dlgClose} onClick={onCancel}><X size={15} /></button>
+          <h2 className={styles.dlgTitle}>Cannot Delete Department</h2>
+          <p className={styles.dlgMsg}>
+            <strong>{names}</strong> {targets.length > 1 ? 'have' : 'has'} employees assigned.
+            Please reassign all employees to another department before deleting.
+          </p>
+          <div className={styles.dlgActions}>
+            <button className={styles.dlgOk} onClick={onCancel}>OK, Got it</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.dlgOverlay} onClick={onCancel}>
+      <div className={styles.dlg} onClick={(e) => e.stopPropagation()} role="alertdialog">
+        <div className={styles.dlgIconDanger}><AlertTriangle size={22} /></div>
+        <button className={styles.dlgClose} onClick={onCancel}><X size={15} /></button>
+        <h2 className={styles.dlgTitle}>
+          {deleteIds.length > 1 ? `Delete ${deleteIds.length} departments?` : 'Delete department?'}
+        </h2>
+        <p className={styles.dlgMsg}>
+          You are about to permanently delete <strong>{names}</strong>. This action cannot be undone.
+        </p>
+        <div className={styles.dlgActions}>
+          <button className={styles.dlgCancel} onClick={onCancel}>Cancel</button>
+          <button className={styles.dlgDelete} onClick={onConfirm}>Delete</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+export default function DepartmentsPage() {
+  const [departments, setDepartments] = useState(INITIAL_DEPARTMENTS);
+  const [employees]                   = useState(EMPLOYEES);
+
+  // applied filters drive the table; pending filters live in the popup
+  const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS);
+  const [pendingFilters, setPendingFilters] = useState(DEFAULT_FILTERS);
+
+  const [page, setPage]         = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+  const [selected, setSelected] = useState(new Set());
+
+  // popup / modal / drawer open states
+  const [statsOpen,  setStatsOpen]  = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [modalOpen,  setModalOpen]  = useState(false);
+  const [modalMode,  setModalMode]  = useState('add');
+  const [editTarget, setEditTarget] = useState(null);
+  const [viewTarget, setViewTarget] = useState(null);
+  const [deleteIds,  setDeleteIds]  = useState(null);
+
+  // ── Derived ──────────────────────────────────────────────────────────────
+  const filtered = useMemo(
+    () => applyFilters(departments, appliedFilters, employees),
+    [departments, appliedFilters, employees]
+  );
+  const pageRows = useMemo(
+    () => filtered.slice((page - 1) * pageSize, page * pageSize),
+    [filtered, page, pageSize]
+  );
+  const summary = useMemo(() => ({
+    total:    departments.length,
+    active:   departments.filter((d) => d.status === 'Active').length,
+    inactive: departments.filter((d) => d.status === 'Inactive').length,
+    empTotal: employees.length,
+  }), [departments, employees]);
+
+  // managers only — designation-based, consistent with DeptModal
+  const managerOptions = useMemo(
+    () => getManagerEmployees(employees, departments),
+    [employees, departments]
+  );
+
+  const activeFilterCount = countActiveFilters(appliedFilters);
+
+  // ── Filter handlers ───────────────────────────────────────────────────────
+  function handleApply() {
+    setAppliedFilters(pendingFilters);
+    setPage(1);
+    setSelected(new Set());
+  }
+  function handleReset() {
+    setPendingFilters(DEFAULT_FILTERS);
+    setAppliedFilters(DEFAULT_FILTERS);
+    setPage(1);
+    setSelected(new Set());
+  }
+
+  // ── Selection ────────────────────────────────────────────────────────────
+  function handleSelectAll(checked) {
+    setSelected(checked ? new Set(pageRows.map((r) => r.id)) : new Set());
+  }
+  function handleSelectOne(id, checked) {
+    setSelected((prev) => {
+      const n = new Set(prev);
+      checked ? n.add(id) : n.delete(id);
+      return n;
+    });
+  }
+
+  // ── Pagination ────────────────────────────────────────────────────────────
+  function handlePageChange(p)     { setPage(p);    setSelected(new Set()); }
+  function handlePageSizeChange(n) { setPageSize(n); setPage(1); setSelected(new Set()); }
+
+  // ── CRUD ──────────────────────────────────────────────────────────────────
+  const handleSave = useCallback((form) => {
+    setDepartments((prev) => {
+      if (modalMode === 'edit' && editTarget) {
+        return prev.map((d) => d.id === editTarget.id ? { ...d, ...form } : d);
+      }
+      return [...prev, {
+        ...form,
+        id:          nextDeptId(prev),
+        createdDate: new Date().toISOString().slice(0, 10),
+      }];
+    });
+  }, [modalMode, editTarget]);
+
+  function handleDeleteConfirm() {
+    setDepartments((prev) => prev.filter((d) => !deleteIds.includes(d.id)));
+    setSelected((prev) => {
+      const n = new Set(prev);
+      deleteIds.forEach((id) => n.delete(id));
+      return n;
+    });
+    setDeleteIds(null);
+  }
+
+  function openAdd()       { setModalMode('add');  setEditTarget(null); setModalOpen(true); }
+  function openEdit(dept)  { setModalMode('edit'); setEditTarget(dept); setModalOpen(true); }
+
+  // ── Popup toggles (mirror Employees page pattern) ─────────────────────────
+  function toggleStats()  { setStatsOpen((o) => !o); setFilterOpen(false); }
+  function toggleFilter() { setFilterOpen((o) => !o); setStatsOpen(false); }
+
+  return (
+    <div className={styles.page}>
+
+      {/* ── Page header ── */}
+      <div className={styles.pageHeader}>
+        <div className={styles.pageHeading}>
+          <h2 className={styles.pageTitle}>Department Management</h2>
+          <p className={styles.pageSubtitle}>
+            Manage departments, department managers, locations, and employee distribution.
+          </p>
+        </div>
+
+        <div className={styles.headerActions}>
+          {/* Statistics icon button */}
+          <button
+            className={`${styles.iconBtn} ${statsOpen ? styles.iconBtnActive : ''}`}
+            onClick={toggleStats}
+            title="Department Statistics"
+            aria-label="Open department statistics"
+          >
+            <BarChart2 size={18} />
+          </button>
+
+          {/* Filter icon button */}
+          <button
+            className={`${styles.iconBtn} ${filterOpen ? styles.iconBtnActive : ''}`}
+            onClick={toggleFilter}
+            title="Filter Departments"
+            aria-label="Open filter panel"
+          >
+            <SlidersHorizontal size={18} />
+            {activeFilterCount > 0 && (
+              <span className={styles.iconBtnBadge}>{activeFilterCount}</span>
+            )}
+          </button>
+
+          {/* Add Department */}
+          <button className={styles.addBtn} onClick={openAdd}>
+            <Plus size={16} />
+            Add Department
+          </button>
+        </div>
+      </div>
+
+      {/* ── Stats bar (inline, below header) ── */}
+      <StatsBar
+        open={statsOpen}
+        departments={departments}
+        employees={employees}
+        onClose={() => setStatsOpen(false)}
+      />
+
+      {/* ── Active filter strip (shown when filters are applied) ── */}
+      {activeFilterCount > 0 && (
+        <div className={styles.filterStrip}>
+          <span className={styles.filterStripText}>
+            <SlidersHorizontal size={13} />
+            {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
+            &mdash; showing <strong>{filtered.length}</strong> of <strong>{departments.length}</strong> departments
+          </span>
+          <button className={styles.filterStripClear} onClick={handleReset}>
+            Clear all filters
+          </button>
+        </div>
+      )}
+
+      {/* ── Department table ── */}
+      <DeptTable
+        rows={pageRows}
+        page={page}
+        pageSize={pageSize}
+        totalRows={filtered.length}
+        selected={selected}
+        employees={employees}
+        onSelectAll={handleSelectAll}
+        onSelectOne={handleSelectOne}
+        onView={(dept) => setViewTarget(dept)}
+        onEdit={openEdit}
+        onDelete={(ids) => setDeleteIds(ids)}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+      />
+
+      {/* ── Filter popup ── */}
+      <FilterModal
+        open={filterOpen}
+        pending={pendingFilters}
+        onChange={setPendingFilters}
+        onApply={handleApply}
+        onReset={handleReset}
+        onClose={() => setFilterOpen(false)}
+        managerOptions={managerOptions}
+      />
+
+      {/* ── Add / Edit modal ── */}
+      <DeptModal
+        open={modalOpen}
+        mode={modalMode}
+        department={editTarget}
+        employees={employees}
+        onClose={() => setModalOpen(false)}
+        onSave={handleSave}
+      />
+
+      {/* ── View drawer ── */}
+      <DeptViewDrawer
+        department={viewTarget}
+        managerName={
+          viewTarget
+            ? (employees.find((e) => e.id === viewTarget.managerId)?.name ?? '—')
+            : null
+        }
+        employees={employees}
+        onClose={() => setViewTarget(null)}
+        onEdit={(dept) => { setViewTarget(null); openEdit(dept); }}
+      />
+
+      {/* ── Delete dialog ── */}
+      <DeleteDialog
+        open={!!deleteIds}
+        departments={departments}
+        deleteIds={deleteIds}
+        employees={employees}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeleteIds(null)}
+      />
+    </div>
+  );
+}
