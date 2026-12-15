@@ -137,35 +137,52 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
 
           <div className={styles.divider} />
 
-          {/* Status — checkboxes */}
+          {/* Status — radio buttons (single selection) */}
           <section className={styles.section}>
             <label className={styles.sectionLabel}>Employee Status</label>
-            <div className={styles.chipGroup}>
+            <div className={styles.statusRadioGroup}>
+
+              {/* "All Statuses" clears the filter */}
+              <label
+                className={`${styles.statusRadio} ${filters.statuses.length === 0 ? styles.statusRadioActive : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="drawer-status"
+                  value=""
+                  checked={filters.statuses.length === 0}
+                  onChange={() => set('statuses', [])}
+                  className={styles.hiddenInput}
+                />
+                <span className={styles.statusRadioDot} />
+                All Statuses
+              </label>
+
               {STATUSES.map((s) => {
-                const checked = filters.statuses.includes(s);
+                const checked = filters.statuses.length === 1 && filters.statuses[0] === s;
                 return (
                   <label
                     key={s}
-                    className={`${styles.chip} ${styles[`status${s.replace(' ', '')}`]} ${checked ? styles.chipActive : ''}`}
+                    className={`
+                      ${styles.statusRadio}
+                      ${styles[`statusColor${s.replace(' ', '')}`]}
+                      ${checked ? styles.statusRadioActive : ''}
+                    `.trim()}
                   >
                     <input
-                      type="checkbox"
+                      type="radio"
+                      name="drawer-status"
+                      value={s}
                       checked={checked}
-                      onChange={() => {
-                        const next = checked
-                          ? filters.statuses.filter((x) => x !== s)
-                          : [...filters.statuses, s];
-                        set('statuses', next);
-                      }}
+                      onChange={() => set('statuses', [s])}
                       className={styles.hiddenInput}
                     />
-                    <span className={`${styles.checkBox} ${checked ? styles.checkBoxChecked : ''}`}>
-                      {checked && <span className={styles.checkMark}>✓</span>}
-                    </span>
+                    <span className={styles.statusRadioDot} />
                     {s}
                   </label>
                 );
               })}
+
             </div>
           </section>
 

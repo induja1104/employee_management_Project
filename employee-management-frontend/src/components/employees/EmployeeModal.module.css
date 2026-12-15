@@ -230,8 +230,9 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding-top: 4px;
+  padding: 16px 28px;
   border-top: 1px solid var(--border);
+  background: var(--gray-50);
   flex-shrink: 0;
 }
 
@@ -255,10 +256,14 @@
   font-weight: 600;
   background: var(--primary);
   color: #fff;
-  transition: background 0.15s;
+  transition: background 0.15s, opacity 0.15s;
 }
 
-.saveBtn:hover { background: var(--primary-dark); }
+.saveBtn:hover:not(:disabled) { background: var(--primary-dark); }
+.saveBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
 @media (max-width: 540px) {
   .grid { grid-template-columns: 1fr; }

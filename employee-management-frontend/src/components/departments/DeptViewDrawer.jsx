@@ -1,4 +1,4 @@
-import { X, Building2, User, MapPin, Calendar, Hash, FileText, Users } from 'lucide-react';
+import { X, Building2, User, MapPin, Calendar, Hash, Users } from 'lucide-react';
 import styles from './DeptViewDrawer.module.css';
 
 function StatusBadge({ status }) {
@@ -28,9 +28,14 @@ export default function DeptViewDrawer({ department, managerName, employees, onC
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <aside className={styles.drawer} onClick={(e) => e.stopPropagation()} aria-label="Department details">
-
-        {/* Header */}
+      <div
+        className={styles.modal}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Department details"
+      >
+        {/* ── Fixed header ── */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <div className={styles.headerIcon}><Building2 size={16} /></div>
@@ -39,10 +44,12 @@ export default function DeptViewDrawer({ department, managerName, employees, onC
               <p className={styles.subtitle}>{department.name}</p>
             </div>
           </div>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+            <X size={18} />
+          </button>
         </div>
 
-        {/* Body */}
+        {/* ── Scrollable body ── */}
         <div className={styles.body}>
 
           {/* Hero */}
@@ -71,10 +78,12 @@ export default function DeptViewDrawer({ department, managerName, employees, onC
             <InfoRow icon={MapPin}   label="Location"           value={department.location} />
             <InfoRow icon={Calendar} label="Created Date"       value={
               department.createdDate
-                ? new Date(department.createdDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+                ? new Date(department.createdDate).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                  })
                 : '—'
             } />
-            <InfoRow icon={Users}    label="Total Employees"    value={deptEmployees.length} />
+            <InfoRow icon={Users} label="Total Employees" value={deptEmployees.length} />
           </div>
 
           <div className={styles.divider} />
@@ -133,13 +142,22 @@ export default function DeptViewDrawer({ department, managerName, employees, onC
           </div>
         </div>
 
-        {/* Footer */}
+        {/* ── Fixed footer ── */}
         <div className={styles.footer}>
-          <button className={styles.editBtn} onClick={() => { onClose(); onEdit(department); }}>
+          <button
+            className={styles.cancelBtn}
+            onClick={onClose}
+          >
+            Close
+          </button>
+          <button
+            className={styles.editBtn}
+            onClick={() => { onClose(); onEdit(department); }}
+          >
             Edit Department
           </button>
         </div>
-      </aside>
+      </div>
     </div>
   );
 }

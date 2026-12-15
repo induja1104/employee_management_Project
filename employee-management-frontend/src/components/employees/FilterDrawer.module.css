@@ -195,6 +195,89 @@
 .statusInactive.chipActive { border-color: var(--danger)  !important; background: var(--danger-light)  !important; color: var(--danger)  !important; }
 .statusOnLeave.chipActive  { border-color: var(--warning) !important; background: var(--warning-light) !important; color: var(--warning) !important; }
 
+/* ── Employee Status — radio buttons ── */
+.statusRadioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.statusRadio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  width: 100%;
+}
+
+.statusRadio:hover {
+  border-color: var(--gray-400);
+  background: var(--gray-50);
+  color: var(--text-primary);
+}
+
+/* The radio dot circle */
+.statusRadioDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 99px;
+  border: 2px solid var(--gray-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+  position: relative;
+}
+
+/* Filled centre when selected — driven by parent .statusRadioActive */
+.statusRadioActive .statusRadioDot {
+  border-color: currentColor;
+}
+.statusRadioActive .statusRadioDot::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: currentColor;
+  position: absolute;
+}
+
+/* Active (selected) base state */
+.statusRadioActive {
+  font-weight: 600;
+  border-color: var(--primary) !important;
+  background: var(--primary-light) !important;
+  color: var(--primary) !important;
+}
+
+/* Per-status colour overrides when active */
+.statusColorActive.statusRadioActive {
+  border-color: var(--success) !important;
+  background: var(--success-light) !important;
+  color: var(--success) !important;
+}
+.statusColorInactive.statusRadioActive {
+  border-color: var(--danger) !important;
+  background: var(--danger-light) !important;
+  color: var(--danger) !important;
+}
+.statusColorOnLeave.statusRadioActive {
+  border-color: var(--warning) !important;
+  background: var(--warning-light) !important;
+  color: var(--warning) !important;
+}
+
+/* ── Toggle row ── */
+
 /* Checkbox visual inside chip */
 .checkBox {
   width: 15px;
@@ -217,8 +300,6 @@
   font-weight: 800;
   line-height: 1;
 }
-
-/* ── Toggle row ── */
 .toggleRow {
   display: flex;
   align-items: center;

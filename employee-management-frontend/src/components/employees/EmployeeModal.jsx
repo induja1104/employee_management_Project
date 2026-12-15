@@ -74,6 +74,15 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
 
   const availableDesignations = form.department ? DESIGNATIONS[form.department] ?? [] : [];
 
+  // Button is enabled only when every *-marked required field is valid
+  const isValid =
+    form.name.trim() !== '' &&
+    /\S+@\S+\.\S+/.test(form.email.trim()) &&
+    form.department !== '' &&
+    form.designation !== '' &&
+    form.employmentType !== '' &&
+    form.joiningDate !== '';
+
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
@@ -247,7 +256,7 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
           {/* Footer */}
           <div className={styles.modalFooter}>
             <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
-            <button type="submit" className={styles.saveBtn}>{saveLabel}</button>
+            <button type="submit" className={styles.saveBtn} disabled={!isValid}>{saveLabel}</button>
           </div>
         </form>
       </div>
