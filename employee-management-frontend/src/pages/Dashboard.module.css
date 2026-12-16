@@ -1,0 +1,76 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  min-height: 0;
+}
+
+/* Summary cards — 4 columns */
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+/* Charts row: bar + pie + quick actions */
+.midRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 280px;
+  gap: 18px;
+  align-items: start;
+}
+
+.chartCol {
+  min-width: 0;
+}
+
+.actionsCol {
+  min-width: 0;
+}
+
+/* Table */
+.tableSection {
+  min-width: 0;
+}
+
+/* ─── Responsive breakpoints ─── */
+
+/* Two-col cards on tablet */
+@media (max-width: 1200px) {
+  .midRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .actionsCol {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .cardGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 16px;
+    gap: 16px;
+  }
+  .cardGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .midRow {
+    grid-template-columns: 1fr;
+  }
+  .actionsCol {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .cardGrid {
+    grid-template-columns: 1fr;
+  }
+}

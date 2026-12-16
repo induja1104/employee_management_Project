@@ -1,0 +1,162 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  min-height: 0;
+}
+
+/* ── Page header ── */
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pageHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pageTitle {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.pageSubtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* ── Header action buttons ── */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Icon-only buttons (Filters + Stats) */
+.iconBtn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--gray-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+
+.iconBtn:hover {
+  background: var(--gray-50);
+  border-color: var(--gray-300);
+  color: var(--text-primary);
+}
+
+/* Pressed / open state */
+.iconBtnActive {
+  background: var(--primary-light) !important;
+  border-color: rgba(79 70 229 / 0.4) !important;
+  color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(79 70 229 / 0.12) !important;
+}
+
+/* Badge on filter button when filters are active */
+.iconBtnBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-page);
+  line-height: 1;
+}
+
+/* Add Employee button */
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 1px 4px rgba(79 70 229 / 0.3);
+}
+
+.addBtn:hover {
+  background: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(79 70 229 / 0.35);
+}
+
+/* ── Active filter strip ── */
+.filterStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--primary-light);
+  border: 1px solid rgba(79 70 229 / 0.2);
+  border-radius: var(--radius);
+  flex-wrap: wrap;
+}
+
+.filterStripText {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.filterStripClear {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+  background: transparent;
+  border: 1px solid rgba(79 70 229 / 0.3);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.filterStripClear:hover {
+  background: rgba(79 70 229 / 0.08);
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .page { padding: 16px; gap: 16px; }
+  .addBtn span { display: none; }
+}
+
+@media (max-width: 480px) {
+  .pageHeader { flex-direction: column; align-items: flex-start; }
+}
