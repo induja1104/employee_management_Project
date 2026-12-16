@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import { X, Building2, FileText, User, MapPin } from 'lucide-react';
-import Toggle   from '../ui/Toggle';
-import { LOCATIONS, getManagerEmployees } from '../../data/departmentData';
+import { X, Building2, FileText } from 'lucide-react';
+import Toggle      from '../ui/Toggle';
+import SearchSelect from '../ui/SearchSelect';
+import { getManagerEmployees } from '../../data/departmentData';
+import { COUNTRIES, STATES_BY_COUNTRY } from '../../data/locationData';
 import styles from './DeptModal.module.css';
 
 const EMPTY = {
@@ -15,12 +17,16 @@ function validate(form) {
 }
 
 export default function DeptModal({ open, mode, department, employees, onClose, onSave }) {
-  const [form,   setForm]   = useState(EMPTY);
-  const [errors, setErrors] = useState({});
+  const [form,    setForm]    = useState(EMPTY);
+  const [errors,  setErrors]  = useState({});
+  const [country, setCountry] = useState('');
+  const [state,   setState]   = useState('');
 
   useEffect(() => {
     if (!open) return;
     setErrors({});
+    setCountry('');
+    setState('');
     setForm(mode === 'edit' && department
       ? { name: department.name, description: department.description ?? '',
           managerId: department.managerId ?? '', location: department.location ?? '',
@@ -36,6 +42,17 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
     setErrors((e) => ({ ...e, [key]: undefined }));
   }
 
+  function handleCountryChange(c) {
+    setCountry(c);
+    setState('');
+    set('location', c);
+  }
+
+  function handleStateChange(s) {
+    setState(s);
+    set('location', s && country ? `${s}, ${country}` : country);
+  }
+
   function handleSubmit(ev) {
     ev.preventDefault();
     const errs = validate(form);
@@ -47,6 +64,8 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
   const isEdit    = mode === 'edit';
   const title     = isEdit ? 'Edit Department' : 'Add Department';
   const saveLabel = isEdit ? 'Save Changes'   : 'Add';
+
+  const isValid = form.name.trim() !== '';
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -104,26 +123,40 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
             {/* Manager */}
             <div className={styles.field}>
               <label className={styles.label}>Department Manager</label>
-              <div className={styles.inputWrap}>
-                <User size={14} className={styles.inputIcon} />
-                <select className={styles.select} value={form.managerId} onChange={(e) => set('managerId', e.target.value)}>
-                  <option value="">Select manager</option>
-                  {getManagerEmployees(employees).map((emp) => (
-                    <option key={emp.id} value={emp.id}>{emp.name} — {emp.designation}</option>
-                  ))}
-                </select>
-              </div>
+              <SearchSelect
+                options={[
+                  { value: '', label: 'Select manager' },
+                  ...getManagerEmployees(employees).map((e) => ({
+                    value: e.id,
+                    label: `${e.name} — ${e.designation}`,
+                  })),
+                ]}
+                value={form.managerId}
+                onChange={(v) => set('managerId', v)}
+                placeholder="Select manager"
+                searchPlaceholder="Search managers…"
+              />
             </div>
 
-            {/* Location */}
+            {/* Location — country + state */}
             <div className={styles.field}>
               <label className={styles.label}>Location</label>
-              <div className={styles.inputWrap}>
-                <MapPin size={14} className={styles.inputIcon} />
-                <select className={styles.select} value={form.location} onChange={(e) => set('location', e.target.value)}>
-                  <option value="">Select location</option>
-                  {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
-                </select>
+              <div className={styles.locationGroup}>
+                <SearchSelect
+                  options={COUNTRIES.map((c) => ({ value: c, label: c }))}
+                  value={country}
+                  onChange={handleCountryChange}
+                  placeholder="Select country"
+                  searchPlaceholder="Search countries…"
+                />
+                <SearchSelect
+                  options={(STATES_BY_COUNTRY[country] ?? []).map((s) => ({ value: s, label: s }))}
+                  value={state}
+                  onChange={handleStateChange}
+                  placeholder="Select state"
+                  searchPlaceholder="Search states…"
+                  disabled={!country}
+                />
               </div>
             </div>
           </div>
@@ -145,7 +178,14 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
         {/* Footer — fixed at the bottom of the dialog */}
         <div className={styles.footer}>
           <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
-          <button type="submit" form="department-modal-form" className={styles.saveBtn}>{saveLabel}</button>
+          <button
+            type="submit"
+            form="department-modal-form"
+            className={`${styles.saveBtn} ${!isValid ? styles.saveBtnDisabled : ''}`}
+            disabled={!isValid}
+          >
+            {saveLabel}
+          </button>
         </div>
       </div>
     </div>

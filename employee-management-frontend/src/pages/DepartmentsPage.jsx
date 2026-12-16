@@ -9,6 +9,7 @@ import { INITIAL_DEPARTMENTS, nextDeptId, getManagerEmployees } from '../data/de
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
+import SearchSelect   from '../components/ui/SearchSelect';
 import styles         from './DepartmentsPage.module.css';
 
 // ─── Filter helpers ───────────────────────────────────────────────────────────
@@ -137,12 +138,16 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
           {/* Manager */}
           <div className={styles.filterField}>
             <label className={styles.filterLabel}>Department Manager</label>
-            <select className={styles.filterSelect} value={pending.managerId} onChange={(e) => set('managerId', e.target.value)}>
-              <option value="">All Managers</option>
-              {managerOptions.map((e) => (
-                <option key={e.id} value={e.id}>{e.name} — {e.designation}</option>
-              ))}
-            </select>
+            <SearchSelect
+              options={[
+                { value: '', label: 'All Managers' },
+                ...managerOptions.map((e) => ({ value: e.id, label: `${e.name} — ${e.designation}` })),
+              ]}
+              value={pending.managerId}
+              onChange={(v) => set('managerId', v)}
+              placeholder="All Managers"
+              searchPlaceholder="Search managers…"
+            />
           </div>
 
           {/* Sort */}
@@ -258,25 +263,6 @@ export default function DepartmentsPage() {
     }
   }, [searchOpen]);
 
-  // ── Close search popup on outside click or Escape ─────────────────────────
-  useEffect(() => {
-    if (!searchOpen) return;
-    function handleKey(e) {
-      if (e.key === 'Escape') { setSearchOpen(false); }
-    }
-    function handleClick(e) {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
-        setSearchOpen(false);
-      }
-    }
-    document.addEventListener('keydown', handleKey);
-    document.addEventListener('mousedown', handleClick);
-    return () => {
-      document.removeEventListener('keydown', handleKey);
-      document.removeEventListener('mousedown', handleClick);
-    };
-  }, [searchOpen]);
-
   // ── Derived ──────────────────────────────────────────────────────────────
   const filtered = useMemo(
     () => applyFilters(departments, { ...appliedFilters, search: searchValue }, employees),
@@ -380,50 +366,17 @@ export default function DepartmentsPage() {
         </div>
 
         <div className={styles.headerActions}>
-          {/* Search icon + floating popup */}
+          {/* Search icon button */}
           <div className={styles.searchWrap} ref={searchWrapRef}>
             <button
-              className={`${styles.iconBtn} ${searchOpen ? styles.iconBtnActive : ''} ${searchValue ? styles.iconBtnBadged : ''}`}
+              className={`${styles.iconBtn} ${searchOpen ? styles.iconBtnActive : ''}`}
               onClick={toggleSearch}
               title="Search Departments"
               aria-label="Search departments"
             >
               <Search size={18} />
-              {searchValue && <span className={styles.iconBtnBadge} />}
+              {searchValue && <span className={styles.iconBtnBadge}>&nbsp;</span>}
             </button>
-
-            {searchOpen && (
-              <div className={styles.searchPopup} role="search">
-                <div className={styles.searchPopupInner}>
-                  <Search size={15} className={styles.searchPopupIcon} />
-                  <input
-                    ref={searchInputRef}
-                    className={styles.searchPopupInput}
-                    type="text"
-                    placeholder="Search departments…"
-                    value={searchValue}
-                    autoFocus
-                    onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
-                  />
-                  {searchValue && (
-                    <button
-                      className={styles.searchPopupClear}
-                      onClick={() => setSearchValue('')}
-                      aria-label="Clear"
-                    >
-                      Clear
-                    </button>
-                  )}
-                  <button
-                    className={styles.searchPopupClose}
-                    onClick={() => setSearchOpen(false)}
-                    aria-label="Close search"
-                  >
-                    Close: <kbd>Esc</kbd>
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Statistics icon button */}
@@ -461,6 +414,65 @@ export default function DepartmentsPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Search overlay + centered dialog (rendered at page level) ── */}
+      {searchOpen && (
+        <div className={styles.searchOverlay}>
+          <div
+            className={styles.searchDialog}
+            role="search"
+          >
+            {/* Header: title + X close button */}
+            <div className={styles.searchDialogHeader}>
+              <span className={styles.searchDialogTitle}>Search Departments</span>
+              <button
+                className={styles.searchDialogXBtn}
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Input row */}
+            <div className={styles.searchDialogInputRow}>
+              <Search size={16} className={styles.searchDialogIcon} />
+              <input
+                ref={searchInputRef}
+                className={styles.searchDialogInput}
+                type="text"
+                placeholder="Search by name, ID, manager, or employee…"
+                value={searchValue}
+                autoFocus
+                onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') setSearchOpen(false); }}
+              />
+            </div>
+
+            {/* Footer: Clear + Search buttons grouped on the right */}
+            <div className={styles.searchDialogFooter}>
+              <button
+                className={styles.searchDialogClearBtn}
+                onClick={() => { setSearchValue(''); searchInputRef.current?.focus(); }}
+                disabled={!searchValue}
+                title="Clear search"
+                aria-label="Clear search"
+              >
+                <span>Clear</span>
+              </button>
+              <button
+                className={styles.searchDialogSearchBtn}
+                onClick={() => setSearchOpen(false)}
+                title="Apply search"
+                aria-label="Apply search"
+              >
+                <Search size={15} />
+                <span>Search</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Stats bar (inline, below header) ── */}
       <StatsBar

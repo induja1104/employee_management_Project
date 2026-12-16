@@ -157,66 +157,105 @@
   outline: none;
 }
 
-/* ── Chip groups (radio + checkbox) ── */
-.chipGroup {
+/* ── Status radio buttons ── */
+.radioGroup {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
-.hiddenInput { display: none; }
+.radioInput {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
 
-.chip {
+.radioLabel {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
+  user-select: none;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
   white-space: nowrap;
-  user-select: none;
 }
-.chip:hover {
+
+.radioLabel:hover {
   border-color: var(--gray-400);
   color: var(--text-primary);
+  background: var(--gray-50);
 }
-.chipActive {
+
+/* Default selected (All / primary) */
+.radioLabelActive {
   border-color: var(--primary) !important;
   background: var(--primary-light) !important;
   color: var(--primary) !important;
 }
 
-/* Status-specific active tints */
-.statusActive.chipActive   { border-color: var(--success) !important; background: var(--success-light) !important; color: var(--success) !important; }
-.statusInactive.chipActive { border-color: var(--danger)  !important; background: var(--danger-light)  !important; color: var(--danger)  !important; }
-.statusOnLeave.chipActive  { border-color: var(--warning) !important; background: var(--warning-light) !important; color: var(--warning) !important; }
+/* Status-specific selected colours */
+.radioLabelSuccess {
+  border-color: var(--success) !important;
+  background: var(--success-light) !important;
+  color: var(--success) !important;
+}
+.radioLabelDanger {
+  border-color: var(--danger) !important;
+  background: var(--danger-light) !important;
+  color: var(--danger) !important;
+}
+.radioLabelWarning {
+  border-color: var(--warning) !important;
+  background: var(--warning-light) !important;
+  color: var(--warning) !important;
+}
 
-/* Checkbox visual inside chip */
-.checkBox {
-  width: 15px;
-  height: 15px;
-  border: 1.5px solid var(--gray-300);
-  border-radius: 4px;
+/* Radio circle */
+.radioCircle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--gray-300);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: border-color 0.1s, background 0.1s;
+  transition: border-color 0.15s, background 0.15s;
+  background: #fff;
 }
-.checkBoxChecked {
-  background: var(--primary);
-  border-color: var(--primary);
+
+.radioCircleChecked  { border-color: var(--primary); background: var(--primary); }
+.radioCircleSuccess  { border-color: var(--success); background: var(--success); }
+.radioCircleDanger   { border-color: var(--danger);  background: var(--danger);  }
+.radioCircleWarning  { border-color: var(--warning); background: var(--warning); }
+
+.radioDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  flex-shrink: 0;
 }
-.checkMark {
-  font-size: 9px;
-  color: #fff;
-  font-weight: 800;
+
+.radioText {
   line-height: 1;
+}
+
+/* ── Responsive: radio group ── */
+@media (max-width: 680px) {
+  .radioGroup { gap: 8px; }
+  .radioLabel { padding: 6px 12px 6px 8px; font-size: 12.5px; }
+  .radioCircle { width: 14px; height: 14px; }
+  .radioDot    { width: 5px; height: 5px; }
 }
 
 /* ── Toggle row ── */

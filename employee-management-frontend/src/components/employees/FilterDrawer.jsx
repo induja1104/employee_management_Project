@@ -20,7 +20,7 @@ function countActive(f) {
   if (f.department)                       n++;
   if (f.skills.length)                    n++;
   if (f.employmentType)                   n++;
-  if (f.statuses.length)                  n++;
+  if (f.status)                           n++;
   if (f.dateRange.from || f.dateRange.to) n++;
   if (f.activeOnly)                       n++;
   return n;
@@ -121,32 +121,32 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
 
           <div className={styles.divider} />
 
-          {/* Status — checkboxes */}
+          {/* Status — radio buttons, single select */}
           <section className={styles.section}>
             <label className={styles.sectionLabel}>Employee Status</label>
-            <div className={styles.chipGroup}>
-              {STATUSES.map((s) => {
-                const checked = filters.statuses.includes(s);
+            <div className={styles.radioGroup}>
+              {['', ...STATUSES].map((s) => {
+                const id      = `status-radio-${s || 'all'}`;
+                const checked = filters.status === s;
                 return (
                   <label
-                    key={s}
-                    className={`${styles.chip} ${styles[`status${s.replace(' ', '')}`]} ${checked ? styles.chipActive : ''}`}
+                    key={id}
+                    htmlFor={id}
+                    className={`${styles.radioLabel} ${checked ? styles.radioLabelActive : ''} ${s === 'Active' && checked ? styles.radioLabelSuccess : ''} ${s === 'Inactive' && checked ? styles.radioLabelDanger : ''} ${s === 'On Leave' && checked ? styles.radioLabelWarning : ''}`}
                   >
                     <input
-                      type="checkbox"
+                      type="radio"
+                      id={id}
+                      name="filter-status"
+                      value={s}
                       checked={checked}
-                      onChange={() => {
-                        const next = checked
-                          ? filters.statuses.filter((x) => x !== s)
-                          : [...filters.statuses, s];
-                        set('statuses', next);
-                      }}
-                      className={styles.hiddenInput}
+                      onChange={() => set('status', s)}
+                      className={styles.radioInput}
                     />
-                    <span className={`${styles.checkBox} ${checked ? styles.checkBoxChecked : ''}`}>
-                      {checked && <span className={styles.checkMark}>✓</span>}
+                    <span className={`${styles.radioCircle} ${checked ? styles.radioCircleChecked : ''} ${s === 'Active' && checked ? styles.radioCircleSuccess : ''} ${s === 'Inactive' && checked ? styles.radioCircleDanger : ''} ${s === 'On Leave' && checked ? styles.radioCircleWarning : ''}`}>
+                      {checked && <span className={styles.radioDot} />}
                     </span>
-                    {s}
+                    <span className={styles.radioText}>{s === '' ? 'All' : s}</span>
                   </label>
                 );
               })}

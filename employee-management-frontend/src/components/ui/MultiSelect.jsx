@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, X, Check } from 'lucide-react';
+import { ChevronDown, X, Check, Search } from 'lucide-react';
 import styles from './MultiSelect.module.css';
 
 export default function MultiSelect({ options, value = [], onChange, placeholder = 'Select…' }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const [open, setOpen]     = useState(false);
+  const [search, setSearch] = useState('');
+  const ref                 = useRef(null);
+  const searchRef           = useRef(null);
 
   useEffect(() => {
     function handleClick(e) {
@@ -13,6 +15,19 @@ export default function MultiSelect({ options, value = [], onChange, placeholder
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
+
+  // Auto-focus search when dropdown opens; clear when it closes
+  useEffect(() => {
+    if (open) {
+      setTimeout(() => searchRef.current?.focus(), 20);
+    } else {
+      setSearch('');
+    }
+  }, [open]);
+
+  const filtered = search
+    ? options.filter((o) => o.toLowerCase().includes(search.toLowerCase()))
+    : options;
 
   function toggle(opt) {
     if (value.includes(opt)) onChange(value.filter((v) => v !== opt));
@@ -52,23 +67,43 @@ export default function MultiSelect({ options, value = [], onChange, placeholder
 
       {open && (
         <div className={styles.dropdown}>
-          {options.map((opt) => {
-            const selected = value.includes(opt);
-            return (
-              <div
-                key={opt}
-                className={`${styles.option} ${selected ? styles.optionSelected : ''}`}
-                onClick={() => toggle(opt)}
-                role="option"
-                aria-selected={selected}
-              >
-                <span className={`${styles.checkbox} ${selected ? styles.checkboxChecked : ''}`}>
-                  {selected && <Check size={10} strokeWidth={3} />}
-                </span>
-                {opt}
-              </div>
-            );
-          })}
+          {/* Search box */}
+          <div className={styles.searchBox}>
+            <Search size={13} className={styles.searchBoxIcon} />
+            <input
+              ref={searchRef}
+              className={styles.searchBoxInput}
+              type="text"
+              placeholder="Search…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+
+          {/* Options */}
+          {filtered.length === 0 ? (
+            <div className={styles.noResults}>No results</div>
+          ) : (
+            filtered.map((opt) => {
+              const selected = value.includes(opt);
+              return (
+                <div
+                  key={opt}
+                  className={`${styles.option} ${selected ? styles.optionSelected : ''}`}
+                  onClick={() => toggle(opt)}
+                  role="option"
+                  aria-selected={selected}
+                >
+                  <span className={`${styles.checkbox} ${selected ? styles.checkboxChecked : ''}`}>
+                    {selected && <Check size={10} strokeWidth={3} />}
+                  </span>
+                  {opt}
+                </div>
+              );
+            })
+          )}
         </div>
       )}
     </div>
