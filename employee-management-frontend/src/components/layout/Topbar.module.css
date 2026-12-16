@@ -40,7 +40,7 @@
 .mobileOnly  { display: none !important; }
 .desktopOnly { display: flex; }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .mobileOnly  { display: flex !important; }
   .desktopOnly { display: none !important; }
 }
@@ -157,7 +157,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .topbar { padding: 0 12px; }
   .left   { gap: 10px; }
 }

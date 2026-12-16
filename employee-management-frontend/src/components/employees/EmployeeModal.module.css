@@ -4,19 +4,21 @@
   background: rgba(0 0 0 / 0.45);
   z-index: 600;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  padding: 20px;
+  padding: 0;
   animation: fadeIn 0.15s ease;
 }
 
 .modal {
   background: #fff;
-  border-radius: var(--radius-xl);
+  border-radius: 0;
   width: 100%;
-  max-width: 700px;
-  max-height: calc(100vh - 40px);
-  max-height: calc(100dvh - 40px);
+  max-width: 640px;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-lg);
@@ -27,10 +29,11 @@
 /* Header */
 .modalHeader {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  padding: 24px 28px 20px;
+  padding: 20px 24px;
   border-bottom: 1px solid var(--border);
+  background: var(--gray-50);
   flex-shrink: 0;
 }
 
@@ -68,10 +71,10 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  padding: 24px 28px;
+  padding: 18px 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .grid {
@@ -234,17 +237,17 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding: 14px 28px;
-  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 24px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
   background: var(--gray-50);
   flex-shrink: 0;
 }
 
 .cancelBtn {
-  padding: 10px 22px;
-  border-radius: var(--radius);
-  font-size: 13.5px;
+  padding: 11px 28px;
+  border-radius: 99px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--gray-100);
   color: var(--text-secondary);
@@ -255,32 +258,53 @@
 .cancelBtn:hover { background: var(--gray-200); }
 
 .saveBtn {
-  padding: 10px 22px;
-  border-radius: var(--radius);
-  font-size: 13.5px;
+  padding: 11px 28px;
+  border-radius: 99px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--primary);
   color: #fff;
-  transition: background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(79 70 229 / 0.30);
 }
 
-.saveBtn:hover { background: var(--primary-dark); }
+.saveBtn:hover { background: var(--primary-dark); box-shadow: 0 4px 14px rgba(79 70 229 / 0.38); }
 
-@media (max-width: 540px) {
+@media (max-width: 767px) {
   .grid { grid-template-columns: 1fr; }
-  .overlay { padding: 0; }
-  .modal {
-    height: 100vh;
-    height: 100dvh;
-    border-radius: 0;
-  }
-  .body { padding: 20px 18px; }
+  .body { padding: 14px 18px; }
+  .modalHeader { padding: 16px 18px; }
+  .modalHeader .modalTitle { font-size: 15px; }
   .modalFooter {
     padding: 12px 18px;
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    justify-content: flex-end;
+    gap: 10px;
   }
+  /* Cancel: compact plain text button on the left */
+  .modalFooter .cancelBtn {
+    flex: 0 0 auto;
+    padding: 10px 20px;
+    font-size: 13.5px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+  }
+  /* Add: right-aligned pill, natural width */
+  .modalFooter .saveBtn {
+    flex: 0 0 auto;
+    padding: 10px 28px;
+    font-size: 13.5px;
+  }
+}
+
+/* ── Tablet: wider padding ── */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .body { padding: 20px 32px; }
+  .modalHeader { padding: 20px 32px; }
+  .modalFooter { padding: 16px 32px; }
   .modalFooter .cancelBtn,
-  .modalFooter .saveBtn { flex: 1; }
+  .modalFooter .saveBtn { min-width: 140px; }
 }
 
 @keyframes fadeIn  { from { opacity: 0 }                      to { opacity: 1 } }

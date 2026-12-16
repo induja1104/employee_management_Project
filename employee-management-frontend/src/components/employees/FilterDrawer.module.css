@@ -5,20 +5,22 @@
   background: rgba(0 0 0 / 0.50);
   z-index: 500;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  padding: 20px;
+  padding: 0;
   animation: fadeIn 0.18s ease;
 }
 
-/* ── Modal (was: drawer) ── */
+/* ── Filter dialog ── */
 .drawer {
   width: 100%;
   max-width: 640px;
-  /* full available height inside the overlay padding */
-  height: calc(100vh - 40px);
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
   background: #fff;
-  border-radius: var(--radius-xl);
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0 0 0 / 0.20), 0 4px 16px rgba(0 0 0 / 0.10);
@@ -258,9 +260,9 @@
 .resetBtn:hover { background: var(--gray-100); }
 
 .cancelBtn {
-  padding: 9px 18px;
-  border-radius: var(--radius);
-  font-size: 13px;
+  padding: 11px 24px;
+  border-radius: 99px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--gray-100);
   color: var(--text-secondary);
@@ -274,16 +276,17 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 20px;
-  border-radius: var(--radius);
-  font-size: 13px;
+  padding: 11px 24px;
+  border-radius: 99px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--primary);
   color: #fff;
-  transition: background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(79 70 229 / 0.30);
   font-family: var(--sans);
 }
-.applyBtn:hover { background: var(--primary-dark); }
+.applyBtn:hover { background: var(--primary-dark); box-shadow: 0 4px 14px rgba(79 70 229 / 0.38); }
 
 .applyBadge {
   background: rgba(255 255 255 / 0.30);
@@ -295,18 +298,19 @@
   text-align: center;
 }
 
-/* ── Responsive ── */
+/* ── Responsive padding adjustments ── */
 @media (max-width: 680px) {
-  .overlay { padding: 0; }
-  .drawer  {
-    height: 100vh;
-    max-width: 100%;
-    border-radius: 0;
-  }
   .header  { padding: 16px 18px; }
   .section { padding: 14px 18px; }
   .footer  { padding: 14px 18px; flex-wrap: wrap; }
   .footerRight { width: 100%; justify-content: flex-end; }
+}
+
+@media (min-width: 681px) and (max-width: 1024px) {
+  .drawer  { max-width: 100%; }
+  .header  { padding: 20px 32px; }
+  .section { padding: 18px 32px; }
+  .footer  { padding: 16px 32px; }
 }
 
 /* ── Animations ── */

@@ -48,7 +48,7 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
   if (!open) return null;
 
   const title    = mode === 'edit' ? 'Edit Employee' : 'Add New Employee';
-  const saveLabel = mode === 'edit' ? 'Save Changes' : 'Add Employee';
+  const saveLabel = mode === 'edit' ? 'Save Changes' : 'Add';
 
   function set(key, val) {
     setForm((f) => ({ ...f, [key]: val }));

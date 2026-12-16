@@ -46,7 +46,7 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
 
   const isEdit    = mode === 'edit';
   const title     = isEdit ? 'Edit Department' : 'Add Department';
-  const saveLabel = isEdit ? 'Save Changes'   : 'Add Department';
+  const saveLabel = isEdit ? 'Save Changes'   : 'Add';
 
   return (
     <div className={styles.overlay} onClick={onClose}>

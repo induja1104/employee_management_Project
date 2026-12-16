@@ -183,6 +183,32 @@
   .addBtnLabel { display: none; }
 }
 
+/* ── Tablet toolbar (701–1024px): Add action becomes a "+" icon on the right ── */
+@media (min-width: 701px) and (max-width: 1024px) {
+  .pageHeader {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .pageHeading { flex: 1 1 auto; min-width: 0; }
+
+  .headerActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .addBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .addBtnLabel { display: none; }
+}
+
 @media (max-width: 480px) {
   .pageSubtitle { display: none; }
 

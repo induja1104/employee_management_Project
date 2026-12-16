@@ -165,12 +165,12 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
         <div className={styles.filterFooter}>
           <button className={styles.filterResetBtn} onClick={handleReset}>
             <RotateCcw size={14} />
-            Reset Filters
+            Reset
           </button>
           <div className={styles.filterFooterRight}>
             <button className={styles.filterCancelBtn} onClick={onClose}>Cancel</button>
             <button className={styles.filterApplyBtn} onClick={handleApply}>
-              Apply Filters
+              Apply
               {activeCount > 0 && (
                 <span className={styles.applyBadge}>{activeCount}</span>
               )}

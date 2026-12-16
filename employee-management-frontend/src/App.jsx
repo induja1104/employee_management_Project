@@ -15,7 +15,7 @@ const PAGE_TITLES = {
 export default function App() {
   const [activePage,       setActivePage]       = useState('dashboard');
   const [collapsed,        setCollapsed]         = useState(false);
-  // Mobile off-canvas navigation drawer (≤767px only)
+  // Off-canvas navigation drawer (mobile + tablet, ≤1024px only)
   const [mobileNavOpen,    setMobileNavOpen]    = useState(false);
   // 'add' | null — signals EmployeesPage to open the Add Employee modal on mount
   const [empInitialAction, setEmpInitialAction] = useState(null);
@@ -23,7 +23,7 @@ export default function App() {
   // Central navigation used by sidebar AND Quick Actions
   const navigateTo = useCallback((page, action = null) => {
     setEmpInitialAction(null);        // clear any stale action first
-    setMobileNavOpen(false);          // close the mobile drawer after navigating
+    setMobileNavOpen(false);          // close the drawer after navigating
     setActivePage(page);
     if (action) setEmpInitialAction(action);
   }, []);

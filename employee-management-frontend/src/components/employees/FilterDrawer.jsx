@@ -205,7 +205,7 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
           <div className={styles.footerRight}>
             <button className={styles.cancelBtn} onClick={onClose}>Cancel</button>
             <button className={styles.applyBtn} onClick={handleApply}>
-              Apply Filters
+              Apply
               {activeCount > 0 && (
                 <span className={styles.applyBadge}>{activeCount}</span>
               )}

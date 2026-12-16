@@ -141,8 +141,8 @@
   color: #fca5a5 !important;
 }
 
-/* ─── Mobile: off-canvas nav drawer (≤767px) ─── */
-@media (max-width: 767px) {
+/* ─── Mobile + tablet: off-canvas nav drawer (≤1024px) ─── */
+@media (max-width: 1024px) {
   .sidebar,
   .sidebar.collapsed {
     position: fixed;
