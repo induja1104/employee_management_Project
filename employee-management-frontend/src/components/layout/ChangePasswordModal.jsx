@@ -78,7 +78,7 @@ export default function ChangePasswordModal({ open, onClose }) {
         </div>
 
         {/* Body */}
-        <form className={styles.body} onSubmit={handleSubmit} noValidate>
+        <form id="change-password-form" className={styles.body} onSubmit={handleSubmit} noValidate>
 
           {success ? (
             <div className={styles.successState}>
@@ -141,15 +141,15 @@ export default function ChangePasswordModal({ open, onClose }) {
               </ul>
             </>
           )}
-
-          {/* Footer */}
-          {!success && (
-            <div className={styles.footer}>
-              <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
-              <button type="submit" className={styles.saveBtn}>Save Password</button>
-            </div>
-          )}
         </form>
+
+        {/* Footer — direct child of .modal so it stays pinned at the dialog bottom */}
+        {!success && (
+          <div className={styles.footer}>
+            <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
+            <button type="submit" className={styles.saveBtn} form="change-password-form">Save Password</button>
+          </div>
+        )}
       </div>
     </div>
   );
