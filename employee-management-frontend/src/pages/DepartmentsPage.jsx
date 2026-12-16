@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   Building2, CheckCircle, XCircle, Users, Plus,
   Search, RotateCcw, AlertTriangle, X,
@@ -16,7 +16,7 @@ const DEFAULT_FILTERS = { search: '', status: '', managerId: '', sortBy: 'name' 
 
 function countActiveFilters(f) {
   let n = 0;
-  if (f.search)     n++;
+  // search is excluded — it has its own standalone UI
   if (f.status)     n++;
   if (f.managerId)  n++;
   if (f.sortBy !== 'name') n++;
@@ -27,9 +27,19 @@ function applyFilters(depts, f, employees) {
   let list = [...depts];
   if (f.search) {
     const q = f.search.toLowerCase();
-    list = list.filter((d) =>
-      d.name.toLowerCase().includes(q) || d.id.toLowerCase().includes(q)
-    );
+    list = list.filter((d) => {
+      if (d.name.toLowerCase().includes(q))     return true;
+      if (d.id.toLowerCase().includes(q))       return true;
+      if (d.location?.toLowerCase().includes(q)) return true;
+      if (d.status?.toLowerCase().includes(q))  return true;
+      // match by employee name in this department
+      const mgr = employees.find((e) => e.id === d.managerId);
+      if (mgr?.name.toLowerCase().includes(q))  return true;
+      const hasEmp = employees.some(
+        (e) => e.department === d.name && e.name.toLowerCase().includes(q)
+      );
+      return hasEmp;
+    });
   }
   if (f.status)    list = list.filter((d) => d.status === f.status);
   if (f.managerId) list = list.filter((d) => d.managerId === f.managerId);
@@ -113,21 +123,6 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
 
         {/* Body */}
         <div className={styles.filterBody}>
-
-          {/* Search */}
-          <div className={styles.filterField}>
-            <label className={styles.filterLabel}>Search</label>
-            <div className={styles.searchWrap}>
-              <Search size={14} className={styles.searchIcon} />
-              <input
-                className={styles.searchInput}
-                type="text"
-                placeholder="Department name or ID…"
-                value={pending.search}
-                onChange={(e) => set('search', e.target.value)}
-              />
-            </div>
-          </div>
 
           {/* Status */}
           <div className={styles.filterField}>
@@ -243,18 +238,49 @@ export default function DepartmentsPage() {
   const [selected, setSelected] = useState(new Set());
 
   // popup / modal / drawer open states
-  const [statsOpen,  setStatsOpen]  = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [modalOpen,  setModalOpen]  = useState(false);
-  const [modalMode,  setModalMode]  = useState('add');
-  const [editTarget, setEditTarget] = useState(null);
-  const [viewTarget, setViewTarget] = useState(null);
-  const [deleteIds,  setDeleteIds]  = useState(null);
+  const [statsOpen,   setStatsOpen]   = useState(false);
+  const [filterOpen,  setFilterOpen]  = useState(false);
+  const [searchOpen,  setSearchOpen]  = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const [modalOpen,   setModalOpen]   = useState(false);
+  const [modalMode,   setModalMode]   = useState('add');
+  const [editTarget,  setEditTarget]  = useState(null);
+  const [viewTarget,  setViewTarget]  = useState(null);
+  const [deleteIds,   setDeleteIds]   = useState(null);
+
+  const searchWrapRef  = useRef(null);
+  const searchInputRef = useRef(null);
+
+  // ── Auto-focus search input when popup opens ──────────────────────────────
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 50);
+    }
+  }, [searchOpen]);
+
+  // ── Close search popup on outside click or Escape ─────────────────────────
+  useEffect(() => {
+    if (!searchOpen) return;
+    function handleKey(e) {
+      if (e.key === 'Escape') { setSearchOpen(false); }
+    }
+    function handleClick(e) {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    }
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleClick);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleClick);
+    };
+  }, [searchOpen]);
 
   // ── Derived ──────────────────────────────────────────────────────────────
   const filtered = useMemo(
-    () => applyFilters(departments, appliedFilters, employees),
-    [departments, appliedFilters, employees]
+    () => applyFilters(departments, { ...appliedFilters, search: searchValue }, employees),
+    [departments, appliedFilters, searchValue, employees]
   );
   const pageRows = useMemo(
     () => filtered.slice((page - 1) * pageSize, page * pageSize),
@@ -284,6 +310,7 @@ export default function DepartmentsPage() {
   function handleReset() {
     setPendingFilters(DEFAULT_FILTERS);
     setAppliedFilters(DEFAULT_FILTERS);
+    setSearchValue('');
     setPage(1);
     setSelected(new Set());
   }
@@ -332,8 +359,13 @@ export default function DepartmentsPage() {
   function openEdit(dept)  { setModalMode('edit'); setEditTarget(dept); setModalOpen(true); }
 
   // ── Popup toggles (mirror Employees page pattern) ─────────────────────────
-  function toggleStats()  { setStatsOpen((o) => !o); setFilterOpen(false); }
-  function toggleFilter() { setFilterOpen((o) => !o); setStatsOpen(false); }
+  function toggleStats()  { setStatsOpen((o) => !o);  setFilterOpen(false); }
+  function toggleFilter() { setFilterOpen((o) => !o); setStatsOpen(false);  }
+  function toggleSearch() {
+    setSearchOpen((o) => !o);
+    setStatsOpen(false);
+    setFilterOpen(false);
+  }
 
   return (
     <div className={styles.page}>
@@ -348,6 +380,52 @@ export default function DepartmentsPage() {
         </div>
 
         <div className={styles.headerActions}>
+          {/* Search icon + floating popup */}
+          <div className={styles.searchWrap} ref={searchWrapRef}>
+            <button
+              className={`${styles.iconBtn} ${searchOpen ? styles.iconBtnActive : ''} ${searchValue ? styles.iconBtnBadged : ''}`}
+              onClick={toggleSearch}
+              title="Search Departments"
+              aria-label="Search departments"
+            >
+              <Search size={18} />
+              {searchValue && <span className={styles.iconBtnBadge} />}
+            </button>
+
+            {searchOpen && (
+              <div className={styles.searchPopup} role="search">
+                <div className={styles.searchPopupInner}>
+                  <Search size={15} className={styles.searchPopupIcon} />
+                  <input
+                    ref={searchInputRef}
+                    className={styles.searchPopupInput}
+                    type="text"
+                    placeholder="Search departments…"
+                    value={searchValue}
+                    autoFocus
+                    onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
+                  />
+                  {searchValue && (
+                    <button
+                      className={styles.searchPopupClear}
+                      onClick={() => setSearchValue('')}
+                      aria-label="Clear"
+                    >
+                      Clear
+                    </button>
+                  )}
+                  <button
+                    className={styles.searchPopupClose}
+                    onClick={() => setSearchOpen(false)}
+                    aria-label="Close search"
+                  >
+                    Close: <kbd>Esc</kbd>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Statistics icon button */}
           <button
             className={`${styles.iconBtn} ${statsOpen ? styles.iconBtnActive : ''}`}
@@ -393,15 +471,19 @@ export default function DepartmentsPage() {
       />
 
       {/* ── Active filter strip (shown when filters are applied) ── */}
-      {activeFilterCount > 0 && (
+      {(activeFilterCount > 0 || searchValue) && (
         <div className={styles.filterStrip}>
           <span className={styles.filterStripText}>
             <SlidersHorizontal size={13} />
-            {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
+            {activeFilterCount > 0 && searchValue
+              ? `Search + ${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`
+              : searchValue
+              ? 'Search active'
+              : `${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`}
             &mdash; showing <strong>{filtered.length}</strong> of <strong>{departments.length}</strong> departments
           </span>
           <button className={styles.filterStripClear} onClick={handleReset}>
-            Clear all filters
+            Clear all
           </button>
         </div>
       )}

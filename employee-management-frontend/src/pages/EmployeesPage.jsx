@@ -1,5 +1,5 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
-import { UserPlus, SlidersHorizontal, BarChart2 } from 'lucide-react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { UserPlus, SlidersHorizontal, BarChart2, Search, X } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
 import EmpTable      from '../components/employees/EmpTable';
 import FilterDrawer  from '../components/employees/FilterDrawer';
@@ -22,7 +22,7 @@ const DEFAULT_FILTERS = {
 
 function countActive(f) {
   let n = 0;
-  if (f.search)                           n++;
+  // search is excluded — it has its own standalone UI
   if (f.department)                       n++;
   if (f.skills.length)                    n++;
   if (f.employmentType)                   n++;
@@ -39,7 +39,10 @@ function applyFilters(employees, f) {
     if (q && !(
       emp.name.toLowerCase().includes(q) ||
       emp.id.toLowerCase().includes(q) ||
-      emp.email.toLowerCase().includes(q)
+      emp.email.toLowerCase().includes(q) ||
+      emp.department?.toLowerCase().includes(q) ||
+      emp.designation?.toLowerCase().includes(q) ||
+      emp.employmentType?.toLowerCase().includes(q)
     )) return false;
     if (f.department && emp.department !== f.department)          return false;
     if (f.skills.length && !f.skills.every((s) => emp.skills?.includes(s))) return false;
@@ -69,11 +72,16 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   const [selected, setSelected] = useState(new Set());
 
   // Panel / modal open states
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [statsOpen,  setStatsOpen]  = useState(false);
-  const [viewEmp,    setViewEmp]    = useState(null);
-  const [editEmp,    setEditEmp]    = useState(null);
-  const [deleteIds,  setDeleteIds]  = useState(null);
+  const [filterOpen,  setFilterOpen]  = useState(false);
+  const [statsOpen,   setStatsOpen]   = useState(false);
+  const [searchOpen,  setSearchOpen]  = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const [viewEmp,     setViewEmp]     = useState(null);
+  const [editEmp,     setEditEmp]     = useState(null);
+  const [deleteIds,   setDeleteIds]   = useState(null);
+
+  const searchWrapRef  = useRef(null);
+  const searchInputRef = useRef(null);
 
   // ── Consume initialAction from Quick Actions / external navigation ─────────
   useEffect(() => {
@@ -85,10 +93,36 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialAction]);
 
+  // ── Auto-focus search input when it expands ───────────────────────────────
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 50);
+    }
+  }, [searchOpen]);
+
+  // ── Close search popup on outside click or Escape ─────────────────────────
+  useEffect(() => {
+    if (!searchOpen) return;
+    function handleKey(e) {
+      if (e.key === 'Escape') { setSearchOpen(false); }
+    }
+    function handleClick(e) {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    }
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleClick);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleClick);
+    };
+  }, [searchOpen]);
+
   // ── Derived ───────────────────────────────────────────────────────────────
   const filtered = useMemo(
-    () => applyFilters(employees, appliedFilters),
-    [employees, appliedFilters]
+    () => applyFilters(employees, { ...appliedFilters, search: searchValue }),
+    [employees, appliedFilters, searchValue]
   );
 
   const pageRows = useMemo(
@@ -108,6 +142,7 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   function handleReset() {
     setPendingFilters(DEFAULT_FILTERS);
     setAppliedFilters(DEFAULT_FILTERS);
+    setSearchValue('');
     setPage(1);
     setSelected(new Set());
   }
@@ -167,6 +202,56 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
         </div>
 
         <div className={styles.headerActions}>
+          {/* Search icon + floating popup */}
+          <div className={styles.searchWrap} ref={searchWrapRef}>
+            <button
+              className={`${styles.iconBtn} ${searchOpen ? styles.iconBtnActive : ''} ${searchValue ? styles.iconBtnBadged : ''}`}
+              onClick={() => {
+                setSearchOpen((o) => !o);
+                setStatsOpen(false);
+                setFilterOpen(false);
+              }}
+              title="Search Employees"
+              aria-label="Search employees"
+            >
+              <Search size={18} />
+              {searchValue && <span className={styles.iconBtnBadge} />}
+            </button>
+
+            {searchOpen && (
+              <div className={styles.searchPopup} role="search">
+                <div className={styles.searchPopupInner}>
+                  <Search size={15} className={styles.searchPopupIcon} />
+                  <input
+                    ref={searchInputRef}
+                    className={styles.searchPopupInput}
+                    type="text"
+                    placeholder="Search employees…"
+                    value={searchValue}
+                    autoFocus
+                    onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
+                  />
+                  {searchValue && (
+                    <button
+                      className={styles.searchPopupClear}
+                      onClick={() => setSearchValue('')}
+                      aria-label="Clear"
+                    >
+                      Clear
+                    </button>
+                  )}
+                  <button
+                    className={styles.searchPopupClose}
+                    onClick={() => { setSearchOpen(false); }}
+                    aria-label="Close search"
+                  >
+                    Close: <kbd>Esc</kbd>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Statistics icon button */}
           <button
             className={`${styles.iconBtn} ${statsOpen ? styles.iconBtnActive : ''}`}
@@ -211,15 +296,19 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
       />
 
       {/* ── Active filter summary strip ── */}
-      {activeFilterCount > 0 && (
+      {(activeFilterCount > 0 || searchValue) && (
         <div className={styles.filterStrip}>
           <span className={styles.filterStripText}>
             <SlidersHorizontal size={13} />
-            {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
+            {activeFilterCount > 0 && searchValue
+              ? `Search + ${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`
+              : searchValue
+              ? 'Search active'
+              : `${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`}
             &mdash; showing <strong>{filtered.length}</strong> of <strong>{employees.length}</strong> employees
           </span>
           <button className={styles.filterStripClear} onClick={handleReset}>
-            Clear all filters
+            Clear all
           </button>
         </div>
       )}

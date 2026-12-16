@@ -16,7 +16,7 @@ const FILTER_DEPARTMENTS = [
 
 function countActive(f) {
   let n = 0;
-  if (f.search)                           n++;
+  // search is excluded — it has its own standalone UI
   if (f.department)                       n++;
   if (f.skills.length)                    n++;
   if (f.employmentType)                   n++;
@@ -65,22 +65,6 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
 
         {/* ── Scrollable body ── */}
         <div className={styles.body}>
-
-          {/* Search */}
-          <section className={styles.section}>
-            <label className={styles.sectionLabel}>Search</label>
-            <div className={styles.searchWrap}>
-              <input
-                className={styles.searchInput}
-                type="text"
-                placeholder="Name, Employee ID, or email…"
-                value={filters.search}
-                onChange={(e) => set('search', e.target.value)}
-              />
-            </div>
-          </section>
-
-          <div className={styles.divider} />
 
           {/* Department */}
           <section className={styles.section}>

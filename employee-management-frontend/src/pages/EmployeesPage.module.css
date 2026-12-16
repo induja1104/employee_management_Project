@@ -41,6 +41,106 @@
   gap: 8px;
 }
 
+/* ── Search icon wrapper + floating popup ── */
+.searchWrap {
+  position: relative;
+}
+
+.searchPopup {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 400;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(0 0 0 / 0.14), 0 2px 8px rgba(0 0 0 / 0.08);
+  min-width: 340px;
+  animation: popDown 0.18s cubic-bezier(0.34, 1.26, 0.64, 1);
+  overflow: hidden;
+}
+
+.searchPopupInner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.searchPopupIcon {
+  color: var(--gray-400);
+  flex-shrink: 0;
+}
+
+.searchPopupInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  font-family: var(--sans);
+  color: var(--text-primary);
+  padding: 2px 0;
+}
+
+.searchPopupInput::placeholder {
+  color: var(--text-muted);
+}
+
+.searchPopupClear {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+  flex-shrink: 0;
+}
+
+.searchPopupClear:hover {
+  color: var(--text-primary);
+  background: var(--gray-100);
+}
+
+.searchPopupClose {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.searchPopupClose:hover {
+  color: var(--text-primary);
+  background: var(--gray-100);
+}
+
+.searchPopupClose kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--gray-100);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  line-height: 1.4;
+}
+
 /* Icon-only buttons (Filters + Stats) */
 .iconBtn {
   position: relative;
@@ -181,6 +281,13 @@
     gap: 0;
   }
   .addBtnLabel { display: none; }
+
+  /* Search popup is full-width on mobile */
+  .searchPopup {
+    min-width: 280px;
+    right: 0;
+    left: auto;
+  }
 }
 
 /* ── Tablet toolbar (701–1024px): Add action becomes a "+" icon on the right ── */
@@ -215,4 +322,9 @@
   .filterStrip { flex-direction: column; align-items: stretch; }
   .filterStripText { font-size: 12px; }
   .filterStripClear { width: 100%; }
+}
+
+@keyframes popDown {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
 }
