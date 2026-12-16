@@ -16,7 +16,24 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
 }
+
+/* Title wrapper is constrained so long page names ellipsize instead of
+   overflowing / pushing the topbar actions out and causing horizontal scroll. */
+.titleWrap {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.iconDesktop,
+.iconMobile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconMobile { display: none; }
 
 .collapseBtn {
   display: flex;
@@ -148,10 +165,21 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
+  .topbar { padding: 0 12px; gap: 8px; }
+  .left { gap: 10px; }
+  .iconDesktop { display: none; }
+  .iconMobile { display: flex; }
+  .pageTitle {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .breadcrumb { display: none; }
+  .right { flex-shrink: 0; }
   .profileInfo { display: none; }
-  .breadcrumb  { display: none; }
-  .topbar { padding: 0 16px; }
+  .divider { display: none; }
 }
 
 /* ── Logout confirmation dialog ── */

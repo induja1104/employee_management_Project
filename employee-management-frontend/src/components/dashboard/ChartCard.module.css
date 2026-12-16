@@ -7,6 +7,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .header {
@@ -83,4 +84,17 @@
   font-size: 12px;
   color: var(--text-muted);
   font-weight: 500;
+}
+
+/* Small screens: stack header and wrap stat rows instead of overflowing. */
+@media (max-width: 767px) {
+  .card { padding: 16px; }
+  .header {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .statRow {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
 }

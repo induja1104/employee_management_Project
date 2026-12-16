@@ -1,12 +1,13 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import {
-  Bell, PanelLeftClose, PanelLeftOpen, ChevronDown,
+  Bell, PanelLeftClose, PanelLeftOpen, ChevronDown, Menu,
   AlertTriangle, X, LogOut,
 } from 'lucide-react';
 import NotificationPanel  from './NotificationPanel';
 import ProfileDropdown    from './ProfileDropdown';
 import ProfileModal       from './ProfileModal';
 import ChangePasswordModal from './ChangePasswordModal';
+import { CLOSE_MOBILE_NAV_EVENT, TOGGLE_MOBILE_NAV_EVENT } from './Sidebar';
 import styles from './Topbar.module.css';
 
 // ─── Sample notifications ─────────────────────────────────────────────────────
@@ -78,9 +79,10 @@ function LogoutDialog({ open, onConfirm, onCancel }) {
 }
 
 // ─── Topbar ───────────────────────────────────────────────────────────────────
-export default function Topbar({ title, collapsed, onToggleSidebar }) {
+export default function Topbar({ title, collapsed, onToggleSidebar, mobileNavOpen }) {
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [profile,       setProfile]       = useState(INITIAL_PROFILE);
+  const [internalNavOpen, setInternalNavOpen] = useState(false);
 
   // which panel is open
   const [notifOpen,    setNotifOpen]    = useState(false);
@@ -106,6 +108,28 @@ export default function Topbar({ title, collapsed, onToggleSidebar }) {
     setProfileOpen((o) => !o);
     setNotifOpen(false);
   }, []);
+
+  // ── Sidebar toggle: desktop rail + mobile drawer ─────────────────────────
+  const navControlled = typeof mobileNavOpen === 'boolean';
+  const navOpen       = navControlled ? mobileNavOpen : internalNavOpen;
+
+  // Keep the hamburger icon in sync when the drawer closes itself
+  // (backdrop tap, nav selection, Escape key).
+  useEffect(() => {
+    if (navControlled) return undefined;
+    function handleClose() { setInternalNavOpen(false); }
+    window.addEventListener(CLOSE_MOBILE_NAV_EVENT, handleClose);
+    return () => window.removeEventListener(CLOSE_MOBILE_NAV_EVENT, handleClose);
+  }, [navControlled]);
+
+  function handleToggleNav() {
+    // Existing behavior first: let the shell collapse/expand the sidebar rail.
+    if (onToggleSidebar) onToggleSidebar();
+    if (navControlled) return;
+    // Uncontrolled mobile wiring: notify the Sidebar drawer.
+    setInternalNavOpen((o) => !o);
+    window.dispatchEvent(new CustomEvent(TOGGLE_MOBILE_NAV_EVENT));
+  }
 
   function handleMarkRead(id) {
     setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, read: true } : n));
@@ -136,12 +160,20 @@ export default function Topbar({ title, collapsed, onToggleSidebar }) {
         <div className={styles.left}>
           <button
             className={styles.collapseBtn}
-            onClick={onToggleSidebar}
-            aria-label="Toggle sidebar"
+            onClick={handleToggleNav}
+            aria-label="Toggle navigation menu"
+            aria-expanded={navOpen}
           >
-            {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+            {/* Desktop/tablet: expand-collapse rail icon */}
+            <span className={styles.iconDesktop}>
+              {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+            </span>
+            {/* Mobile: hamburger / close for the off-canvas drawer */}
+            <span className={styles.iconMobile}>
+              {navOpen ? <X size={20} /> : <Menu size={20} />}
+            </span>
           </button>
-          <div>
+          <div className={styles.titleWrap}>
             <h1 className={styles.pageTitle}>{title}</h1>
             <p className={styles.breadcrumb}>Home &rsaquo; {title}</p>
           </div>
