@@ -340,8 +340,36 @@
   .statsLabel    { font-size: 11px; }
   .filterOverlay { padding: 12px; }
   .filterModal   { height: calc(100vh - 24px); }
+
+  /* Keep heading left, actions right, in one row */
+  .pageHeader {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .pageHeading { flex: 1 1 auto; min-width: 0; }
+  .pageTitle   { font-size: 17px; }
+
+  /* Toolbar icons: one row, consistent spacing, always on the right */
+  .headerActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Add Department collapses to a "+" icon-only square button */
+  .addBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .addBtnLabel { display: none; }
 }
 @media (max-width: 480px) {
+  .pageSubtitle { display: none; }
   .filterOverlay { padding: 0; }
   .filterModal   { height: 100vh; border-radius: 0; }
 }

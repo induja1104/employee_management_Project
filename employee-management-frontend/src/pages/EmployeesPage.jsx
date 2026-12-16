@@ -191,9 +191,14 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
           </button>
 
           {/* Add Employee */}
-          <button className={styles.addBtn} onClick={() => setEditEmp('new')}>
+          <button
+            className={styles.addBtn}
+            onClick={() => setEditEmp('new')}
+            title="Add Employee"
+            aria-label="Add Employee"
+          >
             <UserPlus size={16} />
-            Add Employee
+            <span className={styles.addBtnLabel}>Add Employee</span>
           </button>
         </div>
       </div>

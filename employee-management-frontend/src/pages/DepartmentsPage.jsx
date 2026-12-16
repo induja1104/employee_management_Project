@@ -372,9 +372,14 @@ export default function DepartmentsPage() {
           </button>
 
           {/* Add Department */}
-          <button className={styles.addBtn} onClick={openAdd}>
+          <button
+            className={styles.addBtn}
+            onClick={openAdd}
+            title="Add Department"
+            aria-label="Add Department"
+          >
             <Plus size={16} />
-            Add Department
+            <span className={styles.addBtnLabel}>Add Department</span>
           </button>
         </div>
       </div>

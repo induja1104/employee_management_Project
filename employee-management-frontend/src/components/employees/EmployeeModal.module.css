@@ -15,7 +15,8 @@
   border-radius: var(--radius-xl);
   width: 100%;
   max-width: 700px;
-  height: calc(100vh - 40px);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-lg);
@@ -62,8 +63,11 @@
 
 /* Body */
 .body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 24px 28px;
   display: flex;
   flex-direction: column;
@@ -225,13 +229,15 @@
 
 .skillInput { display: none; }
 
-/* Footer */
+/* Footer — pinned outside the scrolling body */
 .modalFooter {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding-top: 4px;
+  padding: 14px 28px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
+  background: var(--gray-50);
   flex-shrink: 0;
 }
 
@@ -263,7 +269,18 @@
 @media (max-width: 540px) {
   .grid { grid-template-columns: 1fr; }
   .overlay { padding: 0; }
-  .modal   { height: 100vh; border-radius: 0; }
+  .modal {
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .body { padding: 20px 18px; }
+  .modalFooter {
+    padding: 12px 18px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .modalFooter .cancelBtn,
+  .modalFooter .saveBtn { flex: 1; }
 }
 
 @keyframes fadeIn  { from { opacity: 0 }                      to { opacity: 1 } }

@@ -154,9 +154,39 @@
 /* ── Responsive ── */
 @media (max-width: 700px) {
   .page { padding: 16px; gap: 16px; }
-  .addBtn span { display: none; }
+
+  /* Keep heading left, actions right, in one row */
+  .pageHeader {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .pageHeading { flex: 1 1 auto; min-width: 0; }
+  .pageTitle   { font-size: 17px; }
+
+  /* Toolbar icons: one row, consistent spacing, always on the right */
+  .headerActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Add Employee collapses to an icon-only square button */
+  .addBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .addBtnLabel { display: none; }
 }
 
 @media (max-width: 480px) {
-  .pageHeader { flex-direction: column; align-items: flex-start; }
+  .pageSubtitle { display: none; }
+
+  .filterStrip { flex-direction: column; align-items: stretch; }
+  .filterStripText { font-size: 12px; }
+  .filterStripClear { width: 100%; }
 }

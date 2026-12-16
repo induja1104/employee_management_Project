@@ -88,8 +88,8 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
 
-        {/* Body */}
-        <form className={styles.body} onSubmit={handleSubmit} noValidate>
+        {/* Body — the only scrollable region */}
+        <form id="employee-modal-form" className={styles.body} onSubmit={handleSubmit} noValidate>
           <div className={styles.grid}>
 
             {/* Name */}
@@ -244,12 +244,13 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
             </div>
           </div>
 
-          {/* Footer */}
-          <div className={styles.modalFooter}>
-            <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
-            <button type="submit" className={styles.saveBtn}>{saveLabel}</button>
-          </div>
         </form>
+
+        {/* Footer — fixed at the bottom of the dialog */}
+        <div className={styles.modalFooter}>
+          <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
+          <button type="submit" form="employee-modal-form" className={styles.saveBtn}>{saveLabel}</button>
+        </div>
       </div>
     </div>
   );

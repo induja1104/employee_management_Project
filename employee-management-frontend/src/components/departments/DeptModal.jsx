@@ -66,8 +66,8 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
 
-        {/* Body */}
-        <form className={styles.body} onSubmit={handleSubmit} noValidate>
+        {/* Body — the only scrollable region */}
+        <form id="department-modal-form" className={styles.body} onSubmit={handleSubmit} noValidate>
 
           {/* Department Name */}
           <div className={styles.field}>
@@ -140,12 +140,13 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
             </div>
           </div>
 
-          {/* Footer */}
-          <div className={styles.footer}>
-            <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
-            <button type="submit" className={styles.saveBtn}>{saveLabel}</button>
-          </div>
         </form>
+
+        {/* Footer — fixed at the bottom of the dialog */}
+        <div className={styles.footer}>
+          <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
+          <button type="submit" form="department-modal-form" className={styles.saveBtn}>{saveLabel}</button>
+        </div>
       </div>
     </div>
   );

@@ -36,6 +36,15 @@
   color: var(--gray-800);
 }
 
+/* Sidebar toggle visibility — hamburger on mobile, panel toggle on desktop */
+.mobileOnly  { display: none !important; }
+.desktopOnly { display: flex; }
+
+@media (max-width: 767px) {
+  .mobileOnly  { display: flex !important; }
+  .desktopOnly { display: none !important; }
+}
+
 .pageTitle {
   font-size: 17px;
   font-weight: 700;
@@ -148,10 +157,13 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 767px) {
+  .topbar { padding: 0 12px; }
+  .left   { gap: 10px; }
+}
 @media (max-width: 640px) {
   .profileInfo { display: none; }
   .breadcrumb  { display: none; }
-  .topbar { padding: 0 16px; }
 }
 
 /* ── Logout confirmation dialog ── */
