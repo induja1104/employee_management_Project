@@ -166,10 +166,9 @@
 }
 .filterModal {
   width: 100%; max-width: 520px;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100vh;
-  max-height: 100dvh;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: #fff; border-radius: 0;
   display: flex; flex-direction: column;
   box-shadow: 0 20px 60px rgba(0 0 0 / 0.20), 0 4px 16px rgba(0 0 0 / 0.10);
@@ -259,7 +258,7 @@
 .filterResetBtn:hover { background: var(--gray-100); }
 
 .filterCancelBtn {
-  padding: 11px 24px; border-radius: 99px;
+  padding: 11px 24px; border-radius: var(--radius);
   font-size: 14px; font-weight: 600; font-family: var(--sans);
   background: var(--gray-100); color: var(--text-secondary);
   border: 1px solid var(--border); transition: background 0.15s;
@@ -268,7 +267,7 @@
 
 .filterApplyBtn {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 11px 24px; border-radius: 99px;
+  padding: 11px 24px; border-radius: var(--radius);
   font-size: 14px; font-weight: 600; font-family: var(--sans);
   background: var(--primary); color: #fff;
   transition: background 0.15s, box-shadow 0.15s;

@@ -15,10 +15,9 @@
 .drawer {
   width: 100%;
   max-width: 640px;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100vh;
-  max-height: 100dvh;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: #fff;
   border-radius: 0;
   display: flex;
@@ -261,7 +260,7 @@
 
 .cancelBtn {
   padding: 11px 24px;
-  border-radius: 99px;
+  border-radius: var(--radius);
   font-size: 14px;
   font-weight: 600;
   background: var(--gray-100);
@@ -277,7 +276,7 @@
   align-items: center;
   gap: 8px;
   padding: 11px 24px;
-  border-radius: 99px;
+  border-radius: var(--radius);
   font-size: 14px;
   font-weight: 600;
   background: var(--primary);
