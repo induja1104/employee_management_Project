@@ -1,0 +1,88 @@
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 22px 22px 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.iconWrap {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--card-color) 12%, transparent);
+  color: var(--card-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trend {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+
+.trendUp {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.trendDown {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Small screens: cards stack in one column; keep each card fully
+   contained so nothing overflows horizontally. */
+@media (max-width: 767px) {
+  .card {
+    padding: 18px 16px 16px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .top {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .value {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+  .label {
+    overflow-wrap: anywhere;
+  }
+  .trend { white-space: nowrap; }
+}

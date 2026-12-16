@@ -18,6 +18,58 @@
   min-width: 68px;
 }
 
+/* Labels/brand text are hidden via CSS when collapsed (desktop icon rail).
+   On mobile the drawer always shows its full labels. */
+.sidebar.collapsed .brandText,
+.sidebar.collapsed .navLabel,
+.sidebar.collapsed .navChevron {
+  display: none;
+}
+
+/* ── Mobile: off-canvas drawer ─────────────────────────────────────────── */
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    min-width: 260px;
+    height: 100vh;
+    height: 100dvh;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 500;
+    box-shadow: none;
+  }
+
+  .sidebar.collapsed {
+    width: 260px;
+    min-width: 260px;
+  }
+
+  .sidebar.collapsed .brandText { display: flex; }
+  .sidebar.collapsed .navLabel,
+  .sidebar.collapsed .navChevron { display: block; }
+
+  .sidebar.mobileOpen {
+    transform: translateX(0);
+    box-shadow: 0 10px 32px rgba(0 0 0 / 0.28);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15 23 42 / 0.5);
+    z-index: 450;
+  }
+}
+
 /* Brand */
 .brand {
   display: flex;
