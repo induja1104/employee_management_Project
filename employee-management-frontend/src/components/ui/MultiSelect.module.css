@@ -3,6 +3,7 @@
   width: 100%;
 }
 
+/* ── Trigger control ── */
 .control {
   display: flex;
   align-items: center;
@@ -15,10 +16,7 @@
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   position: relative;
 }
-
-.control:hover {
-  border-color: var(--gray-300);
-}
+.control:hover { border-color: var(--gray-300); }
 
 .open {
   border-color: var(--border-focus) !important;
@@ -26,6 +24,7 @@
   box-shadow: 0 0 0 3px rgba(79 70 229 / 0.10);
 }
 
+/* ── Tags ── */
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -67,11 +66,9 @@
   padding: 0;
   transition: background 0.1s;
 }
+.tagRemove:hover { background: rgba(79 70 229 / 0.15); }
 
-.tagRemove:hover {
-  background: rgba(79 70 229 / 0.15);
-}
-
+/* ── Chevron ── */
 .chevron {
   position: absolute;
   right: 10px;
@@ -82,49 +79,88 @@
   flex-shrink: 0;
   pointer-events: none;
 }
+.chevronOpen { transform: translateY(-50%) rotate(180deg); }
 
-.chevronOpen {
-  transform: translateY(-50%) rotate(180deg);
-}
-
-/* Dropdown */
+/* ── Dropdown panel ── */
 .dropdown {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  z-index: 200;
+  z-index: 300;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
-  max-height: 220px;
+  max-height: 260px;
   overflow-y: auto;
-  padding: 4px;
 }
 
+/* ── Search box ── */
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--gray-50);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.searchBoxIcon { color: var(--gray-400); flex-shrink: 0; }
+
+.searchBoxInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  font-family: var(--sans);
+  color: var(--text-primary);
+  min-width: 0;
+}
+.searchBoxInput::placeholder { color: var(--text-muted); }
+
+/* ── "Add [term]" option ── */
+.addOption {
+  color: var(--primary) !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid var(--border);
+}
+.addOption:hover { background: var(--primary-light) !important; }
+
+.addIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--primary-light);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* ── Option rows ── */
 .option {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
+  margin: 2px 4px;
   border-radius: var(--radius-sm);
   font-size: 13px;
   color: var(--text-secondary);
   cursor: pointer;
   transition: background 0.1s;
 }
+.option:hover { background: var(--gray-50); color: var(--text-primary); }
 
-.option:hover {
-  background: var(--gray-50);
-  color: var(--text-primary);
-}
+.optionSelected { color: var(--primary); font-weight: 500; }
 
-.optionSelected {
-  color: var(--primary);
-  font-weight: 500;
-}
-
+/* ── Checkbox inside option ── */
 .checkbox {
   width: 16px;
   height: 16px;
@@ -137,8 +173,33 @@
   transition: border-color 0.1s, background 0.1s;
   color: #fff;
 }
+.checkboxChecked { background: var(--primary); border-color: var(--primary); }
 
-.checkboxChecked {
-  background: var(--primary);
-  border-color: var(--primary);
+/* ── "custom" badge on user-added skills ── */
+.customBadge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--gray-100);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+/* ── Empty state ── */
+.noResults {
+  padding: 12px 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ── Responsive: on small screens the dropdown max-height is tighter ── */
+@media (max-width: 480px) {
+  .dropdown { max-height: 200px; }
+  .option   { padding: 9px 10px; font-size: 12.5px; }
 }

@@ -20,12 +20,12 @@
   overflow-y: auto;
 }
 
-/* Mobile nav drawer backdrop (hidden on desktop) */
+/* Mobile + tablet nav drawer backdrop (≤1024px; hidden on desktop) */
 .backdrop {
   display: none;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .backdrop {
     display: block;
     position: fixed;

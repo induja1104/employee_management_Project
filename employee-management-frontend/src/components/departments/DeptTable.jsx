@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Eye, Pencil, PowerOff, Power, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './DeptTable.module.css';
 
 const PAGE_SIZES = [5, 10, 20];
@@ -26,7 +26,7 @@ function buildPages(current, total) {
 export default function DeptTable({
   rows, page, pageSize, totalRows,
   selected, onSelectAll, onSelectOne,
-  onView, onEdit, onDelete,
+  onView, onEdit, onToggleStatus,
   onPageChange, onPageSizeChange,
   employees,
 }) {
@@ -36,6 +36,9 @@ export default function DeptTable({
   const start       = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
   const end         = Math.min(page * pageSize, totalRows);
   const pages       = buildPages(page, totalPages);
+
+  const selectedRows = rows.filter((r) => selected.has(r.id));
+  const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
 
   function getEmpCount(deptName) {
     return employees.filter((e) => e.department === deptName).length;
@@ -47,9 +50,15 @@ export default function DeptTable({
       {selected.size > 0 && (
         <div className={styles.selBar}>
           <span>{selected.size} department{selected.size > 1 ? 's' : ''} selected</span>
-          <button className={styles.selDelBtn} onClick={() => onDelete([...selected])}>
-            <Trash2 size={13} /> Delete selected
-          </button>
+          {allSelectedInactive ? (
+            <button className={styles.selActivateBtn} onClick={() => onToggleStatus([...selected])}>
+              <Power size={13} /> Activate selected
+            </button>
+          ) : (
+            <button className={styles.selDeactivateBtn} onClick={() => onToggleStatus([...selected])}>
+              <PowerOff size={13} /> Deactivate selected
+            </button>
+          )}
         </div>
       )}
 
@@ -118,9 +127,7 @@ export default function DeptTable({
                       </div>
                     </td>
                     <td className={styles.manager}>{manager ? manager.name : '—'}</td>
-                    <td>
-                      <span className={styles.empCount}>{empCount}</span>
-                    </td>
+                    <td><span className={styles.empCount}>{empCount}</span></td>
                     <td className={styles.location}>{dept.location || '—'}</td>
                     <td className={styles.date}>
                       {dept.createdDate
@@ -136,9 +143,15 @@ export default function DeptTable({
                         <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit" onClick={() => onEdit(dept)}>
                           <Pencil size={14} />
                         </button>
-                        <button className={`${styles.actionBtn} ${styles.deleteBtn}`} title="Delete" onClick={() => onDelete([dept.id])}>
-                          <Trash2 size={14} />
-                        </button>
+                        {dept.status === 'Inactive' ? (
+                          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([dept.id])}>
+                            <Power size={14} />
+                          </button>
+                        ) : (
+                          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([dept.id])}>
+                            <PowerOff size={14} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

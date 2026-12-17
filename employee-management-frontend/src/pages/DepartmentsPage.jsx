@@ -1,7 +1,7 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   Building2, CheckCircle, XCircle, Users, Plus,
-  Search, RotateCcw, AlertTriangle, X,
+  Search, RotateCcw, X,
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
@@ -9,6 +9,7 @@ import { INITIAL_DEPARTMENTS, nextDeptId, getManagerEmployees } from '../data/de
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
+import SearchSelect   from '../components/ui/SearchSelect';
 import styles         from './DepartmentsPage.module.css';
 
 // ─── Filter helpers ───────────────────────────────────────────────────────────
@@ -16,7 +17,7 @@ const DEFAULT_FILTERS = { search: '', status: '', managerId: '', sortBy: 'name' 
 
 function countActiveFilters(f) {
   let n = 0;
-  if (f.search)     n++;
+  // search is excluded — it has its own standalone UI
   if (f.status)     n++;
   if (f.managerId)  n++;
   if (f.sortBy !== 'name') n++;
@@ -27,9 +28,19 @@ function applyFilters(depts, f, employees) {
   let list = [...depts];
   if (f.search) {
     const q = f.search.toLowerCase();
-    list = list.filter((d) =>
-      d.name.toLowerCase().includes(q) || d.id.toLowerCase().includes(q)
-    );
+    list = list.filter((d) => {
+      if (d.name.toLowerCase().includes(q))     return true;
+      if (d.id.toLowerCase().includes(q))       return true;
+      if (d.location?.toLowerCase().includes(q)) return true;
+      if (d.status?.toLowerCase().includes(q))  return true;
+      // match by employee name in this department
+      const mgr = employees.find((e) => e.id === d.managerId);
+      if (mgr?.name.toLowerCase().includes(q))  return true;
+      const hasEmp = employees.some(
+        (e) => e.department === d.name && e.name.toLowerCase().includes(q)
+      );
+      return hasEmp;
+    });
   }
   if (f.status)    list = list.filter((d) => d.status === f.status);
   if (f.managerId) list = list.filter((d) => d.managerId === f.managerId);
@@ -114,43 +125,35 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
         {/* Body */}
         <div className={styles.filterBody}>
 
-          {/* Search */}
-          <div className={styles.filterField}>
-            <label className={styles.filterLabel}>Search</label>
-            <div className={styles.searchWrap}>
-              <Search size={14} className={styles.searchIcon} />
-              <input
-                className={styles.searchInput}
-                type="text"
-                placeholder="Department name or ID…"
-                value={pending.search}
-                onChange={(e) => set('search', e.target.value)}
+          {/* Row 1: Status + Manager side by side */}
+          <div className={styles.filterGrid}>
+            {/* Status */}
+            <div className={styles.filterField}>
+              <label className={styles.filterLabel}>Department Status</label>
+              <select className={styles.filterSelect} value={pending.status} onChange={(e) => set('status', e.target.value)}>
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+            {/* Manager */}
+            <div className={styles.filterField}>
+              <label className={styles.filterLabel}>Department Manager</label>
+              <SearchSelect
+                options={[
+                  { value: '', label: 'All Managers' },
+                  ...managerOptions.map((e) => ({ value: e.id, label: `${e.name} — ${e.designation}` })),
+                ]}
+                value={pending.managerId}
+                onChange={(v) => set('managerId', v)}
+                placeholder="All Managers"
+                searchPlaceholder="Search managers…"
               />
             </div>
           </div>
 
-          {/* Status */}
-          <div className={styles.filterField}>
-            <label className={styles.filterLabel}>Department Status</label>
-            <select className={styles.filterSelect} value={pending.status} onChange={(e) => set('status', e.target.value)}>
-              <option value="">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-          </div>
-
-          {/* Manager */}
-          <div className={styles.filterField}>
-            <label className={styles.filterLabel}>Department Manager</label>
-            <select className={styles.filterSelect} value={pending.managerId} onChange={(e) => set('managerId', e.target.value)}>
-              <option value="">All Managers</option>
-              {managerOptions.map((e) => (
-                <option key={e.id} value={e.id}>{e.name} — {e.designation}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Sort */}
+          {/* Row 2: Sort By — full width */}
           <div className={styles.filterField}>
             <label className={styles.filterLabel}>Sort By</label>
             <select className={styles.filterSelect} value={pending.sortBy} onChange={(e) => set('sortBy', e.target.value)}>
@@ -163,14 +166,18 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
 
         {/* Footer */}
         <div className={styles.filterFooter}>
+          {/* X close — visible on mobile only */}
+          <button className={styles.filterCloseIconBtn} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button className={styles.filterResetBtn} onClick={handleReset}>
             <RotateCcw size={14} />
-            Reset Filters
+            Reset
           </button>
           <div className={styles.filterFooterRight}>
             <button className={styles.filterCancelBtn} onClick={onClose}>Cancel</button>
             <button className={styles.filterApplyBtn} onClick={handleApply}>
-              Apply Filters
+              Apply
               {activeCount > 0 && (
                 <span className={styles.applyBadge}>{activeCount}</span>
               )}
@@ -182,47 +189,47 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
   );
 }
 
-// ─── Delete-guard dialog ──────────────────────────────────────────────────────
-function DeleteDialog({ open, departments, deleteIds, employees, onConfirm, onCancel }) {
-  if (!open || !deleteIds) return null;
+// ─── Deactivate / Activate guard dialog ──────────────────────────────────────
+function ToggleStatusDialog({ open, departments, toggleIds, employees, onConfirm, onCancel }) {
+  if (!open || !toggleIds) return null;
 
-  const targets      = departments.filter((d) => deleteIds.includes(d.id));
-  const hasEmployees = targets.some((d) => employees.some((e) => e.department === d.name));
-  const names        = targets.map((d) => d.name).join(', ');
-
-  if (hasEmployees) {
-    return (
-      <div className={styles.dlgOverlay} onClick={onCancel}>
-        <div className={styles.dlg} onClick={(e) => e.stopPropagation()} role="alertdialog">
-          <div className={styles.dlgIconWarn}><AlertTriangle size={22} /></div>
-          <button className={styles.dlgClose} onClick={onCancel}><X size={15} /></button>
-          <h2 className={styles.dlgTitle}>Cannot Delete Department</h2>
-          <p className={styles.dlgMsg}>
-            <strong>{names}</strong> {targets.length > 1 ? 'have' : 'has'} employees assigned.
-            Please reassign all employees to another department before deleting.
-          </p>
-          <div className={styles.dlgActions}>
-            <button className={styles.dlgOk} onClick={onCancel}>OK, Got it</button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const targets    = departments.filter((d) => toggleIds.includes(d.id));
+  const isActivating = targets.length > 0 && targets.every((d) => d.status === 'Inactive');
+  const names      = targets.map((d) => d.name).join(', ');
+  const action     = isActivating ? 'Activate' : 'Deactivate';
+  const empCount   = targets.reduce(
+    (sum, d) => sum + employees.filter((e) => e.department === d.name).length, 0
+  );
 
   return (
     <div className={styles.dlgOverlay} onClick={onCancel}>
       <div className={styles.dlg} onClick={(e) => e.stopPropagation()} role="alertdialog">
-        <div className={styles.dlgIconDanger}><AlertTriangle size={22} /></div>
+
         <button className={styles.dlgClose} onClick={onCancel}><X size={15} /></button>
         <h2 className={styles.dlgTitle}>
-          {deleteIds.length > 1 ? `Delete ${deleteIds.length} departments?` : 'Delete department?'}
+          {toggleIds.length > 1 ? `${action} ${toggleIds.length} departments?` : `${action} department?`}
         </h2>
         <p className={styles.dlgMsg}>
-          You are about to permanently delete <strong>{names}</strong>. This action cannot be undone.
+          {isActivating ? (
+            <>
+              You are about to activate <strong>{names}</strong>.
+              {empCount > 0 && <> The {empCount} employee{empCount > 1 ? 's' : ''} in {targets.length > 1 ? 'these departments' : 'this department'} will also be activated.</>}
+            </>
+          ) : (
+            <>
+              You are about to deactivate <strong>{names}</strong>.
+              {empCount > 0 && <> The {empCount} employee{empCount > 1 ? 's' : ''} in {targets.length > 1 ? 'these departments' : 'this department'} will also be deactivated.</>}
+            </>
+          )}
         </p>
         <div className={styles.dlgActions}>
           <button className={styles.dlgCancel} onClick={onCancel}>Cancel</button>
-          <button className={styles.dlgDelete} onClick={onConfirm}>Delete</button>
+          <button
+            className={isActivating ? styles.dlgActivate : styles.dlgDeactivate}
+            onClick={onConfirm}
+          >
+            {action}
+          </button>
         </div>
       </div>
     </div>
@@ -243,18 +250,30 @@ export default function DepartmentsPage() {
   const [selected, setSelected] = useState(new Set());
 
   // popup / modal / drawer open states
-  const [statsOpen,  setStatsOpen]  = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [modalOpen,  setModalOpen]  = useState(false);
-  const [modalMode,  setModalMode]  = useState('add');
-  const [editTarget, setEditTarget] = useState(null);
-  const [viewTarget, setViewTarget] = useState(null);
-  const [deleteIds,  setDeleteIds]  = useState(null);
+  const [statsOpen,   setStatsOpen]   = useState(false);
+  const [filterOpen,  setFilterOpen]  = useState(false);
+  const [searchOpen,  setSearchOpen]  = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const [modalOpen,   setModalOpen]   = useState(false);
+  const [modalMode,   setModalMode]   = useState('add');
+  const [editTarget,  setEditTarget]  = useState(null);
+  const [viewTarget,  setViewTarget]  = useState(null);
+  const [deleteIds,   setDeleteIds]   = useState(null);
+
+  const searchWrapRef  = useRef(null);
+  const searchInputRef = useRef(null);
+
+  // ── Auto-focus search input when popup opens ──────────────────────────────
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 50);
+    }
+  }, [searchOpen]);
 
   // ── Derived ──────────────────────────────────────────────────────────────
   const filtered = useMemo(
-    () => applyFilters(departments, appliedFilters, employees),
-    [departments, appliedFilters, employees]
+    () => applyFilters(departments, { ...appliedFilters, search: searchValue }, employees),
+    [departments, appliedFilters, searchValue, employees]
   );
   const pageRows = useMemo(
     () => filtered.slice((page - 1) * pageSize, page * pageSize),
@@ -284,6 +303,7 @@ export default function DepartmentsPage() {
   function handleReset() {
     setPendingFilters(DEFAULT_FILTERS);
     setAppliedFilters(DEFAULT_FILTERS);
+    setSearchValue('');
     setPage(1);
     setSelected(new Set());
   }
@@ -318,13 +338,17 @@ export default function DepartmentsPage() {
     });
   }, [modalMode, editTarget]);
 
-  function handleDeleteConfirm() {
-    setDepartments((prev) => prev.filter((d) => !deleteIds.includes(d.id)));
-    setSelected((prev) => {
-      const n = new Set(prev);
-      deleteIds.forEach((id) => n.delete(id));
-      return n;
-    });
+  function handleToggleStatusConfirm() {
+    const targets = departments.filter((d) => deleteIds.includes(d.id));
+    const isActivating = targets.every((d) => d.status === 'Inactive');
+    const newStatus = isActivating ? 'Active' : 'Inactive';
+
+    // Toggle department status
+    setDepartments((prev) =>
+      prev.map((d) => deleteIds.includes(d.id) ? { ...d, status: newStatus } : d)
+    );
+
+    setSelected(new Set());
     setDeleteIds(null);
   }
 
@@ -332,8 +356,13 @@ export default function DepartmentsPage() {
   function openEdit(dept)  { setModalMode('edit'); setEditTarget(dept); setModalOpen(true); }
 
   // ── Popup toggles (mirror Employees page pattern) ─────────────────────────
-  function toggleStats()  { setStatsOpen((o) => !o); setFilterOpen(false); }
-  function toggleFilter() { setFilterOpen((o) => !o); setStatsOpen(false); }
+  function toggleStats()  { setStatsOpen((o) => !o);  setFilterOpen(false); }
+  function toggleFilter() { setFilterOpen((o) => !o); setStatsOpen(false);  }
+  function toggleSearch() {
+    setSearchOpen((o) => !o);
+    setStatsOpen(false);
+    setFilterOpen(false);
+  }
 
   return (
     <div className={styles.page}>
@@ -348,6 +377,19 @@ export default function DepartmentsPage() {
         </div>
 
         <div className={styles.headerActions}>
+          {/* Search icon button */}
+          <div className={styles.searchWrap} ref={searchWrapRef}>
+            <button
+              className={`${styles.iconBtn} ${searchOpen ? styles.iconBtnActive : ''}`}
+              onClick={toggleSearch}
+              title="Search Departments"
+              aria-label="Search departments"
+            >
+              <Search size={18} />
+              {searchValue && <span className={styles.iconBtnBadge}>&nbsp;</span>}
+            </button>
+          </div>
+
           {/* Statistics icon button */}
           <button
             className={`${styles.iconBtn} ${statsOpen ? styles.iconBtnActive : ''}`}
@@ -372,12 +414,76 @@ export default function DepartmentsPage() {
           </button>
 
           {/* Add Department */}
-          <button className={styles.addBtn} onClick={openAdd}>
+          <button
+            className={styles.addBtn}
+            onClick={openAdd}
+            title="Add Department"
+            aria-label="Add Department"
+          >
             <Plus size={16} />
-            Add Department
+            <span className={styles.addBtnLabel}>Add Department</span>
           </button>
         </div>
       </div>
+
+      {/* ── Search overlay + centered dialog (rendered at page level) ── */}
+      {searchOpen && (
+        <div className={styles.searchOverlay}>
+          <div
+            className={styles.searchDialog}
+            role="search"
+          >
+            {/* Header: title + X close button */}
+            <div className={styles.searchDialogHeader}>
+              <span className={styles.searchDialogTitle}>Search Departments</span>
+              <button
+                className={styles.searchDialogXBtn}
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Input row */}
+            <div className={styles.searchDialogInputRow}>
+              <Search size={16} className={styles.searchDialogIcon} />
+              <input
+                ref={searchInputRef}
+                className={styles.searchDialogInput}
+                type="text"
+                placeholder="Search by name, ID, manager, or employee…"
+                value={searchValue}
+                autoFocus
+                onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') setSearchOpen(false); }}
+              />
+            </div>
+
+            {/* Footer: Clear + Search buttons grouped on the right */}
+            <div className={styles.searchDialogFooter}>
+              <button
+                className={styles.searchDialogClearBtn}
+                onClick={() => { setSearchValue(''); searchInputRef.current?.focus(); }}
+                disabled={!searchValue}
+                title="Clear search"
+                aria-label="Clear search"
+              >
+                <span>Clear</span>
+              </button>
+              <button
+                className={styles.searchDialogSearchBtn}
+                onClick={() => setSearchOpen(false)}
+                title="Apply search"
+                aria-label="Apply search"
+              >
+                <Search size={15} />
+                <span>Search</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Stats bar (inline, below header) ── */}
       <StatsBar
@@ -388,15 +494,19 @@ export default function DepartmentsPage() {
       />
 
       {/* ── Active filter strip (shown when filters are applied) ── */}
-      {activeFilterCount > 0 && (
+      {(activeFilterCount > 0 || searchValue) && (
         <div className={styles.filterStrip}>
           <span className={styles.filterStripText}>
             <SlidersHorizontal size={13} />
-            {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
+            {activeFilterCount > 0 && searchValue
+              ? `Search + ${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`
+              : searchValue
+              ? 'Search active'
+              : `${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`}
             &mdash; showing <strong>{filtered.length}</strong> of <strong>{departments.length}</strong> departments
           </span>
           <button className={styles.filterStripClear} onClick={handleReset}>
-            Clear all filters
+            Clear all
           </button>
         </div>
       )}
@@ -413,7 +523,7 @@ export default function DepartmentsPage() {
         onSelectOne={handleSelectOne}
         onView={(dept) => setViewTarget(dept)}
         onEdit={openEdit}
-        onDelete={(ids) => setDeleteIds(ids)}
+        onToggleStatus={(ids) => setDeleteIds(ids)}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
       />
@@ -452,13 +562,13 @@ export default function DepartmentsPage() {
         onEdit={(dept) => { setViewTarget(null); openEdit(dept); }}
       />
 
-      {/* ── Delete dialog ── */}
-      <DeleteDialog
+      {/* ── Toggle status dialog ── */}
+      <ToggleStatusDialog
         open={!!deleteIds}
         departments={departments}
-        deleteIds={deleteIds}
+        toggleIds={deleteIds}
         employees={employees}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={handleToggleStatusConfirm}
         onCancel={() => setDeleteIds(null)}
       />
     </div>

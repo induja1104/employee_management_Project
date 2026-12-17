@@ -12,13 +12,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .pageHeading {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .pageTitle {
@@ -39,6 +41,148 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ── Search icon wrapper + overlay dialog ── */
+.searchWrap {
+  position: relative;
+}
+
+/* Full-screen overlay — no click-to-close, only X button closes */
+.searchOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0 0 0 / 0.45);
+  z-index: 600;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
+  animation: searchFadeIn 0.15s ease;
+}
+
+/* Centered dialog card */
+.searchDialog {
+  background: #fff;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 20px 60px rgba(0 0 0 / 0.20), 0 4px 16px rgba(0 0 0 / 0.10);
+  width: calc(100% - 32px);
+  max-width: 480px;
+  overflow: hidden;
+  animation: searchPopIn 0.2s cubic-bezier(0.34, 1.26, 0.64, 1);
+}
+
+/* Header: title left, X button right */
+.searchDialogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.searchDialogTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.searchDialogXBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius);
+  background: var(--gray-100);
+  color: var(--gray-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.searchDialogXBtn:hover {
+  background: var(--gray-200);
+  color: var(--gray-800);
+}
+
+/* Input row: search icon left, input fills remaining space */
+.searchDialogInputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.searchDialogIcon {
+  color: var(--gray-400);
+  flex-shrink: 0;
+}
+
+.searchDialogInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  font-family: var(--sans);
+  color: var(--text-primary);
+  min-width: 0;
+}
+
+.searchDialogInput::placeholder {
+  color: var(--text-muted);
+}
+
+/* Footer: Clear + Search buttons grouped on the right */
+.searchDialogFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.searchDialogClearBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--sans);
+  color: var(--text-secondary);
+  background: var(--gray-100);
+  border: 1px solid var(--border);
+  transition: background 0.15s, color 0.15s;
+}
+.searchDialogClearBtn:hover:not(:disabled) {
+  background: var(--gray-200);
+  color: var(--text-primary);
+}
+.searchDialogClearBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.searchDialogSearchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--sans);
+  color: #fff;
+  background: var(--primary);
+  border: 1px solid transparent;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 1px 4px rgba(79 70 229 / 0.3);
+}
+.searchDialogSearchBtn:hover {
+  background: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(79 70 229 / 0.35);
 }
 
 /* Icon-only buttons (Filters + Stats) */
@@ -154,9 +298,60 @@
 /* ── Responsive ── */
 @media (max-width: 700px) {
   .page { padding: 16px; gap: 16px; }
-  .addBtn span { display: none; }
+  .pageTitle { font-size: 17px; }
+
+  .headerActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .addBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .addBtnLabel { display: none; }
+
+  .searchDialog { max-width: calc(100% - 32px); }
+}
+
+@media (min-width: 701px) and (max-width: 1024px) {
+  .headerActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .addBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .addBtnLabel { display: none; }
 }
 
 @media (max-width: 480px) {
-  .pageHeader { flex-direction: column; align-items: flex-start; }
+  .pageSubtitle { display: none; }
+
+  .filterStrip { flex-direction: column; align-items: stretch; }
+  .filterStripText { font-size: 12px; }
+  .filterStripClear { width: 100%; }
+}
+
+@keyframes popDown {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+@keyframes searchFadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes searchPopIn  {
+  from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);     }
 }

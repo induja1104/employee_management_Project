@@ -3,7 +3,6 @@ import MultiSelect     from '../ui/MultiSelect';
 import DateRangePicker from '../ui/DateRangePicker';
 import Toggle          from '../ui/Toggle';
 import {
-  DEPARTMENTS,
   EMPLOYMENT_TYPES,
   ALL_SKILLS,
   STATUSES,
@@ -16,11 +15,11 @@ const FILTER_DEPARTMENTS = [
 
 function countActive(f) {
   let n = 0;
-  if (f.search)                           n++;
+  // search is excluded — it has its own standalone UI
   if (f.department)                       n++;
   if (f.skills.length)                    n++;
   if (f.employmentType)                   n++;
-  if (f.statuses.length)                  n++;
+  if (f.status)                           n++;
   if (f.dateRange.from || f.dateRange.to) n++;
   if (f.activeOnly)                       n++;
   return n;
@@ -66,48 +65,33 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
         {/* ── Scrollable body ── */}
         <div className={styles.body}>
 
-          {/* Search */}
+          {/* Department + Skills — side by side in one row */}
           <section className={styles.section}>
-            <label className={styles.sectionLabel}>Search</label>
-            <div className={styles.searchWrap}>
-              <input
-                className={styles.searchInput}
-                type="text"
-                placeholder="Name, Employee ID, or email…"
-                value={filters.search}
-                onChange={(e) => set('search', e.target.value)}
-              />
+            <div className={styles.splitRow}>
+              <div className={styles.splitCol}>
+                <label className={styles.sectionLabel}>Department</label>
+                <select
+                  className={styles.select}
+                  value={filters.department}
+                  onChange={(e) => set('department', e.target.value)}
+                >
+                  <option value="">All Departments</option>
+                  {FILTER_DEPARTMENTS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.splitCol}>
+                <label className={styles.sectionLabel}>Skills</label>
+                <MultiSelect
+                  options={ALL_SKILLS}
+                  value={filters.skills}
+                  onChange={(v) => set('skills', v)}
+                  placeholder="Select one or more skills…"
+                />
+              </div>
             </div>
-          </section>
-
-          <div className={styles.divider} />
-
-          {/* Department */}
-          <section className={styles.section}>
-            <label className={styles.sectionLabel}>Department</label>
-            <select
-              className={styles.select}
-              value={filters.department}
-              onChange={(e) => set('department', e.target.value)}
-            >
-              <option value="">All Departments</option>
-              {FILTER_DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-          </section>
-
-          <div className={styles.divider} />
-
-          {/* Skills */}
-          <section className={styles.section}>
-            <label className={styles.sectionLabel}>Skills</label>
-            <MultiSelect
-              options={ALL_SKILLS}
-              value={filters.skills}
-              onChange={(v) => set('skills', v)}
-              placeholder="Select one or more skills…"
-            />
           </section>
 
           <div className={styles.divider} />
@@ -115,54 +99,63 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
           {/* Employment type — radio */}
           <section className={styles.section}>
             <label className={styles.sectionLabel}>Employment Type</label>
-            <div className={styles.chipGroup}>
-              {['', ...EMPLOYMENT_TYPES].map((t) => (
-                <label
-                  key={t === '' ? 'all' : t}
-                  className={`${styles.chip} ${filters.employmentType === t ? styles.chipActive : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="drawer-empType"
-                    value={t}
-                    checked={filters.employmentType === t}
-                    onChange={() => set('employmentType', t)}
-                    className={styles.hiddenInput}
-                  />
-                  {t === '' ? 'All Types' : t}
-                </label>
-              ))}
+            <div className={styles.radioGroup}>
+              {['', ...EMPLOYMENT_TYPES].map((t) => {
+                const id      = `emptype-radio-${t || 'all'}`;
+                const checked = filters.employmentType === t;
+                return (
+                  <label
+                    key={id}
+                    htmlFor={id}
+                    className={`${styles.radioLabel} ${checked ? styles.radioLabelActive : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      id={id}
+                      name="drawer-empType"
+                      value={t}
+                      checked={checked}
+                      onChange={() => set('employmentType', t)}
+                      className={styles.radioInput}
+                    />
+                    <span className={`${styles.radioCircle} ${checked ? styles.radioCircleChecked : ''}`}>
+                      {checked && <span className={styles.radioDot} />}
+                    </span>
+                    <span className={styles.radioText}>{t === '' ? 'All Types' : t}</span>
+                  </label>
+                );
+              })}
             </div>
           </section>
 
           <div className={styles.divider} />
 
-          {/* Status — checkboxes */}
+          {/* Status — radio buttons, single select */}
           <section className={styles.section}>
             <label className={styles.sectionLabel}>Employee Status</label>
-            <div className={styles.chipGroup}>
-              {STATUSES.map((s) => {
-                const checked = filters.statuses.includes(s);
+            <div className={styles.radioGroup}>
+              {['', ...STATUSES].map((s) => {
+                const id      = `status-radio-${s || 'all'}`;
+                const checked = filters.status === s;
                 return (
                   <label
-                    key={s}
-                    className={`${styles.chip} ${styles[`status${s.replace(' ', '')}`]} ${checked ? styles.chipActive : ''}`}
+                    key={id}
+                    htmlFor={id}
+                    className={`${styles.radioLabel} ${checked ? styles.radioLabelActive : ''} ${s === 'Active' && checked ? styles.radioLabelSuccess : ''} ${s === 'Inactive' && checked ? styles.radioLabelDanger : ''} ${s === 'On Leave' && checked ? styles.radioLabelWarning : ''}`}
                   >
                     <input
-                      type="checkbox"
+                      type="radio"
+                      id={id}
+                      name="filter-status"
+                      value={s}
                       checked={checked}
-                      onChange={() => {
-                        const next = checked
-                          ? filters.statuses.filter((x) => x !== s)
-                          : [...filters.statuses, s];
-                        set('statuses', next);
-                      }}
-                      className={styles.hiddenInput}
+                      onChange={() => set('status', s)}
+                      className={styles.radioInput}
                     />
-                    <span className={`${styles.checkBox} ${checked ? styles.checkBoxChecked : ''}`}>
-                      {checked && <span className={styles.checkMark}>✓</span>}
+                    <span className={`${styles.radioCircle} ${checked ? styles.radioCircleChecked : ''} ${s === 'Active' && checked ? styles.radioCircleSuccess : ''} ${s === 'Inactive' && checked ? styles.radioCircleDanger : ''} ${s === 'On Leave' && checked ? styles.radioCircleWarning : ''}`}>
+                      {checked && <span className={styles.radioDot} />}
                     </span>
-                    {s}
+                    <span className={styles.radioText}>{s === '' ? 'All' : s}</span>
                   </label>
                 );
               })}
@@ -198,6 +191,10 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
 
         {/* ── Footer ── */}
         <div className={styles.footer}>
+          {/* X close — visible on mobile only, hidden on tablet/desktop */}
+          <button className={`${styles.closeIconBtn} ${styles.mobileOnly}`} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button className={styles.resetBtn} onClick={handleReset}>
             <RotateCcw size={14} />
             Reset
@@ -205,7 +202,7 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
           <div className={styles.footerRight}>
             <button className={styles.cancelBtn} onClick={onClose}>Cancel</button>
             <button className={styles.applyBtn} onClick={handleApply}>
-              Apply Filters
+              Apply
               {activeCount > 0 && (
                 <span className={styles.applyBadge}>{activeCount}</span>
               )}

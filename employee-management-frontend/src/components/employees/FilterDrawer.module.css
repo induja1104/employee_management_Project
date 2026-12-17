@@ -5,20 +5,21 @@
   background: rgba(0 0 0 / 0.50);
   z-index: 500;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  padding: 20px;
+  padding: 0;
   animation: fadeIn 0.18s ease;
 }
 
-/* ── Modal (was: drawer) ── */
+/* ── Filter dialog ── */
 .drawer {
   width: 100%;
   max-width: 640px;
-  /* full available height inside the overlay padding */
-  height: calc(100vh - 40px);
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: #fff;
-  border-radius: var(--radius-xl);
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0 0 0 / 0.20), 0 4px 16px rgba(0 0 0 / 0.10);
@@ -104,6 +105,25 @@
   color: var(--text-muted);
 }
 
+/* Side-by-side filter columns (e.g. Department + Skills) */
+.splitRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.splitCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .splitRow { grid-template-columns: 1fr; }
+}
+
 .divider {
   height: 1px;
   background: var(--border);
@@ -156,66 +176,102 @@
   outline: none;
 }
 
-/* ── Chip groups (radio + checkbox) ── */
-.chipGroup {
+
+/* ── Status radio buttons (borderless) ── */
+.radioGroup {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 
-.hiddenInput { display: none; }
+.radioInput {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
 
-.chip {
+.radioLabel {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border: 1.5px solid var(--border);
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
+  border: none;
   border-radius: var(--radius);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-  white-space: nowrap;
   user-select: none;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+  background: transparent;
 }
-.chip:hover {
-  border-color: var(--gray-400);
+
+.radioLabel:hover {
   color: var(--text-primary);
+  background: var(--gray-100);
 }
-.chipActive {
-  border-color: var(--primary) !important;
+
+/* Default selected (All / primary) */
+.radioLabelActive {
   background: var(--primary-light) !important;
   color: var(--primary) !important;
 }
 
-/* Status-specific active tints */
-.statusActive.chipActive   { border-color: var(--success) !important; background: var(--success-light) !important; color: var(--success) !important; }
-.statusInactive.chipActive { border-color: var(--danger)  !important; background: var(--danger-light)  !important; color: var(--danger)  !important; }
-.statusOnLeave.chipActive  { border-color: var(--warning) !important; background: var(--warning-light) !important; color: var(--warning) !important; }
+/* Status-specific selected colours */
+.radioLabelSuccess {
+  background: var(--success-light) !important;
+  color: var(--success) !important;
+}
+.radioLabelDanger {
+  background: var(--danger-light) !important;
+  color: var(--danger) !important;
+}
+.radioLabelWarning {
+  background: var(--warning-light) !important;
+  color: var(--warning) !important;
+}
 
-/* Checkbox visual inside chip */
-.checkBox {
-  width: 15px;
-  height: 15px;
-  border: 1.5px solid var(--gray-300);
-  border-radius: 4px;
+/* Radio circle */
+.radioCircle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--gray-300);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: border-color 0.1s, background 0.1s;
+  transition: border-color 0.15s, background 0.15s;
+  background: #fff;
 }
-.checkBoxChecked {
-  background: var(--primary);
-  border-color: var(--primary);
+
+.radioCircleChecked  { border-color: var(--primary); background: var(--primary); }
+.radioCircleSuccess  { border-color: var(--success); background: var(--success); }
+.radioCircleDanger   { border-color: var(--danger);  background: var(--danger);  }
+.radioCircleWarning  { border-color: var(--warning); background: var(--warning); }
+
+.radioDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  flex-shrink: 0;
 }
-.checkMark {
-  font-size: 9px;
-  color: #fff;
-  font-weight: 800;
+
+.radioText {
   line-height: 1;
+}
+
+/* ── Responsive: radio group ── */
+@media (max-width: 680px) {
+  .radioGroup { gap: 4px; }
+  .radioLabel { padding: 6px 12px 6px 8px; font-size: 12.5px; }
+  .radioCircle { width: 14px; height: 14px; }
+  .radioDot    { width: 5px; height: 5px; }
 }
 
 /* ── Toggle row ── */
@@ -258,9 +314,9 @@
 .resetBtn:hover { background: var(--gray-100); }
 
 .cancelBtn {
-  padding: 9px 18px;
+  padding: 11px 24px;
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--gray-100);
   color: var(--text-secondary);
@@ -274,16 +330,17 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 20px;
+  padding: 11px 24px;
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--primary);
   color: #fff;
-  transition: background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(79 70 229 / 0.30);
   font-family: var(--sans);
 }
-.applyBtn:hover { background: var(--primary-dark); }
+.applyBtn:hover { background: var(--primary-dark); box-shadow: 0 4px 14px rgba(79 70 229 / 0.38); }
 
 .applyBadge {
   background: rgba(255 255 255 / 0.30);
@@ -295,18 +352,51 @@
   text-align: center;
 }
 
-/* ── Responsive ── */
+/* ── Mobile-only close icon in footer ── */
+.closeIconBtn {
+  display: none; /* hidden on desktop/tablet */
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--gray-100);
+  color: var(--gray-600);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.closeIconBtn:hover { background: var(--gray-200); }
+
+/* ── Responsive padding adjustments ── */
 @media (max-width: 680px) {
-  .overlay { padding: 0; }
-  .drawer  {
-    height: 100vh;
-    max-width: 100%;
-    border-radius: 0;
-  }
   .header  { padding: 16px 18px; }
   .section { padding: 14px 18px; }
-  .footer  { padding: 14px 18px; flex-wrap: wrap; }
-  .footerRight { width: 100%; justify-content: flex-end; }
+  .footer  {
+    padding: 14px 18px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .footerRight { flex-shrink: 0; }
+  .resetBtn    { padding: 9px 12px; }
+  .cancelBtn   { padding: 10px 16px; font-size: 13px; }
+  .applyBtn    { padding: 10px 16px; font-size: 13px; }
+}
+
+@media (max-width: 767px) {
+  /* Show X in footer, hide X in header */
+  .closeIconBtn { display: flex; }
+  .closeBtn     { display: none; }
+  /* Footer: [X] [Reset] ........... [Cancel] [Apply] */
+  .footer       { justify-content: flex-start; gap: 8px; }
+  .footerRight  { margin-left: auto; }
+}
+
+@media (min-width: 681px) and (max-width: 1024px) {
+  .drawer  { max-width: 100%; }
+  .header  { padding: 20px 32px; }
+  .section { padding: 18px 32px; }
+  .footer  { padding: 16px 32px; }
 }
 
 /* ── Animations ── */

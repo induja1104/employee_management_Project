@@ -72,6 +72,12 @@
   justify-content: flex-end;
 }
 
+@media (max-width: 767px) {
+  .actions {
+    justify-content: space-between;
+  }
+}
+
 .cancelBtn {
   padding: 9px 20px;
   border-radius: var(--radius);
@@ -99,6 +105,20 @@
 
 .confirmBtn:hover {
   background: #dc2626;
+}
+
+.confirmBtnSuccess {
+  padding: 9px 20px;
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--success);
+  color: #fff;
+  transition: background 0.15s;
+}
+
+.confirmBtnSuccess:hover {
+  background: #059669;
 }
 
 @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }

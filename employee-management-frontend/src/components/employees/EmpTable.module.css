@@ -19,7 +19,7 @@
   color: var(--primary);
 }
 
-.selBarDeleteBtn {
+.selBarDeactivateBtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -31,12 +31,26 @@
   font-weight: 600;
   transition: background 0.15s;
 }
+.selBarDeactivateBtn:hover { background: #dc2626; }
 
-.selBarDeleteBtn:hover { background: #dc2626; }
+.selBarActivateBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  background: var(--success);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.selBarActivateBtn:hover { background: #059669; }
 
 /* Table */
 .tableWrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -79,9 +93,7 @@
 }
 
 .row:last-child td { border-bottom: none; }
-
 .row:hover td { background: var(--gray-50); }
-
 .rowSelected td { background: color-mix(in srgb, var(--primary) 4%, white) !important; }
 
 /* Cells */
@@ -168,7 +180,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-
 .badgeActive   { background: var(--success-light); color: var(--success); }
 .badgeInactive { background: var(--danger-light);  color: var(--danger);  }
 .badgeLeave    { background: var(--warning-light); color: var(--warning); }
@@ -193,38 +204,22 @@
   transition: background 0.15s, color 0.15s;
 }
 
-.viewBtn   { background: var(--info-light);    color: var(--info);    }
-.editBtn   { background: var(--warning-light); color: var(--warning); }
-.deleteBtn { background: var(--danger-light);  color: var(--danger);  }
+.viewBtn       { background: var(--info-light);    color: var(--info);    }
+.editBtn       { background: var(--warning-light); color: var(--warning); }
+.deactivateBtn { background: var(--danger-light);  color: var(--danger);  }
+.activateBtn   { background: var(--success-light); color: var(--success); }
 
-.viewBtn:hover   { background: var(--info);    color: #fff; }
-.editBtn:hover   { background: var(--warning); color: #fff; }
-.deleteBtn:hover { background: var(--danger);  color: #fff; }
+.viewBtn:hover       { background: var(--info);    color: #fff; }
+.editBtn:hover       { background: var(--warning); color: #fff; }
+.deactivateBtn:hover { background: var(--danger);  color: #fff; }
+.activateBtn:hover   { background: var(--success); color: #fff; }
 
 /* Empty */
-.empty {
-  padding: 64px 16px !important;
-  text-align: center;
-}
-
-.emptyInner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
+.empty { padding: 64px 16px !important; text-align: center; }
+.emptyInner { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .emptyIcon { font-size: 32px; }
-
-.emptyInner strong {
-  font-size: 15px;
-  color: var(--text-primary);
-}
-
-.emptyInner span {
-  font-size: 13px;
-  color: var(--text-muted);
-}
+.emptyInner strong { font-size: 15px; color: var(--text-primary); }
+.emptyInner span   { font-size: 13px; color: var(--text-muted); }
 
 /* Pagination */
 .pagination {
@@ -237,17 +232,9 @@
   gap: 10px;
 }
 
-.pageSizeWrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.pageSizeWrap { display: flex; align-items: center; gap: 8px; }
 
-.pageMeta {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
+.pageMeta { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
 
 .pageSizeSelect {
   padding: 5px 24px 5px 8px;
@@ -264,11 +251,7 @@
   font-family: var(--sans);
 }
 
-.pageControls {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
+.pageControls { display: flex; align-items: center; gap: 3px; }
 
 .pageBtn {
   min-width: 32px;
@@ -286,25 +269,8 @@
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.pageBtn:hover:not(:disabled) {
-  background: var(--gray-100);
-  border-color: var(--border);
-}
+.pageBtn:hover:not(:disabled) { background: var(--gray-100); border-color: var(--border); }
+.pageBtn:disabled { opacity: 0.35; cursor: not-allowed; }
+.pageBtnActive { background: var(--primary) !important; color: #fff !important; border-color: var(--primary) !important; }
 
-.pageBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.pageBtnActive {
-  background: var(--primary) !important;
-  color: #fff !important;
-  border-color: var(--primary) !important;
-}
-
-.ellipsis {
-  font-size: 13px;
-  color: var(--text-muted);
-  padding: 0 4px;
-  line-height: 32px;
-}
+.ellipsis { font-size: 13px; color: var(--text-muted); padding: 0 4px; line-height: 32px; }

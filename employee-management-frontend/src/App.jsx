@@ -15,12 +15,15 @@ const PAGE_TITLES = {
 export default function App() {
   const [activePage,       setActivePage]       = useState('dashboard');
   const [collapsed,        setCollapsed]         = useState(false);
+  // Off-canvas navigation drawer (mobile + tablet, ≤1024px only)
+  const [mobileNavOpen,    setMobileNavOpen]    = useState(false);
   // 'add' | null — signals EmployeesPage to open the Add Employee modal on mount
   const [empInitialAction, setEmpInitialAction] = useState(null);
 
   // Central navigation used by sidebar AND Quick Actions
   const navigateTo = useCallback((page, action = null) => {
     setEmpInitialAction(null);        // clear any stale action first
+    setMobileNavOpen(false);          // close the drawer after navigating
     setActivePage(page);
     if (action) setEmpInitialAction(action);
   }, []);
@@ -45,10 +48,21 @@ export default function App() {
 
   return (
     <div className={styles.shell}>
+      {/* Mobile nav backdrop — tap outside the drawer to close it */}
+      {mobileNavOpen && (
+        <div
+          className={styles.backdrop}
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <Sidebar
         activePage={activePage}
         collapsed={collapsed}
+        mobileOpen={mobileNavOpen}
         onNavigate={(page) => navigateTo(page)}
+        onCloseMobileNav={() => setMobileNavOpen(false)}
       />
 
       <div className={styles.main}>
@@ -56,6 +70,7 @@ export default function App() {
           title={PAGE_TITLES[activePage] ?? 'Dashboard'}
           collapsed={collapsed}
           onToggleSidebar={() => setCollapsed((c) => !c)}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
         />
         <div className={styles.content}>
           {renderPage()}

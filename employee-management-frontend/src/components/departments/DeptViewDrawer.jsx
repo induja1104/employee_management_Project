@@ -66,15 +66,17 @@ export default function DeptViewDrawer({ department, managerName, employees, onC
           {/* Details */}
           <div className={styles.section}>
             <div className={styles.sectionTitle}>Department Details</div>
-            <InfoRow icon={Hash}     label="Department ID"      value={department.id} />
-            <InfoRow icon={User}     label="Department Manager" value={managerName || '—'} />
-            <InfoRow icon={MapPin}   label="Location"           value={department.location} />
-            <InfoRow icon={Calendar} label="Created Date"       value={
-              department.createdDate
-                ? new Date(department.createdDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-                : '—'
-            } />
-            <InfoRow icon={Users}    label="Total Employees"    value={deptEmployees.length} />
+            <div className={styles.infoGrid}>
+              <InfoRow icon={Hash}     label="Department ID"      value={department.id} />
+              <InfoRow icon={User}     label="Department Manager" value={managerName || '—'} />
+              <InfoRow icon={MapPin}   label="Location"           value={department.location} />
+              <InfoRow icon={Calendar} label="Created Date"       value={
+                department.createdDate
+                  ? new Date(department.createdDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+                  : '—'
+              } />
+              <InfoRow icon={Users}    label="Total Employees"    value={deptEmployees.length} />
+            </div>
           </div>
 
           <div className={styles.divider} />
@@ -135,6 +137,10 @@ export default function DeptViewDrawer({ department, managerName, employees, onC
 
         {/* Footer */}
         <div className={styles.footer}>
+          {/* X close — visible on mobile only */}
+          <button className={styles.footerCloseBtn} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button className={styles.editBtn} onClick={() => { onClose(); onEdit(department); }}>
             Edit Department
           </button>

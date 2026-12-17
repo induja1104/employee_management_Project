@@ -10,16 +10,23 @@
   border-bottom: 1px solid rgba(79 70 229 / 0.2);
   font-size: 13px; font-weight: 600; color: var(--primary);
 }
-.selDelBtn {
+.selDeactivateBtn {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 14px; border-radius: var(--radius);
   background: var(--danger); color: #fff; font-size: 12.5px; font-weight: 600;
   transition: background 0.15s;
 }
-.selDelBtn:hover { background: #dc2626; }
+.selDeactivateBtn:hover { background: #dc2626; }
+.selActivateBtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: var(--radius);
+  background: var(--success); color: #fff; font-size: 12.5px; font-weight: 600;
+  transition: background 0.15s;
+}
+.selActivateBtn:hover { background: #059669; }
 
 /* Table */
-.tableWrap { overflow-x: auto; }
+.tableWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table { width: 100%; border-collapse: collapse; min-width: 860px; }
 .table th {
   padding: 11px 14px; text-align: left; font-size: 11px; font-weight: 700;
@@ -73,12 +80,14 @@
   width: 28px; height: 28px; border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s;
 }
-.viewBtn   { background: var(--info-light);    color: var(--info);    }
-.editBtn   { background: var(--warning-light); color: var(--warning); }
-.deleteBtn { background: var(--danger-light);  color: var(--danger);  }
-.viewBtn:hover   { background: var(--info);    color: #fff; }
-.editBtn:hover   { background: var(--warning); color: #fff; }
-.deleteBtn:hover { background: var(--danger);  color: #fff; }
+.viewBtn       { background: var(--info-light);    color: var(--info);    }
+.editBtn       { background: var(--warning-light); color: var(--warning); }
+.deactivateBtn { background: var(--danger-light);  color: var(--danger);  }
+.activateBtn   { background: var(--success-light); color: var(--success); }
+.viewBtn:hover       { background: var(--info);    color: #fff; }
+.editBtn:hover       { background: var(--warning); color: #fff; }
+.deactivateBtn:hover { background: var(--danger);  color: #fff; }
+.activateBtn:hover   { background: var(--success); color: #fff; }
 
 /* Empty */
 .empty { padding: 60px 16px !important; text-align: center; }
