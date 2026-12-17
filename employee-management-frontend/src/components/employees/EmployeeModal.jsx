@@ -428,6 +428,10 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
 
         {/* Footer — fixed at the bottom of the dialog */}
         <div className={styles.modalFooter}>
+          {/* X close — visible on mobile only */}
+          <button type="button" className={styles.footerCloseBtn} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
           <button
             type="submit"

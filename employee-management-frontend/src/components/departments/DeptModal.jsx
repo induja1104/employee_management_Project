@@ -198,6 +198,10 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
 
         {/* Footer — fixed at the bottom of the dialog */}
         <div className={styles.footer}>
+          {/* X close — visible on mobile only */}
+          <button type="button" className={styles.footerCloseBtn} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
           <button
             type="submit"

@@ -191,6 +191,10 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
 
         {/* ── Footer ── */}
         <div className={styles.footer}>
+          {/* X close — visible on mobile only, hidden on tablet/desktop */}
+          <button className={`${styles.closeIconBtn} ${styles.mobileOnly}`} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button className={styles.resetBtn} onClick={handleReset}>
             <RotateCcw size={14} />
             Reset

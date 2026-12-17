@@ -465,6 +465,10 @@
 .dlgTitle  { font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
 .dlgMsg    { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; }
 .dlgActions{ display: flex; gap: 10px; justify-content: flex-end; }
+
+@media (max-width: 767px) {
+  .dlgActions { justify-content: space-between; }
+}
 .dlgCancel {
   padding: 9px 20px; border-radius: var(--radius); font-size: 13.5px; font-weight: 600;
   background: var(--gray-100); color: var(--text-secondary);
@@ -565,12 +569,40 @@
   .pageSubtitle { display: none; }
 }
 
+/* ── filterCloseIconBtn — hidden on desktop/tablet, shown on mobile ── */
+.filterCloseIconBtn {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--gray-100);
+  color: var(--gray-600);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.filterCloseIconBtn:hover { background: var(--gray-200); }
+
 /* ── All screens: filter dialog padding adjustments per breakpoint ── */
 @media (max-width: 700px) {
   .filterGrid        { grid-template-columns: 1fr; }
   .filterModalHeader { padding: 16px 18px; }
   .filterBody        { padding: 14px 18px; }
   .filterFooter      { padding: 12px 18px; }
+  .filterResetBtn    { padding: 9px 12px; }
+  .filterCancelBtn   { padding: 10px 16px; font-size: 13px; }
+  .filterApplyBtn    { padding: 10px 16px; font-size: 13px; }
+}
+
+@media (max-width: 767px) {
+  /* Show X in footer, hide X in header */
+  .filterCloseIconBtn  { display: flex; }
+  .filterModalCloseBtn { display: none; }
+  /* Footer: [X] [Reset] ........... [Cancel] [Apply] */
+  .filterFooter      { justify-content: flex-start; gap: 8px; }
+  .filterFooterRight { margin-left: auto; }
 }
 
 @media (min-width: 701px) and (max-width: 1024px) {

@@ -34,7 +34,6 @@ export default function EmpTable({
 
   const pages = buildPages(page, totalPages);
 
-  // For the selection bar: if all selected rows are inactive → show "Activate", else "Deactivate"
   const selectedRows = rows.filter((r) => selected.has(r.id));
   const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
 

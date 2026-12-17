@@ -166,6 +166,10 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
 
         {/* Footer */}
         <div className={styles.filterFooter}>
+          {/* X close — visible on mobile only */}
+          <button className={styles.filterCloseIconBtn} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button className={styles.filterResetBtn} onClick={handleReset}>
             <RotateCcw size={14} />
             Reset

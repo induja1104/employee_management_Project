@@ -114,6 +114,23 @@
   background: var(--gray-50);
   flex-shrink: 0;
 }
+
+/* X close in footer — hidden on desktop/tablet */
+.footerCloseBtn {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--gray-100);
+  color: var(--gray-600);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  transition: background 0.15s;
+  margin-right: auto;
+}
+.footerCloseBtn:hover { background: var(--gray-200); }
 .cancelBtn {
   padding: 11px 28px; border-radius: var(--radius);
   font-size: 14px; font-weight: 600;
@@ -143,6 +160,9 @@
   .headerIcon { width: 28px; height: 28px; }
   .title { font-size: 14px; }
   .body { padding: 14px 18px; }
+  /* Hide header X, show footer X */
+  .closeBtn       { display: none; }
+  .footerCloseBtn { display: flex; }
   .footer {
     padding: 12px 18px;
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));

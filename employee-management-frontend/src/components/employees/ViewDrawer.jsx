@@ -107,6 +107,10 @@ export default function ViewDrawer({ employee, onClose, onEdit }) {
 
         {/* Footer */}
         <div className={styles.footer}>
+          {/* X close — visible on mobile only */}
+          <button className={styles.footerCloseBtn} onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
           <button className={styles.editBtn} onClick={() => { onClose(); onEdit(employee); }}>
             Edit Employee
           </button>

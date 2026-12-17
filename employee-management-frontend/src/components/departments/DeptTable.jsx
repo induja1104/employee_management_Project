@@ -37,7 +37,6 @@ export default function DeptTable({
   const end         = Math.min(page * pageSize, totalRows);
   const pages       = buildPages(page, totalPages);
 
-  // For the selection bar: if all selected rows are inactive → show "Activate", else "Deactivate"
   const selectedRows = rows.filter((r) => selected.has(r.id));
   const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
 
@@ -128,9 +127,7 @@ export default function DeptTable({
                       </div>
                     </td>
                     <td className={styles.manager}>{manager ? manager.name : '—'}</td>
-                    <td>
-                      <span className={styles.empCount}>{empCount}</span>
-                    </td>
+                    <td><span className={styles.empCount}>{empCount}</span></td>
                     <td className={styles.location}>{dept.location || '—'}</td>
                     <td className={styles.date}>
                       {dept.createdDate
@@ -147,19 +144,11 @@ export default function DeptTable({
                           <Pencil size={14} />
                         </button>
                         {dept.status === 'Inactive' ? (
-                          <button
-                            className={`${styles.actionBtn} ${styles.activateBtn}`}
-                            title="Activate"
-                            onClick={() => onToggleStatus([dept.id])}
-                          >
+                          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([dept.id])}>
                             <Power size={14} />
                           </button>
                         ) : (
-                          <button
-                            className={`${styles.actionBtn} ${styles.deactivateBtn}`}
-                            title="Deactivate"
-                            onClick={() => onToggleStatus([dept.id])}
-                          >
+                          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([dept.id])}>
                             <PowerOff size={14} />
                           </button>
                         )}

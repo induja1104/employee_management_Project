@@ -64,10 +64,9 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   const [pendingFilters, setPendingFilters] = useState(DEFAULT_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS);
 
-  // Pagination
+  // Pagination — kept for search onChange reset only; AG Grid owns the page UI
   const [page, setPage]         = useState(1);
   const [pageSize, setPageSize] = useState(10);
-
   // Selection
   const [selected, setSelected] = useState(new Set());
 
@@ -142,7 +141,7 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   }
 
   // ── Pagination ─────────────────────────────────────────────────────────────
-  function handlePageChange(p)   { setPage(p);  setSelected(new Set()); }
+  function handlePageChange(p)     { setPage(p);  setSelected(new Set()); }
   function handlePageSizeChange(n) { setPageSize(n); setPage(1); setSelected(new Set()); }
 
   // ── CRUD ───────────────────────────────────────────────────────────────────

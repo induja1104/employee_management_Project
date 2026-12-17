@@ -352,6 +352,22 @@
   text-align: center;
 }
 
+/* ── Mobile-only close icon in footer ── */
+.closeIconBtn {
+  display: none; /* hidden on desktop/tablet */
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--gray-100);
+  color: var(--gray-600);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.closeIconBtn:hover { background: var(--gray-200); }
+
 /* ── Responsive padding adjustments ── */
 @media (max-width: 680px) {
   .header  { padding: 16px 18px; }
@@ -365,6 +381,15 @@
   .resetBtn    { padding: 9px 12px; }
   .cancelBtn   { padding: 10px 16px; font-size: 13px; }
   .applyBtn    { padding: 10px 16px; font-size: 13px; }
+}
+
+@media (max-width: 767px) {
+  /* Show X in footer, hide X in header */
+  .closeIconBtn { display: flex; }
+  .closeBtn     { display: none; }
+  /* Footer: [X] [Reset] ........... [Cancel] [Apply] */
+  .footer       { justify-content: flex-start; gap: 8px; }
+  .footerRight  { margin-left: auto; }
 }
 
 @media (min-width: 681px) and (max-width: 1024px) {
