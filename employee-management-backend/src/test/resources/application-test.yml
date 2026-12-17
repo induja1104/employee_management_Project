@@ -1,0 +1,15 @@
+# Test profile configuration.
+# Uses an in-memory or dedicated test database.
+
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/employee_management_test_db}
+    username: ${TEST_DB_USERNAME:em_user}
+    password: ${TEST_DB_PASSWORD:em_password}
+
+  liquibase:
+    enabled: true
+
+logging:
+  level:
+    com.employeemanagement: DEBUG

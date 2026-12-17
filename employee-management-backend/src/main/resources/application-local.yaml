@@ -1,0 +1,14 @@
+# Local development overrides.
+# Active profile: local
+# Start the database with: docker compose up -d postgres
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/employee_management_db
+    username: em_user
+    password: em_password
+
+logging:
+  level:
+    com.employeemanagement: DEBUG
+    org.jooq.tools.LoggerListener: DEBUG
