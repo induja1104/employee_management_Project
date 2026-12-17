@@ -21,6 +21,7 @@ export default function SearchSelect({
   searchPlaceholder = 'Search…',
   disabled = false,
   error = false,
+  icon = null,
 }) {
   const [open, setOpen]       = useState(false);
   const [query, setQuery]     = useState('');
@@ -72,12 +73,13 @@ export default function SearchSelect({
       {/* Trigger */}
       <button
         type="button"
-        className={`${styles.trigger} ${open ? styles.triggerOpen : ''} ${error ? styles.triggerError : ''} ${disabled ? styles.triggerDisabled : ''}`}
+        className={`${styles.trigger} ${icon ? styles.triggerWithIcon : ''} ${open ? styles.triggerOpen : ''} ${error ? styles.triggerError : ''} ${disabled ? styles.triggerDisabled : ''}`}
         onClick={handleToggle}
         aria-haspopup="listbox"
         aria-expanded={open}
         disabled={disabled}
       >
+        {icon && <span className={styles.triggerIcon}>{icon}</span>}
         <span className={selected && selected.value !== '' ? styles.triggerValue : styles.triggerPlaceholder}>
           {selected && selected.value !== '' ? selected.label : placeholder}
         </span>

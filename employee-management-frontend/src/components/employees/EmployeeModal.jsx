@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, User, Mail, Phone, Briefcase, Calendar, ChevronDown, Search, Check } from 'lucide-react';
+import { X, User, Mail, Briefcase, Calendar, ChevronDown, Search, Check, Globe, MapPin } from 'lucide-react';
 import { DEPARTMENTS, DESIGNATIONS, EMPLOYMENT_TYPES, ALL_SKILLS, STATUSES } from '../../data/employeeData';
 import { COUNTRIES, STATES_BY_COUNTRY, PHONE_COUNTRIES } from '../../data/locationData';
 import SearchSelect from '../ui/SearchSelect';
+import MultiSelect  from '../ui/MultiSelect';
 import styles from './EmployeeModal.module.css';
 
 const EMPTY_FORM = {
@@ -91,9 +92,9 @@ function PhoneCountryPicker({ value, onChange }) {
   );
 }
 
-function Field({ label, error, children }) {
+function Field({ label, error, className, children }) {
   return (
-    <div className={styles.field}>
+    <div className={className ? `${styles.field} ${className}` : styles.field}>
       <label className={styles.fieldLabel}>{label}</label>
       {children}
       {error && <span className={styles.fieldError}>{error}</span>}
@@ -146,6 +147,10 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
   const title    = mode === 'edit' ? 'Edit Employee' : 'Add New Employee';
   const saveLabel = mode === 'edit' ? 'Save Changes' : 'Add';
 
+  // Max digits allowed for the currently selected phone country
+  const phoneCountry  = PHONE_COUNTRIES.find((c) => c.code === form.phoneCountryCode);
+  const phoneMaxDigits = phoneCountry?.digits ?? 15;
+
   function set(key, val) {
     setForm((f) => ({ ...f, [key]: val }));
     setErrors((e) => ({ ...e, [key]: undefined }));
@@ -162,13 +167,14 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
     set('location', s && locCountry ? `${s}, ${locCountry}` : locCountry);
   }
 
-  // Phone number live validation
+  // Phone number sanitisation + live validation.
+  // Digits are capped at the selected country's maximum length, so typing
+  // or pasting beyond that limit never shows extra digits in the field.
   function handlePhoneNumber(val) {
-    const digits = val.replace(/\D/g, '');
+    const digits = val.replace(/\D/g, '').slice(0, phoneMaxDigits);
     set('phoneNumber', digits);
     if (digits.length > 0) {
-      const country = PHONE_COUNTRIES.find((c) => c.code === form.phoneCountryCode);
-      if (country && digits.length !== country.digits) {
+      if (phoneCountry && digits.length !== phoneCountry.digits) {
         setErrors((e) => ({ ...e, phoneNumber: 'Please enter a valid mobile number.' }));
       } else {
         setErrors((e) => ({ ...e, phoneNumber: undefined }));
@@ -176,6 +182,12 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
     } else {
       setErrors((e) => ({ ...e, phoneNumber: undefined }));
     }
+  }
+
+  // Paste: sanitise pasted text to digits only, capped at the country maximum
+  function handlePhonePaste(e) {
+    e.preventDefault();
+    handlePhoneNumber(e.clipboardData.getData('text'));
   }
 
   function handlePhoneCountry(code) {
@@ -190,15 +202,6 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
         setErrors((e) => ({ ...e, phoneNumber: undefined }));
       }
     }
-  }
-
-  function toggleSkill(skill) {
-    setForm((f) => ({
-      ...f,
-      skills: f.skills.includes(skill)
-        ? f.skills.filter((s) => s !== skill)
-        : [...f.skills, skill],
-    }));
   }
 
   function handleSubmit(e) {
@@ -280,17 +283,20 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
                 <input
                   className={`${styles.phoneNumberInput} ${errors.phoneNumber ? styles.inputError : ''}`}
                   type="tel"
-                  placeholder={`${PHONE_COUNTRIES.find(c => c.code === form.phoneCountryCode)?.digits ?? ''} digits`}
+                  inputMode="numeric"
+                  placeholder={`${phoneMaxDigits} digits`}
                   value={form.phoneNumber}
                   onChange={(e) => handlePhoneNumber(e.target.value)}
-                  maxLength={15}
+                  onPaste={handlePhonePaste}
+                  maxLength={phoneMaxDigits}
                 />
               </div>
             </Field>
 
-            {/* Location */}
-            <Field label="Location">
-              <div className={styles.locationGroup}>
+            {/* Country — beside Phone */}
+            <Field label="Country">
+              <div className={styles.iconSelectWrap}>
+                <Globe size={14} className={styles.inputIcon} />
                 <SearchSelect
                   options={COUNTRIES.map((c) => ({ value: c, label: c }))}
                   value={locCountry}
@@ -298,6 +304,13 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
                   placeholder="Select country"
                   searchPlaceholder="Search countries…"
                 />
+              </div>
+            </Field>
+
+            {/* State — beside Department */}
+            <Field label="State">
+              <div className={styles.iconSelectWrap}>
+                <MapPin size={14} className={styles.inputIcon} />
                 <SearchSelect
                   options={(STATES_BY_COUNTRY[locCountry] ?? []).map((s) => ({ value: s, label: s }))}
                   value={locState}
@@ -367,8 +380,19 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
               </div>
             </Field>
 
-            {/* Status */}
-            <Field label="Status">
+            {/* Skills — beside Joining Date (right column, same row via CSS grid) */}
+            <div className={`${styles.skillSection} ${styles.skillBesideJoining}`}>
+              <label className={styles.fieldLabel}>Skills</label>
+              <MultiSelect
+                options={ALL_SKILLS}
+                value={form.skills}
+                onChange={(v) => setForm((f) => ({ ...f, skills: v }))}
+                placeholder="Select skills…"
+              />
+            </div>
+
+            {/* Status — spans both columns */}
+            <Field label="Status" className={styles.fullRow}>
               <div className={styles.radioGroup}>
                 {STATUSES.map((s) => {
                   const id      = `modal-status-${s.replace(' ', '-')}`;
@@ -397,27 +421,7 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
                 })}
               </div>
             </Field>
-          </div>
 
-          {/* Skills — full width */}
-          <div className={styles.skillSection}>
-            <label className={styles.fieldLabel}>Skills</label>
-            <div className={styles.skillGrid}>
-              {ALL_SKILLS.map((skill) => {
-                const checked = form.skills.includes(skill);
-                return (
-                  <label key={skill} className={`${styles.skillChip} ${checked ? styles.skillChipSelected : ''}`}>
-                    <input
-                      type="checkbox"
-                      className={styles.skillInput}
-                      checked={checked}
-                      onChange={() => toggleSkill(skill)}
-                    />
-                    {skill}
-                  </label>
-                );
-              })}
-            </div>
           </div>
 
         </form>

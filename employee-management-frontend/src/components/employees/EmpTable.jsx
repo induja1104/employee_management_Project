@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Eye, Pencil, PowerOff, Power, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './EmpTable.module.css';
 
 const PAGE_SIZES = [10, 20, 50];
@@ -22,7 +22,7 @@ function TypeBadge({ type }) {
 export default function EmpTable({
   rows, page, pageSize, totalRows,
   selected, onSelectAll, onSelectOne,
-  onView, onEdit, onDelete,
+  onView, onEdit, onToggleStatus,
   onPageChange, onPageSizeChange,
 }) {
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
@@ -34,15 +34,25 @@ export default function EmpTable({
 
   const pages = buildPages(page, totalPages);
 
+  // For the selection bar: if all selected rows are inactive → show "Activate", else "Deactivate"
+  const selectedRows = rows.filter((r) => selected.has(r.id));
+  const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
+
   return (
     <div className={styles.card}>
       {/* Selection bar */}
       {selected.size > 0 && (
         <div className={styles.selectionBar}>
           <span>{selected.size} employee{selected.size > 1 ? 's' : ''} selected</span>
-          <button className={styles.selBarDeleteBtn} onClick={() => onDelete([...selected])}>
-            <Trash2 size={14} /> Delete selected
-          </button>
+          {allSelectedInactive ? (
+            <button className={styles.selBarActivateBtn} onClick={() => onToggleStatus([...selected])}>
+              <Power size={14} /> Activate selected
+            </button>
+          ) : (
+            <button className={styles.selBarDeactivateBtn} onClick={() => onToggleStatus([...selected])}>
+              <PowerOff size={14} /> Deactivate selected
+            </button>
+          )}
         </div>
       )}
 
@@ -139,13 +149,23 @@ export default function EmpTable({
                         >
                           <Pencil size={14} />
                         </button>
-                        <button
-                          className={`${styles.actionBtn} ${styles.deleteBtn}`}
-                          title="Delete"
-                          onClick={() => onDelete([emp.id])}
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                        {emp.status === 'Inactive' ? (
+                          <button
+                            className={`${styles.actionBtn} ${styles.activateBtn}`}
+                            title="Activate"
+                            onClick={() => onToggleStatus([emp.id])}
+                          >
+                            <Power size={14} />
+                          </button>
+                        ) : (
+                          <button
+                            className={`${styles.actionBtn} ${styles.deactivateBtn}`}
+                            title="Deactivate"
+                            onClick={() => onToggleStatus([emp.id])}
+                          >
+                            <PowerOff size={14} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

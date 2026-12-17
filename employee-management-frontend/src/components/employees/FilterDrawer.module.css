@@ -105,6 +105,25 @@
   color: var(--text-muted);
 }
 
+/* Side-by-side filter columns (e.g. Department + Skills) */
+.splitRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.splitCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .splitRow { grid-template-columns: 1fr; }
+}
+
 .divider {
   height: 1px;
   background: var(--border);
@@ -157,12 +176,13 @@
   outline: none;
 }
 
-/* ── Status radio buttons ── */
+
+/* ── Status radio buttons (borderless) ── */
 .radioGroup {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 4px;
 }
 
 .radioInput {
@@ -178,43 +198,39 @@
   align-items: center;
   gap: 8px;
   padding: 7px 14px 7px 10px;
-  border: 1.5px solid var(--border);
+  border: none;
   border-radius: var(--radius);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s;
   white-space: nowrap;
+  background: transparent;
 }
 
 .radioLabel:hover {
-  border-color: var(--gray-400);
   color: var(--text-primary);
-  background: var(--gray-50);
+  background: var(--gray-100);
 }
 
 /* Default selected (All / primary) */
 .radioLabelActive {
-  border-color: var(--primary) !important;
   background: var(--primary-light) !important;
   color: var(--primary) !important;
 }
 
 /* Status-specific selected colours */
 .radioLabelSuccess {
-  border-color: var(--success) !important;
   background: var(--success-light) !important;
   color: var(--success) !important;
 }
 .radioLabelDanger {
-  border-color: var(--danger) !important;
   background: var(--danger-light) !important;
   color: var(--danger) !important;
 }
 .radioLabelWarning {
-  border-color: var(--warning) !important;
   background: var(--warning-light) !important;
   color: var(--warning) !important;
 }
@@ -252,7 +268,7 @@
 
 /* ── Responsive: radio group ── */
 @media (max-width: 680px) {
-  .radioGroup { gap: 8px; }
+  .radioGroup { gap: 4px; }
   .radioLabel { padding: 6px 12px 6px 8px; font-size: 12.5px; }
   .radioCircle { width: 14px; height: 14px; }
   .radioDot    { width: 5px; height: 5px; }

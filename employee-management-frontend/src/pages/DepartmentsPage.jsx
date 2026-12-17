@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   Building2, CheckCircle, XCircle, Users, Plus,
-  Search, RotateCcw, AlertTriangle, X,
+  Search, RotateCcw, X,
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
@@ -125,32 +125,35 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
         {/* Body */}
         <div className={styles.filterBody}>
 
-          {/* Status */}
-          <div className={styles.filterField}>
-            <label className={styles.filterLabel}>Department Status</label>
-            <select className={styles.filterSelect} value={pending.status} onChange={(e) => set('status', e.target.value)}>
-              <option value="">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
+          {/* Row 1: Status + Manager side by side */}
+          <div className={styles.filterGrid}>
+            {/* Status */}
+            <div className={styles.filterField}>
+              <label className={styles.filterLabel}>Department Status</label>
+              <select className={styles.filterSelect} value={pending.status} onChange={(e) => set('status', e.target.value)}>
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+            {/* Manager */}
+            <div className={styles.filterField}>
+              <label className={styles.filterLabel}>Department Manager</label>
+              <SearchSelect
+                options={[
+                  { value: '', label: 'All Managers' },
+                  ...managerOptions.map((e) => ({ value: e.id, label: `${e.name} — ${e.designation}` })),
+                ]}
+                value={pending.managerId}
+                onChange={(v) => set('managerId', v)}
+                placeholder="All Managers"
+                searchPlaceholder="Search managers…"
+              />
+            </div>
           </div>
 
-          {/* Manager */}
-          <div className={styles.filterField}>
-            <label className={styles.filterLabel}>Department Manager</label>
-            <SearchSelect
-              options={[
-                { value: '', label: 'All Managers' },
-                ...managerOptions.map((e) => ({ value: e.id, label: `${e.name} — ${e.designation}` })),
-              ]}
-              value={pending.managerId}
-              onChange={(v) => set('managerId', v)}
-              placeholder="All Managers"
-              searchPlaceholder="Search managers…"
-            />
-          </div>
-
-          {/* Sort */}
+          {/* Row 2: Sort By — full width */}
           <div className={styles.filterField}>
             <label className={styles.filterLabel}>Sort By</label>
             <select className={styles.filterSelect} value={pending.sortBy} onChange={(e) => set('sortBy', e.target.value)}>
@@ -182,47 +185,47 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
   );
 }
 
-// ─── Delete-guard dialog ──────────────────────────────────────────────────────
-function DeleteDialog({ open, departments, deleteIds, employees, onConfirm, onCancel }) {
-  if (!open || !deleteIds) return null;
+// ─── Deactivate / Activate guard dialog ──────────────────────────────────────
+function ToggleStatusDialog({ open, departments, toggleIds, employees, onConfirm, onCancel }) {
+  if (!open || !toggleIds) return null;
 
-  const targets      = departments.filter((d) => deleteIds.includes(d.id));
-  const hasEmployees = targets.some((d) => employees.some((e) => e.department === d.name));
-  const names        = targets.map((d) => d.name).join(', ');
-
-  if (hasEmployees) {
-    return (
-      <div className={styles.dlgOverlay} onClick={onCancel}>
-        <div className={styles.dlg} onClick={(e) => e.stopPropagation()} role="alertdialog">
-          <div className={styles.dlgIconWarn}><AlertTriangle size={22} /></div>
-          <button className={styles.dlgClose} onClick={onCancel}><X size={15} /></button>
-          <h2 className={styles.dlgTitle}>Cannot Delete Department</h2>
-          <p className={styles.dlgMsg}>
-            <strong>{names}</strong> {targets.length > 1 ? 'have' : 'has'} employees assigned.
-            Please reassign all employees to another department before deleting.
-          </p>
-          <div className={styles.dlgActions}>
-            <button className={styles.dlgOk} onClick={onCancel}>OK, Got it</button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const targets    = departments.filter((d) => toggleIds.includes(d.id));
+  const isActivating = targets.length > 0 && targets.every((d) => d.status === 'Inactive');
+  const names      = targets.map((d) => d.name).join(', ');
+  const action     = isActivating ? 'Activate' : 'Deactivate';
+  const empCount   = targets.reduce(
+    (sum, d) => sum + employees.filter((e) => e.department === d.name).length, 0
+  );
 
   return (
     <div className={styles.dlgOverlay} onClick={onCancel}>
       <div className={styles.dlg} onClick={(e) => e.stopPropagation()} role="alertdialog">
-        <div className={styles.dlgIconDanger}><AlertTriangle size={22} /></div>
+
         <button className={styles.dlgClose} onClick={onCancel}><X size={15} /></button>
         <h2 className={styles.dlgTitle}>
-          {deleteIds.length > 1 ? `Delete ${deleteIds.length} departments?` : 'Delete department?'}
+          {toggleIds.length > 1 ? `${action} ${toggleIds.length} departments?` : `${action} department?`}
         </h2>
         <p className={styles.dlgMsg}>
-          You are about to permanently delete <strong>{names}</strong>. This action cannot be undone.
+          {isActivating ? (
+            <>
+              You are about to activate <strong>{names}</strong>.
+              {empCount > 0 && <> The {empCount} employee{empCount > 1 ? 's' : ''} in {targets.length > 1 ? 'these departments' : 'this department'} will also be activated.</>}
+            </>
+          ) : (
+            <>
+              You are about to deactivate <strong>{names}</strong>.
+              {empCount > 0 && <> The {empCount} employee{empCount > 1 ? 's' : ''} in {targets.length > 1 ? 'these departments' : 'this department'} will also be deactivated.</>}
+            </>
+          )}
         </p>
         <div className={styles.dlgActions}>
           <button className={styles.dlgCancel} onClick={onCancel}>Cancel</button>
-          <button className={styles.dlgDelete} onClick={onConfirm}>Delete</button>
+          <button
+            className={isActivating ? styles.dlgActivate : styles.dlgDeactivate}
+            onClick={onConfirm}
+          >
+            {action}
+          </button>
         </div>
       </div>
     </div>
@@ -331,13 +334,17 @@ export default function DepartmentsPage() {
     });
   }, [modalMode, editTarget]);
 
-  function handleDeleteConfirm() {
-    setDepartments((prev) => prev.filter((d) => !deleteIds.includes(d.id)));
-    setSelected((prev) => {
-      const n = new Set(prev);
-      deleteIds.forEach((id) => n.delete(id));
-      return n;
-    });
+  function handleToggleStatusConfirm() {
+    const targets = departments.filter((d) => deleteIds.includes(d.id));
+    const isActivating = targets.every((d) => d.status === 'Inactive');
+    const newStatus = isActivating ? 'Active' : 'Inactive';
+
+    // Toggle department status
+    setDepartments((prev) =>
+      prev.map((d) => deleteIds.includes(d.id) ? { ...d, status: newStatus } : d)
+    );
+
+    setSelected(new Set());
     setDeleteIds(null);
   }
 
@@ -512,7 +519,7 @@ export default function DepartmentsPage() {
         onSelectOne={handleSelectOne}
         onView={(dept) => setViewTarget(dept)}
         onEdit={openEdit}
-        onDelete={(ids) => setDeleteIds(ids)}
+        onToggleStatus={(ids) => setDeleteIds(ids)}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
       />
@@ -551,13 +558,13 @@ export default function DepartmentsPage() {
         onEdit={(dept) => { setViewTarget(null); openEdit(dept); }}
       />
 
-      {/* ── Delete dialog ── */}
-      <DeleteDialog
+      {/* ── Toggle status dialog ── */}
+      <ToggleStatusDialog
         open={!!deleteIds}
         departments={departments}
-        deleteIds={deleteIds}
+        toggleIds={deleteIds}
         employees={employees}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={handleToggleStatusConfirm}
         onCancel={() => setDeleteIds(null)}
       />
     </div>

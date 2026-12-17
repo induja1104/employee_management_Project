@@ -3,7 +3,6 @@ import MultiSelect     from '../ui/MultiSelect';
 import DateRangePicker from '../ui/DateRangePicker';
 import Toggle          from '../ui/Toggle';
 import {
-  DEPARTMENTS,
   EMPLOYMENT_TYPES,
   ALL_SKILLS,
   STATUSES,
@@ -66,32 +65,33 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
         {/* ── Scrollable body ── */}
         <div className={styles.body}>
 
-          {/* Department */}
+          {/* Department + Skills — side by side in one row */}
           <section className={styles.section}>
-            <label className={styles.sectionLabel}>Department</label>
-            <select
-              className={styles.select}
-              value={filters.department}
-              onChange={(e) => set('department', e.target.value)}
-            >
-              <option value="">All Departments</option>
-              {FILTER_DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-          </section>
+            <div className={styles.splitRow}>
+              <div className={styles.splitCol}>
+                <label className={styles.sectionLabel}>Department</label>
+                <select
+                  className={styles.select}
+                  value={filters.department}
+                  onChange={(e) => set('department', e.target.value)}
+                >
+                  <option value="">All Departments</option>
+                  {FILTER_DEPARTMENTS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
 
-          <div className={styles.divider} />
-
-          {/* Skills */}
-          <section className={styles.section}>
-            <label className={styles.sectionLabel}>Skills</label>
-            <MultiSelect
-              options={ALL_SKILLS}
-              value={filters.skills}
-              onChange={(v) => set('skills', v)}
-              placeholder="Select one or more skills…"
-            />
+              <div className={styles.splitCol}>
+                <label className={styles.sectionLabel}>Skills</label>
+                <MultiSelect
+                  options={ALL_SKILLS}
+                  value={filters.skills}
+                  onChange={(v) => set('skills', v)}
+                  placeholder="Select one or more skills…"
+                />
+              </div>
+            </div>
           </section>
 
           <div className={styles.divider} />
@@ -99,23 +99,32 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
           {/* Employment type — radio */}
           <section className={styles.section}>
             <label className={styles.sectionLabel}>Employment Type</label>
-            <div className={styles.chipGroup}>
-              {['', ...EMPLOYMENT_TYPES].map((t) => (
-                <label
-                  key={t === '' ? 'all' : t}
-                  className={`${styles.chip} ${filters.employmentType === t ? styles.chipActive : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="drawer-empType"
-                    value={t}
-                    checked={filters.employmentType === t}
-                    onChange={() => set('employmentType', t)}
-                    className={styles.hiddenInput}
-                  />
-                  {t === '' ? 'All Types' : t}
-                </label>
-              ))}
+            <div className={styles.radioGroup}>
+              {['', ...EMPLOYMENT_TYPES].map((t) => {
+                const id      = `emptype-radio-${t || 'all'}`;
+                const checked = filters.employmentType === t;
+                return (
+                  <label
+                    key={id}
+                    htmlFor={id}
+                    className={`${styles.radioLabel} ${checked ? styles.radioLabelActive : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      id={id}
+                      name="drawer-empType"
+                      value={t}
+                      checked={checked}
+                      onChange={() => set('employmentType', t)}
+                      className={styles.radioInput}
+                    />
+                    <span className={`${styles.radioCircle} ${checked ? styles.radioCircleChecked : ''}`}>
+                      {checked && <span className={styles.radioDot} />}
+                    </span>
+                    <span className={styles.radioText}>{t === '' ? 'All Types' : t}</span>
+                  </label>
+                );
+              })}
             </div>
           </section>
 

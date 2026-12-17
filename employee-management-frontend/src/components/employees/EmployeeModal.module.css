@@ -73,13 +73,13 @@
   padding: 18px 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 0;
 }
 
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 12px 16px;
 }
 
 /* Field */
@@ -253,44 +253,38 @@
 }
 
 /* Skills */
+/* ── Full-width grid cell (Status) ── */
+.fullRow {
+  grid-column: 1 / -1;
+}
+
+/* ── Skills beside Joining Date: auto-placed into col 2 of the same row ── */
+.skillBesideJoining {
+  grid-column: 2;
+  align-self: start;
+}
+
+@media (max-width: 767px) {
+  .skillBesideJoining { grid-column: 1; }
+}
+
+/* ── SearchSelect with a leading icon ── */
+/* Wrapper is relative so the icon sits absolutely over the trigger */
+.iconSelectWrap {
+  position: relative;
+}
+
+/* The icon is already positioned by .inputIcon (absolute, left 10px, vertically centred).
+   We override the trigger button's left padding via a child selector. */
+.iconSelectWrap > div > button {
+  padding-left: 30px;
+}
+
 .skillSection {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.skillGrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.skillChip {
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
-
-.skillChip:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.skillChipSelected {
-  border-color: var(--primary);
-  background: var(--primary-light);
-  color: var(--primary);
-}
-
-.skillInput { display: none; }
 
 /* Footer — pinned outside the scrolling body */
 .modalFooter {
@@ -365,6 +359,8 @@
     font-size: 13.5px;
     border-radius: var(--radius);
   }
+  /* Full-row cells revert to 1 col automatically */
+  .fullRow { grid-column: 1; }
 }
 
 /* ── Tablet: wider padding ── */
@@ -376,12 +372,7 @@
   .modalFooter .saveBtn { min-width: 140px; }
 }
 
-/* ── Location group (stacked country + state) ── */
-.locationGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+/* ── Location fields use SearchSelect — icon handled by .iconSelect ── */
 
 /* ── Phone field ── */
 .phoneFieldWrap {

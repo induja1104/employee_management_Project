@@ -22,6 +22,18 @@ function InfoRow({ icon: Icon, label, value }) {
   );
 }
 
+function InfoCell({ icon: Icon, label, value }) {
+  return (
+    <div className={styles.infoCell}>
+      <div className={styles.infoCellIcon}><Icon size={14} /></div>
+      <div>
+        <div className={styles.infoLabel}>{label}</div>
+        <div className={styles.infoValue}>{value || '—'}</div>
+      </div>
+    </div>
+  );
+}
+
 export default function ViewDrawer({ employee, onClose, onEdit }) {
   if (!employee) return null;
 
@@ -55,23 +67,27 @@ export default function ViewDrawer({ employee, onClose, onEdit }) {
           {/* Info rows */}
           <div className={styles.section}>
             <div className={styles.sectionTitle}>Contact Information</div>
-            <InfoRow icon={Mail}     label="Email"    value={employee.email} />
-            <InfoRow icon={Phone}    label="Phone"    value={employee.phone} />
-            <InfoRow icon={MapPin}   label="Location" value={employee.location} />
+            <div className={styles.infoGrid}>
+              <InfoCell icon={Mail}   label="Email"    value={employee.email} />
+              <InfoCell icon={Phone}  label="Phone"    value={employee.phone} />
+              <InfoCell icon={MapPin} label="Location" value={employee.location} />
+            </div>
           </div>
 
           <div className={styles.divider} />
 
           <div className={styles.section}>
             <div className={styles.sectionTitle}>Employment Details</div>
-            <InfoRow icon={Tag}        label="Employee ID"      value={employee.id} />
-            <InfoRow icon={Building2}  label="Department"       value={employee.department} />
-            <InfoRow icon={Briefcase}  label="Employment Type"  value={employee.employmentType} />
-            <InfoRow icon={Calendar}   label="Joining Date"     value={
-              new Date(employee.joiningDate).toLocaleDateString('en-US', {
-                year: 'numeric', month: 'long', day: 'numeric',
-              })
-            } />
+            <div className={`${styles.infoGrid} ${styles.infoGridEmployment}`}>
+              <InfoCell icon={Tag}       label="Employee ID"     value={employee.id} />
+              <InfoCell icon={Building2} label="Department"      value={employee.department} />
+              <InfoCell icon={Briefcase} label="Employment Type" value={employee.employmentType} />
+              <InfoCell icon={Calendar}  label="Joining Date"    value={
+                new Date(employee.joiningDate).toLocaleDateString('en-US', {
+                  year: 'numeric', month: 'long', day: 'numeric',
+                })
+              } />
+            </div>
           </div>
 
           {employee.skills?.length > 0 && (

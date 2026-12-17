@@ -1,31 +1,40 @@
+/* ── Overlay ── */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0 0 0 / 0.40);
+  background: rgba(0 0 0 / 0.45);
   z-index: 500;
   display: flex;
-  justify-content: flex-end;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0;
   animation: fadeIn 0.15s ease;
 }
 
+/* ── Modal panel ── */
 .drawer {
-  width: 400px;
-  max-width: 100vw;
+  width: 100%;
+  max-width: 520px;
   height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: #fff;
+  border-radius: 0;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-lg);
-  animation: slideIn 0.22s ease;
+  box-shadow: 0 20px 60px rgba(0 0 0 / 0.20), 0 4px 16px rgba(0 0 0 / 0.10);
+  animation: popIn 0.22s cubic-bezier(0.34, 1.26, 0.64, 1);
   overflow: hidden;
 }
 
+/* ── Header — fixed at top, never scrolls ── */
 .drawerHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
   border-bottom: 1px solid var(--border);
+  background: var(--gray-50);
   flex-shrink: 0;
 }
 
@@ -44,18 +53,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: background 0.15s;
 }
-
 .closeBtn:hover { background: var(--gray-200); }
 
+/* ── Body — the only scrollable region ── */
 .body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 24px;
 }
 
-/* Hero */
+/* ── Hero ── */
 .hero {
   display: flex;
   align-items: center;
@@ -77,17 +90,8 @@
   flex-shrink: 0;
 }
 
-.empName {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.empDesignation {
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
+.empName        { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+.empDesignation { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
 .heroBadges {
   display: flex;
@@ -96,7 +100,7 @@
   flex-wrap: wrap;
 }
 
-/* Badges */
+/* ── Badges ── */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -106,16 +110,11 @@
   font-size: 12px;
   font-weight: 600;
 }
-
 .badgeActive   { background: var(--success-light); color: var(--success); }
 .badgeInactive { background: var(--danger-light);  color: var(--danger);  }
 .badgeLeave    { background: var(--warning-light); color: var(--warning); }
 
-.dot {
-  width: 6px; height: 6px;
-  border-radius: 99px;
-  background: currentColor;
-}
+.dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
 
 .typeBadge {
   display: inline-flex;
@@ -128,18 +127,10 @@
   color: var(--primary);
 }
 
-.divider {
-  height: 1px;
-  background: var(--border);
-  margin: 16px 0;
-}
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
 
-/* Sections */
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+/* ── Sections ── */
+.section { display: flex; flex-direction: column; gap: 12px; }
 
 .sectionTitle {
   font-size: 11px;
@@ -150,11 +141,35 @@
   margin-bottom: 4px;
 }
 
-.infoRow {
+/* ── Info grid (2-column layout for contact & employment sections) ── */
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+}
+
+.infoCell {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
 }
+
+.infoCellIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius);
+  background: var(--gray-100);
+  color: var(--gray-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── Info rows (kept for any future single-column use) ── */
+.infoRow { display: flex; align-items: flex-start; gap: 12px; }
 
 .infoIcon {
   width: 32px;
@@ -169,24 +184,11 @@
   margin-top: 1px;
 }
 
-.infoLabel {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  margin-bottom: 2px;
-}
+.infoLabel { font-size: 11.5px; color: var(--text-muted); margin-bottom: 2px; }
+.infoValue { font-size: 13.5px; font-weight: 500; color: var(--text-primary); }
 
-.infoValue {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-/* Skills */
-.skillList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+/* ── Skills ── */
+.skillList { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .skill {
   padding: 4px 10px;
@@ -198,10 +200,12 @@
   border: 1px solid var(--border);
 }
 
-/* Footer */
+/* ── Footer — fixed at bottom, never scrolls ── */
 .footer {
   padding: 16px 24px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
+  background: var(--gray-50);
   flex-shrink: 0;
 }
 
@@ -213,10 +217,33 @@
   color: #fff;
   font-size: 14px;
   font-weight: 600;
-  transition: background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(79 70 229 / 0.30);
+}
+.editBtn:hover { background: var(--primary-dark); box-shadow: 0 4px 14px rgba(79 70 229 / 0.38); }
+
+/* ── Responsive ── */
+@media (max-width: 767px) {
+  .body          { padding: 16px 18px; }
+  .drawerHeader  { padding: 16px 18px; }
+  .drawerTitle   { font-size: 15px; }
+  .footer        { padding: 12px 18px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .avatar        { width: 48px; height: 48px; font-size: 16px; }
+  .empName       { font-size: 15px; }
+  .infoGrid      { grid-template-columns: 1fr; gap: 12px; }
+  /* Employment Details stays 2-column even on mobile */
+  .infoGridEmployment {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 12px;
+  }
 }
 
-.editBtn:hover { background: var(--primary-dark); }
+@media (min-width: 768px) and (max-width: 1024px) {
+  .drawer       { max-width: 100%; }
+  .drawerHeader { padding: 20px 32px; }
+  .body         { padding: 24px 32px; }
+  .footer       { padding: 16px 32px; }
+}
 
-@keyframes fadeIn  { from { opacity: 0 }         to { opacity: 1 } }
-@keyframes slideIn { from { transform: translateX(100%) } to { transform: none } }
+@keyframes fadeIn { from { opacity: 0 }                                       to { opacity: 1 } }
+@keyframes popIn  { from { opacity: 0; transform: scale(0.95) translateY(10px) } to { opacity: 1; transform: none } }

@@ -101,5 +101,19 @@
   background: #dc2626;
 }
 
+.confirmBtnSuccess {
+  padding: 9px 20px;
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--success);
+  color: #fff;
+  transition: background 0.15s;
+}
+
+.confirmBtnSuccess:hover {
+  background: #059669;
+}
+
 @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
 @keyframes slideUp { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }

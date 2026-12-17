@@ -42,6 +42,17 @@
   cursor: not-allowed;
 }
 
+.triggerWithIcon {
+  padding-left: 10px;
+}
+
+.triggerIcon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--gray-400);
+}
+
 .triggerValue {
   flex: 1;
   color: var(--text-primary);

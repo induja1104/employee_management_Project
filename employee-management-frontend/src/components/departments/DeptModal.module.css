@@ -103,7 +103,6 @@
 .textarea::placeholder { color: var(--text-muted); }
 .toggleRow { display: flex; align-items: center; padding: 4px 0; }
 
-.locationGroup { display: flex; flex-direction: column; gap: 10px; }
 .toggleRow { display: flex; align-items: center; padding: 4px 0; }
 
 /* Footer — pinned outside the scrolling body */

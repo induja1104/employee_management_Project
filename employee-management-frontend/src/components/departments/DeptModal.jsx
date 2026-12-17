@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Building2, FileText } from 'lucide-react';
+import { X, Building2, FileText, MapPin, MapPinned } from 'lucide-react';
 import Toggle      from '../ui/Toggle';
 import SearchSelect from '../ui/SearchSelect';
 import { getManagerEmployees } from '../../data/departmentData';
@@ -25,8 +25,23 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
   useEffect(() => {
     if (!open) return;
     setErrors({});
-    setCountry('');
-    setState('');
+
+    // Re-derive the country/state selections from the stored location string
+    // ("State, Country") so both selects show values in edit mode.
+    let initCountry = '';
+    let initState   = '';
+    if (mode === 'edit' && department?.location) {
+      const [statePart, countryPart] = department.location.split(', ');
+      if (COUNTRIES.includes(countryPart) && STATES_BY_COUNTRY[countryPart]?.includes(statePart)) {
+        initCountry = countryPart;
+        initState   = statePart;
+      } else if (COUNTRIES.includes(department.location)) {
+        initCountry = department.location;
+      }
+    }
+    setCountry(initCountry);
+    setState(initState);
+
     setForm(mode === 'edit' && department
       ? { name: department.name, description: department.description ?? '',
           managerId: department.managerId ?? '', location: department.location ?? '',
@@ -121,6 +136,7 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
           {/* Two-col grid */}
           <div className={styles.grid}>
             {/* Manager */}
+            {/* Manager — country sits beside it */}
             <div className={styles.field}>
               <label className={styles.label}>Department Manager</label>
               <SearchSelect
@@ -138,38 +154,43 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
               />
             </div>
 
-            {/* Location — country + state */}
+            {/* Country — beside the manager select */}
             <div className={styles.field}>
-              <label className={styles.label}>Location</label>
-              <div className={styles.locationGroup}>
-                <SearchSelect
-                  options={COUNTRIES.map((c) => ({ value: c, label: c }))}
-                  value={country}
-                  onChange={handleCountryChange}
-                  placeholder="Select country"
-                  searchPlaceholder="Search countries…"
-                />
-                <SearchSelect
-                  options={(STATES_BY_COUNTRY[country] ?? []).map((s) => ({ value: s, label: s }))}
-                  value={state}
-                  onChange={handleStateChange}
-                  placeholder="Select state"
-                  searchPlaceholder="Search states…"
-                  disabled={!country}
+              <label className={styles.label}>Country</label>
+              <SearchSelect
+                options={COUNTRIES.map((c) => ({ value: c, label: c }))}
+                value={country}
+                onChange={handleCountryChange}
+                placeholder="Select country"
+                searchPlaceholder="Search countries…"
+                icon={<MapPin size={14} />}
+              />
+            </div>
+
+            {/* State — under the manager select */}
+            <div className={styles.field}>
+              <label className={styles.label}>State</label>
+              <SearchSelect
+                options={(STATES_BY_COUNTRY[country] ?? []).map((s) => ({ value: s, label: s }))}
+                value={state}
+                onChange={handleStateChange}
+                placeholder="Select state"
+                searchPlaceholder="Search states…"
+                disabled={!country}
+                icon={<MapPinned size={14} />}
+              />
+            </div>
+
+            {/* Department Status — beside the state select */}
+            <div className={styles.field}>
+              <label className={styles.label}>Department Status</label>
+              <div className={styles.toggleRow}>
+                <Toggle
+                  checked={form.status === 'Active'}
+                  onChange={(v) => set('status', v ? 'Active' : 'Inactive')}
+                  label={form.status === 'Active' ? 'Active' : 'Inactive'}
                 />
               </div>
-            </div>
-          </div>
-
-          {/* Status toggle */}
-          <div className={styles.field}>
-            <label className={styles.label}>Department Status</label>
-            <div className={styles.toggleRow}>
-              <Toggle
-                checked={form.status === 'Active'}
-                onChange={(v) => set('status', v ? 'Active' : 'Inactive')}
-                label={form.status === 'Active' ? 'Active' : 'Inactive'}
-              />
             </div>
           </div>
 

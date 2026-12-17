@@ -157,18 +157,25 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
     });
   }, []);
 
-  function handleDeleteConfirm() {
+  function handleToggleStatusConfirm() {
     if (!deleteIds) return;
-    setEmployees((prev) => prev.filter((e) => !deleteIds.includes(e.id)));
-    setSelected((prev) => {
-      const next = new Set(prev);
-      deleteIds.forEach((id) => next.delete(id));
-      return next;
-    });
+    setEmployees((prev) =>
+      prev.map((e) =>
+        deleteIds.includes(e.id)
+          ? { ...e, status: e.status === 'Active' ? 'Inactive' : 'Active' }
+          : e
+      )
+    );
+    setSelected(new Set());
     setDeleteIds(null);
   }
 
-  const deleteCount = deleteIds?.length ?? 0;
+  const toggleCount = deleteIds?.length ?? 0;
+
+  // Determine if the action is "activate" or "deactivate" for the confirmation dialog
+  const toggleTargets   = employees.filter((e) => deleteIds?.includes(e.id));
+  const isActivating    = toggleTargets.length > 0 && toggleTargets.every((e) => e.status === 'Inactive');
+  const toggleAction    = isActivating ? 'Activate' : 'Deactivate';
 
   return (
     <div className={styles.page}>
@@ -331,7 +338,7 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
         onSelectOne={handleSelectOne}
         onView={(emp) => setViewEmp(emp)}
         onEdit={(emp) => setEditEmp(emp)}
-        onDelete={(ids) => setDeleteIds(ids)}
+        onToggleStatus={(ids) => setDeleteIds(ids)}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
       />
@@ -362,17 +369,22 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
         onSave={handleSave}
       />
 
-      {/* ── Delete confirmation ── */}
+      {/* ── Deactivate / Activate confirmation ── */}
       <ConfirmDialog
         open={!!deleteIds}
-        title={deleteCount > 1 ? `Delete ${deleteCount} employees?` : 'Delete employee?'}
-        message={
-          deleteCount > 1
-            ? `You are about to permanently delete ${deleteCount} employees. This action cannot be undone.`
-            : 'You are about to permanently delete this employee. This action cannot be undone.'
-        }
-        confirmLabel="Delete"
-        onConfirm={handleDeleteConfirm}
+        variant={isActivating ? 'success' : 'danger'}
+        title={toggleCount > 1
+          ? `${toggleAction} ${toggleCount} employees?`
+          : `${toggleAction} employee?`}
+        message={isActivating
+          ? (toggleCount > 1
+              ? `You are about to activate ${toggleCount} employees. They will be marked as Active.`
+              : 'You are about to activate this employee. They will be marked as Active.')
+          : (toggleCount > 1
+              ? `You are about to deactivate ${toggleCount} employees. They will be marked as Inactive.`
+              : 'You are about to deactivate this employee. They will be marked as Inactive.')}
+        confirmLabel={toggleAction}
+        onConfirm={handleToggleStatusConfirm}
         onCancel={() => setDeleteIds(null)}
       />
     </div>
