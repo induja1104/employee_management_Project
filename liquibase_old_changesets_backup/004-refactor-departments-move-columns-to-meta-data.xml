@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="004-refactor-departments-move-columns-to-meta-data" author="employee-management">
+        <sql splitStatements="true" stripComments="false"><![CDATA[
+
+            -- Migrate existing description and location values into meta_data before dropping columns.
+            UPDATE departments
+            SET meta_data = meta_data
+                         || jsonb_build_object('description', description)
+            WHERE description IS NOT NULL;
+
+            UPDATE departments
+            SET meta_data = meta_data
+                         || jsonb_build_object('location', location)
+            WHERE location IS NOT NULL;
+
+            ALTER TABLE departments DROP COLUMN description;
+            ALTER TABLE departments DROP COLUMN location;
+
+            COMMENT ON COLUMN departments.meta_data IS
+                'Flexible JSONB store for attributes not represented as dedicated columns. '
+                'Includes ''description'' (free-text summary of department responsibilities) '
+                'and ''location'' (office location, e.g. New York, NY).';
+
+        ]]></sql>
+
+        <rollback>
+            <sql splitStatements="true" stripComments="false"><![CDATA[
+
+                ALTER TABLE departments ADD COLUMN description TEXT;
+                ALTER TABLE departments ADD COLUMN location    VARCHAR(100);
+
+                UPDATE departments
+                SET description = meta_data ->>'description'
+                WHERE meta_data ? 'description';
+
+                UPDATE departments
+                SET location = meta_data ->>'location'
+                WHERE meta_data ? 'location';
+
+                COMMENT ON COLUMN departments.description IS 'Optional free-text description of the department responsibilities.';
+                COMMENT ON COLUMN departments.location    IS 'Office location of the department, e.g. New York, NY.';
+
+                COMMENT ON COLUMN departments.meta_data IS 'Flexible JSONB extension point for future attributes not represented as columns.';
+
+            ]]></sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,50 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: employee_management_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-employee_management_db}
+      POSTGRES_USER: ${POSTGRES_USER:-em_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-em_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-em_user} -d ${POSTGRES_DB:-employee_management_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - backend_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: employee_management_backend
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-employee_management_db}
+      DB_USERNAME: ${POSTGRES_USER:-em_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-em_password}
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  backend_network:
+    driver: bridge

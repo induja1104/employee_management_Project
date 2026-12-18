@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        Master changelog — consolidated schema.
+
+        Only two changesets define the complete final schema:
+
+            001  Creates the departments table (without manager FK).
+            002  Creates the employees table, then adds the manager FK
+                 to departments via ALTER TABLE to resolve the circular
+                 dependency.
+
+        All intermediate migration changesets (003 through 007) have been
+        consolidated into 001 and 002.  They must be deleted from disk
+        before running the database reset.
+    -->
+
+    <include file="db/changelog/changes/2026/db-changelog-create-departments-table.xml"/>
+    <include file="db/changelog/changes/2026/db-changelog-create-employees-table.xml"/>
+
+</databaseChangeLog>

@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: employee-management-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/employee_management_db}
+    username: ${DB_USERNAME:em_user}
+    password: ${DB_PASSWORD:em_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 300000
+      pool-name: EmployeeManagementHikariPool
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true
+
+  jooq:
+    sql-dialect: POSTGRES
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.employeemanagement: DEBUG
+    org.jooq: INFO
+    org.jooq.tools.LoggerListener: DEBUG

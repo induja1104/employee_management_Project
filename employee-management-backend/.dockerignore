@@ -1,0 +1,10 @@
+.git/
+.gradle/
+build/
+src/main/generated/
+.idea/
+.vscode/
+*.md
+.env
+.env.local
+*.log
