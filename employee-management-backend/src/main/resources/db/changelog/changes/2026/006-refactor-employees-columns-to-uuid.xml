@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        Replaces four text-based dropdown columns on the employees table with
+        UUID-typed columns so that all dropdown selections are identified by
+        UUID rather than a plain string.
+
+        Columns replaced
+        ────────────────
+        employment_type  VARCHAR(50)  → employment_type_id  UUID
+        status           VARCHAR(20)  → status_id           UUID
+        designation      VARCHAR(100) → designation_id      UUID
+        skills           TEXT[]       → skill_ids           UUID[]
+
+        Side-effects handled in forward direction
+        ─────────────────────────────────────────
+        • DROP CONSTRAINT chk_employees_employment_type   (CHECK on VARCHAR)
+        • DROP CONSTRAINT chk_employees_status            (CHECK on VARCHAR)
+        • DROP INDEX      idx_employees_employment_type   (on old VARCHAR column)
+        • DROP INDEX      idx_employees_status            (on old VARCHAR column)
+        • CREATE INDEX    idx_employees_employment_type_id  (on new UUID column)
+        • CREATE INDEX    idx_employees_status_id           (on new UUID column)
+        • CREATE INDEX    idx_employees_designation_id      (on new UUID column)
+
+        Tables are empty at this point (seed data arrives in a later changeset).
+        No data migration is required.
+
+        joining_date DATE is intentionally untouched.
+    -->
+
+    <changeSet id="006-refactor-employees-columns-to-uuid" author="employee-management">
+        <sql splitStatements="true" stripComments="false"><![CDATA[
+
+            -- ── 1. Drop the CHECK constraints that lock in the old text values ────────
+
+            ALTER TABLE employees DROP CONSTRAINT chk_employees_employment_type;
+            ALTER TABLE employees DROP CONSTRAINT chk_employees_status;
+
+            -- ── 2. Drop the indexes that reference the old text columns ───────────────
+            --    PostgreSQL drops a column's own indexes automatically when the column
+            --    is dropped, but we name them here explicitly so rollback can recreate
+            --    them exactly.
+
+            DROP INDEX idx_employees_employment_type;
+            DROP INDEX idx_employees_status;
+
+            -- ── 3. Drop the old text columns ──────────────────────────────────────────
+
+            ALTER TABLE employees DROP COLUMN employment_type;
+            ALTER TABLE employees DROP COLUMN status;
+            ALTER TABLE employees DROP COLUMN designation;
+            ALTER TABLE employees DROP COLUMN skills;
+
+            -- ── 4. Add the replacement UUID columns ───────────────────────────────────
+            --    All are nullable at creation; NOT NULL is added after seed data
+            --    is in place (a later changeset).  For now nullable keeps the
+            --    schema consistent while the table is still empty.
+
+            ALTER TABLE employees ADD COLUMN employment_type_id UUID;
+            ALTER TABLE employees ADD COLUMN status_id          UUID;
+            ALTER TABLE employees ADD COLUMN designation_id     UUID;
+            ALTER TABLE employees ADD COLUMN skill_ids          UUID[] NOT NULL DEFAULT '{}';
+
+            -- ── 5. Create indexes on the new UUID columns ─────────────────────────────
+
+            CREATE INDEX idx_employees_employment_type_id ON employees (employment_type_id);
+            CREATE INDEX idx_employees_status_id          ON employees (status_id);
+            CREATE INDEX idx_employees_designation_id     ON employees (designation_id);
+
+            -- ── 6. Update column comments ─────────────────────────────────────────────
+
+            COMMENT ON COLUMN employees.employment_type_id IS
+                'UUID of the employment-type lookup entry for this employee '
+                '(e.g. Full-time, Part-time, Contract, Intern). '
+                'References the employment_types lookup table once introduced.';
+
+            COMMENT ON COLUMN employees.status_id IS
+                'UUID of the employee-status lookup entry for this employee '
+                '(e.g. Active, Inactive, On Leave). '
+                'References the employee_statuses lookup table once introduced.';
+
+            COMMENT ON COLUMN employees.designation_id IS
+                'UUID of the designation lookup entry for this employee '
+                '(e.g. Software Engineer, HR Manager). '
+                'References the designations lookup table once introduced.';
+
+            COMMENT ON COLUMN employees.skill_ids IS
+                'Array of UUIDs referencing skill lookup entries associated with this employee. '
+                'Replaces the former TEXT[] skills column.';
+
+        ]]></sql>
+
+        <rollback>
+            <sql splitStatements="true" stripComments="false"><![CDATA[
+
+                -- ── 1. Drop indexes on UUID columns ──────────────────────────────────
+
+                DROP INDEX IF EXISTS idx_employees_designation_id;
+                DROP INDEX IF EXISTS idx_employees_status_id;
+                DROP INDEX IF EXISTS idx_employees_employment_type_id;
+
+                -- ── 2. Drop the UUID columns ──────────────────────────────────────────
+
+                ALTER TABLE employees DROP COLUMN IF EXISTS skill_ids;
+                ALTER TABLE employees DROP COLUMN IF EXISTS designation_id;
+                ALTER TABLE employees DROP COLUMN IF EXISTS status_id;
+                ALTER TABLE employees DROP COLUMN IF EXISTS employment_type_id;
+
+                -- ── 3. Restore the original text columns ──────────────────────────────
+                --    Table is empty at rollback time, so no data needs to be restored.
+
+                ALTER TABLE employees ADD COLUMN employment_type VARCHAR(50)  NOT NULL DEFAULT 'Full-time';
+                ALTER TABLE employees ADD COLUMN status          VARCHAR(20)  NOT NULL DEFAULT 'Active';
+                ALTER TABLE employees ADD COLUMN designation     VARCHAR(100) NOT NULL DEFAULT '';
+                ALTER TABLE employees ADD COLUMN skills          TEXT[]       NOT NULL DEFAULT '{}';
+
+                -- Remove the temporary defaults that allowed NOT NULL on empty columns;
+                -- the originals had no stored default for employment_type or designation.
+                ALTER TABLE employees ALTER COLUMN employment_type DROP DEFAULT;
+                ALTER TABLE employees ALTER COLUMN designation     DROP DEFAULT;
+
+                -- ── 4. Restore the original indexes ───────────────────────────────────
+
+                CREATE INDEX idx_employees_employment_type ON employees (employment_type);
+                CREATE INDEX idx_employees_status          ON employees (status);
+
+                -- ── 5. Restore the CHECK constraints ──────────────────────────────────
+
+                ALTER TABLE employees
+                    ADD CONSTRAINT chk_employees_employment_type
+                    CHECK (employment_type IN ('Full-time','Part-time','Contract','Intern'));
+
+                ALTER TABLE employees
+                    ADD CONSTRAINT chk_employees_status
+                    CHECK (status IN ('Active','Inactive','On Leave'));
+
+                -- ── 6. Restore column comments ────────────────────────────────────────
+
+                COMMENT ON COLUMN employees.employment_type IS
+                    'Employment classification: Full-time, Part-time, Contract, or Intern.';
+
+                COMMENT ON COLUMN employees.status IS
+                    'Current employment status: Active, Inactive, or On Leave.';
+
+                COMMENT ON COLUMN employees.designation IS
+                    'Job title or role within the department, e.g. Software Engineer, HR Manager.';
+
+                COMMENT ON COLUMN employees.skills IS
+                    'Array of skill tags associated with the employee, e.g. {Java, React, SQL}.';
+
+            ]]></sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

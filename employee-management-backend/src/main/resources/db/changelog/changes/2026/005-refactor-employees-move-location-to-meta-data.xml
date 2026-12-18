@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="005-refactor-employees-move-location-to-meta-data" author="employee-management">
+        <sql splitStatements="true" stripComments="false"><![CDATA[
+
+            -- Migrate existing location values into meta_data before dropping the column.
+            UPDATE employees
+            SET meta_data = meta_data
+                         || jsonb_build_object('location', location)
+            WHERE location IS NOT NULL;
+
+            ALTER TABLE employees DROP COLUMN location;
+
+            COMMENT ON COLUMN employees.meta_data IS
+                'Flexible JSONB store for attributes not represented as dedicated columns. '
+                'Includes ''location'' (office or remote location of the employee, e.g. New York, NY).';
+
+        ]]></sql>
+
+        <rollback>
+            <sql splitStatements="true" stripComments="false"><![CDATA[
+
+                ALTER TABLE employees ADD COLUMN location VARCHAR(100);
+
+                UPDATE employees
+                SET location = meta_data ->>'location'
+                WHERE meta_data ? 'location';
+
+                COMMENT ON COLUMN employees.location  IS 'Office or remote location of the employee, e.g. New York, NY.';
+
+                COMMENT ON COLUMN employees.meta_data IS 'Flexible JSONB extension point for future attributes not represented as columns.';
+
+            ]]></sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
