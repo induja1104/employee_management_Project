@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/employee_management_db
     username: em_user
-    password: em_password
+    password: ${DB_PASSWORD:em_password}
 
 logging:
   level:

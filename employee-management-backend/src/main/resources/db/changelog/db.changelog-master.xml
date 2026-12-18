@@ -18,4 +18,8 @@
         Do NOT add changeSets directly in this file.
     -->
 
+    <include file="db/changelog/changes/2026/001-create-departments-table.xml"/>
+    <include file="db/changelog/changes/2026/002-create-employees-table.xml"/>
+    <include file="db/changelog/changes/2026/003-add-manager-fk.xml"/>
+
 </databaseChangeLog>
