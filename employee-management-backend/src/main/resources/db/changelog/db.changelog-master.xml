@@ -6,24 +6,21 @@
                             https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
 
     <!--
-        This is the Liquibase master changelog file.
+        Master changelog — consolidated schema.
 
-        Include individual versioned changesets below using <include> tags.
-        Each changeset file should live in a subfolder such as:
-            db/changelog/changes/YYYY/
+        Only two changesets define the complete final schema:
 
-        Example:
-            <include file="db/changelog/changes/2025/001-create-initial-schema.xml"/>
+            001  Creates the departments table (without manager FK).
+            002  Creates the employees table, then adds the manager FK
+                 to departments via ALTER TABLE to resolve the circular
+                 dependency.
 
-        Do NOT add changeSets directly in this file.
+        All intermediate migration changesets (003 through 007) have been
+        consolidated into 001 and 002.  They must be deleted from disk
+        before running the database reset.
     -->
 
-    <include file="db/changelog/changes/2026/001-create-departments-table.xml"/>
-    <include file="db/changelog/changes/2026/002-create-employees-table.xml"/>
-    <include file="db/changelog/changes/2026/003-add-manager-fk.xml"/>
-    <include file="db/changelog/changes/2026/004-refactor-departments-move-columns-to-meta-data.xml"/>
-    <include file="db/changelog/changes/2026/005-refactor-employees-move-location-to-meta-data.xml"/>
-    <include file="db/changelog/changes/2026/006-refactor-employees-columns-to-uuid.xml"/>
-    <include file="db/changelog/changes/2026/007-remove-code-sequences.xml"/>
+    <include file="db/changelog/changes/2026/db-changelog-create-departments-table.xml"/>
+    <include file="db/changelog/changes/2026/db-changelog-create-employees-table.xml"/>
 
 </databaseChangeLog>
