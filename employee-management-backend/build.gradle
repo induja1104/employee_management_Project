@@ -79,6 +79,42 @@ jooq {
                         inputSchema     = 'public'
                         // Exclude Liquibase internal tables
                         excludes        = 'databasechangelog|databasechangeloglock'
+
+                        // -----------------------------------------------------------------
+                        // Forced Types — JSONB columns
+                        //
+                        // Each entry follows the production pattern:
+                        //   includeTypes      — AND-filter: only match JSONB columns
+                        //   includeExpression — AND-filter: target the exact table.column
+                        //   userType          — Java type the generated record will expose
+                        //   converter         — class that converts JSONB ↔ userType
+                        //
+                        // The (?i)([A-Z_-]+\\.)* prefix handles schema-qualified names
+                        // (e.g. public.departments.meta_data) safely.
+                        // -----------------------------------------------------------------
+                        forcedTypes {
+                            // departments.meta_data  → Map<String, Object>
+                            forcedType {
+                                userType          = 'java.util.Map<String, Object>'
+                                converter         = 'com.employeemanagement.jooq.converter.JsonbToMapConverter'
+                                includeTypes      = 'JSONB'
+                                includeExpression = '(?i)([A-Z_-]+\\.)*(departments\\.meta_data)'
+                            }
+                            // employees.meta_data  → Map<String, Object>
+                            forcedType {
+                                userType          = 'java.util.Map<String, Object>'
+                                converter         = 'com.employeemanagement.jooq.converter.JsonbToMapConverter'
+                                includeTypes      = 'JSONB'
+                                includeExpression = '(?i)([A-Z_-]+\\.)*(employees\\.meta_data)'
+                            }
+                            // employees.skill_ids  → List<UUID>
+                            forcedType {
+                                userType          = 'java.util.List<java.util.UUID>'
+                                converter         = 'com.employeemanagement.jooq.converter.JsonbToUuidListConverter'
+                                includeTypes      = 'JSONB'
+                                includeExpression = '(?i)([A-Z_-]+\\.)*(employees\\.skill_ids)'
+                            }
+                        }
                     }
 
                     generate {
