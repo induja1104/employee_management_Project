@@ -1,12 +1,9 @@
-import { EMPLOYEES } from './employeeData';
-
 // ─── Static department records ────────────────────────────────────────────────
 export const INITIAL_DEPARTMENTS = [
   {
     id:          'DEPT-001',
     name:        'Engineering',
     description: 'Responsible for software development, infrastructure, and technical architecture across all products.',
-    managerId:   'EMP-001',
     location:    'New York, NY',
     createdDate: '2018-01-15',
     status:      'Active',
@@ -15,7 +12,6 @@ export const INITIAL_DEPARTMENTS = [
     id:          'DEPT-002',
     name:        'Human Resources',
     description: 'Manages recruitment, employee relations, benefits administration, and organisational development.',
-    managerId:   'EMP-002',
     location:    'Austin, TX',
     createdDate: '2018-01-15',
     status:      'Active',
@@ -24,7 +20,6 @@ export const INITIAL_DEPARTMENTS = [
     id:          'DEPT-003',
     name:        'Finance',
     description: 'Handles financial planning, accounting, budgeting, and reporting for the organisation.',
-    managerId:   'EMP-019',
     location:    'Chicago, IL',
     createdDate: '2018-02-01',
     status:      'Active',
@@ -33,7 +28,6 @@ export const INITIAL_DEPARTMENTS = [
     id:          'DEPT-004',
     name:        'Marketing',
     description: 'Drives brand awareness, demand generation, content strategy, and digital marketing campaigns.',
-    managerId:   'EMP-004',
     location:    'Miami, FL',
     createdDate: '2018-03-10',
     status:      'Active',
@@ -42,7 +36,6 @@ export const INITIAL_DEPARTMENTS = [
     id:          'DEPT-005',
     name:        'Operations',
     description: 'Oversees day-to-day business operations, process optimisation, and project coordination.',
-    managerId:   'EMP-007',
     location:    'Dallas, TX',
     createdDate: '2018-03-10',
     status:      'Active',
@@ -51,7 +44,6 @@ export const INITIAL_DEPARTMENTS = [
     id:          'DEPT-006',
     name:        'Sales',
     description: 'Responsible for revenue generation, account management, and business development activities.',
-    managerId:   'EMP-008',
     location:    'Boston, MA',
     createdDate: '2018-04-05',
     status:      'Active',
@@ -60,36 +52,11 @@ export const INITIAL_DEPARTMENTS = [
     id:          'DEPT-007',
     name:        'Design',
     description: 'Creates user experiences, visual design systems, and product design for all customer-facing products.',
-    managerId:   'EMP-006',
     location:    'Los Angeles, CA',
     createdDate: '2019-06-20',
     status:      'Active',
   },
 ];
-
-// ─── Designations that qualify as managerial roles ────────────────────────────
-export const MANAGER_DESIGNATIONS = new Set([
-  'Tech Lead',
-  'HR Manager',
-  'HR Executive',
-  'Finance Manager',
-  'Marketing Manager',
-  'Operations Manager',
-  'Sales Manager',
-  'UI/UX Designer',      // Design lead for the sample data set
-]);
-
-/**
- * Returns employees whose designation is managerial OR who are explicitly
- * assigned as a department manager in the given departments list.
- * Falls back to all designation-based managers when no departments are passed.
- */
-export function getManagerEmployees(employees, departments = []) {
-  const assignedIds = new Set(departments.map((d) => d.managerId).filter(Boolean));
-  return employees.filter(
-    (e) => MANAGER_DESIGNATIONS.has(e.designation) || assignedIds.has(e.id)
-  );
-}
 
 // ─── Locations available in the dropdown ─────────────────────────────────────
 export const LOCATIONS = [

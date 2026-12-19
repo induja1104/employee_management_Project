@@ -2,12 +2,11 @@ import { useState, useEffect } from 'react';
 import { X, Building2, FileText, MapPin, MapPinned } from 'lucide-react';
 import Toggle      from '../ui/Toggle';
 import SearchSelect from '../ui/SearchSelect';
-import { getManagerEmployees } from '../../data/departmentData';
 import { COUNTRIES, STATES_BY_COUNTRY } from '../../data/locationData';
 import styles from './DeptModal.module.css';
 
 const EMPTY = {
-  name: '', description: '', managerId: '', location: '', status: 'Active',
+  name: '', description: '', location: '', status: 'Active',
 };
 
 function validate(form) {
@@ -16,7 +15,7 @@ function validate(form) {
   return e;
 }
 
-export default function DeptModal({ open, mode, department, employees, onClose, onSave }) {
+export default function DeptModal({ open, mode, department, onClose, onSave }) {
   const [form,    setForm]    = useState(EMPTY);
   const [errors,  setErrors]  = useState({});
   const [country, setCountry] = useState('');
@@ -44,7 +43,7 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
 
     setForm(mode === 'edit' && department
       ? { name: department.name, description: department.description ?? '',
-          managerId: department.managerId ?? '', location: department.location ?? '',
+          location: department.location ?? '',
           status: department.status ?? 'Active' }
       : EMPTY
     );
@@ -135,26 +134,7 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
 
           {/* Two-col grid */}
           <div className={styles.grid}>
-            {/* Manager */}
-            {/* Manager — country sits beside it */}
-            <div className={styles.field}>
-              <label className={styles.label}>Department Manager</label>
-              <SearchSelect
-                options={[
-                  { value: '', label: 'Select manager' },
-                  ...getManagerEmployees(employees).map((e) => ({
-                    value: e.id,
-                    label: `${e.name} — ${e.designation}`,
-                  })),
-                ]}
-                value={form.managerId}
-                onChange={(v) => set('managerId', v)}
-                placeholder="Select manager"
-                searchPlaceholder="Search managers…"
-              />
-            </div>
-
-            {/* Country — beside the manager select */}
+            {/* Country */}
             <div className={styles.field}>
               <label className={styles.label}>Country</label>
               <SearchSelect
@@ -167,7 +147,7 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
               />
             </div>
 
-            {/* State — under the manager select */}
+            {/* State — beside Country */}
             <div className={styles.field}>
               <label className={styles.label}>State</label>
               <SearchSelect
@@ -181,7 +161,7 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
               />
             </div>
 
-            {/* Department Status — beside the state select */}
+            {/* Department Status */}
             <div className={styles.field}>
               <label className={styles.label}>Department Status</label>
               <div className={styles.toggleRow}>
