@@ -8,20 +8,22 @@
     <!--
         Changeset 004 — seed data for list_names and list_values.
 
-        Inserts the four dropdown categories and their values identified
-        from the frontend source (employeeData.js):
+        Inserts the five dropdown categories and their values identified
+        from the frontend source (employeeData.js / departmentData.js):
 
-          list_names (4 rows):
+          list_names (5 rows):
             f47ac10b-58cc-4372-a567-0e02b2c3d479  Employment Type
             6ba7b810-9dad-11d1-80b4-00c04fd430c8  Employee Status
             9b4e3c82-7d1f-4e2a-b6f5-3c8a1d9e0f47  Designation
             2d8c4b7a-1e3f-4a9d-8b2e-5f6c7d0e1a3b  Skill
+            e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4  Department
 
-          list_values (39 rows):
+          list_values (46 rows):
             Employment Type  —  4 values
             Employee Status  —  3 values
             Designation      — 22 values
             Skill            — 10 values
+            Department       —  7 values
 
         Designation filtering:
           All 22 designations are stored as a flat list.
@@ -30,21 +32,21 @@
           No department column is needed in list_values.
 
         Excluded from seed data (not configurable lookup values):
-          Department     — managed by the departments table (CRUD entity)
-          Country/State  — static geographic reference data in locationData.js
+          Country/State     — static geographic reference data in locationData.js
           Department Status — boolean flag on the departments entity
     -->
 
     <changeSet id="004-seed-list-data" author="employee-management">
         <sql splitStatements="true" stripComments="false"><![CDATA[
 
-            -- ── list_names (4 rows) ───────────────────────────────────────────
+            -- ── list_names (5 rows) ───────────────────────────────────────────
 
             INSERT INTO list_names (id, name, is_active, meta_data, created_on, updated_on) VALUES
                 ('f47ac10b-58cc-4372-a567-0e02b2c3d479', 'Employment Type', TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                 ('6ba7b810-9dad-11d1-80b4-00c04fd430c8', 'Employee Status',  TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                 ('9b4e3c82-7d1f-4e2a-b6f5-3c8a1d9e0f47', 'Designation',      TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                ('2d8c4b7a-1e3f-4a9d-8b2e-5f6c7d0e1a3b', 'Skill',            TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+                ('2d8c4b7a-1e3f-4a9d-8b2e-5f6c7d0e1a3b', 'Skill',            TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Department',       TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
             -- ── list_values — Employment Type (4 rows) ───────────────────────
 
@@ -101,6 +103,17 @@
                 ('2f4b6d8e-1c3f-4a9b-c7e1-5f7b9d1e3f5b', '2d8c4b7a-1e3f-4a9d-8b2e-5f6c7d0e1a3b', 'AWS',         TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                 ('8d1e3f5b-7a9c-4d8e-b5f9-1b3d5e7f9a1c', '2d8c4b7a-1e3f-4a9d-8b2e-5f6c7d0e1a3b', 'Docker',      TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
+            -- ── list_values — Department (7 rows) ─────────────────────────────
+
+            INSERT INTO list_values (id, list_name_id, name, is_active, created_on, updated_on) VALUES
+                ('d1e2f3a4-b5c6-4d7e-f8a9-b0c1d2e3f4a5', 'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Engineering',     TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('f2a3b4c5-d6e7-4f8a-b9c0-d1e2f3a4b5c6', 'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Human Resources', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('a3b4c5d6-e7f8-4a9b-c0d1-e2f3a4b5c6d7', 'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Finance',         TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b4c5d6e7-f8a9-4b0c-d1e2-f3a4b5c6d7e8', 'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Marketing',       TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('c5d6e7f8-a9b0-4c1d-e2f3-a4b5c6d7e8f9', 'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Operations',      TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('d6e7f8a9-b0c1-4d2e-f3a4-b5c6d7e8f9a0', 'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Sales',           TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('e7f8a9b0-c1d2-4e3f-a4b5-c6d7e8f9a0b1', 'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4', 'Design',          TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
         ]]></sql>
 
         <rollback>
@@ -125,13 +138,18 @@
                     '8b1d3f5c-7a9e-4b2d-c6f0-4e6f8b1d3c5e', '3c5e7f9b-1d3a-4c8e-b2f6-8a1b3d5e7f9c',
                     '9d1f3b5e-7c9a-4d2f-a8b4-0c2d4f6b8e1d', '4f6b8d1c-3e5f-4b9d-c4a8-6e8f1b3d5c7f',
                     '0c2e4f6b-8d1a-4c7e-b3f5-2a4c6e8f1b3d', '7e9f1c3d-5b7a-4e2f-a1c5-3d5e7f9b1c3e',
-                    '2f4b6d8e-1c3f-4a9b-c7e1-5f7b9d1e3f5b', '8d1e3f5b-7a9c-4d8e-b5f9-1b3d5e7f9a1c'
+                    '2f4b6d8e-1c3f-4a9b-c7e1-5f7b9d1e3f5b', '8d1e3f5b-7a9c-4d8e-b5f9-1b3d5e7f9a1c',
+                    'd1e2f3a4-b5c6-4d7e-f8a9-b0c1d2e3f4a5', 'f2a3b4c5-d6e7-4f8a-b9c0-d1e2f3a4b5c6',
+                    'a3b4c5d6-e7f8-4a9b-c0d1-e2f3a4b5c6d7', 'b4c5d6e7-f8a9-4b0c-d1e2-f3a4b5c6d7e8',
+                    'c5d6e7f8-a9b0-4c1d-e2f3-a4b5c6d7e8f9', 'd6e7f8a9-b0c1-4d2e-f3a4-b5c6d7e8f9a0',
+                    'e7f8a9b0-c1d2-4e3f-a4b5-c6d7e8f9a0b1'
                 );
                 DELETE FROM list_names WHERE id IN (
                     'f47ac10b-58cc-4372-a567-0e02b2c3d479',
                     '6ba7b810-9dad-11d1-80b4-00c04fd430c8',
                     '9b4e3c82-7d1f-4e2a-b6f5-3c8a1d9e0f47',
-                    '2d8c4b7a-1e3f-4a9d-8b2e-5f6c7d0e1a3b'
+                    '2d8c4b7a-1e3f-4a9d-8b2e-5f6c7d0e1a3b',
+                    'e9f1a2b3-c4d5-4e6f-a7b8-c9d0e1f2a3b4'
                 );
             ]]></sql>
         </rollback>
