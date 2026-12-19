@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        Changeset 004 — seed data for list_names and list_values.
+
+        Inserts the four dropdown categories and their values identified
+        from the frontend source (employeeData.js):
+
+          list_names (4 rows):
+            a0000000-0000-0000-0000-000000000001  Employment Type
+            a0000000-0000-0000-0000-000000000002  Employee Status
+            a0000000-0000-0000-0000-000000000003  Designation
+            a0000000-0000-0000-0000-000000000004  Skill
+
+          list_values (39 rows):
+            Employment Type  —  4 values  (b0000000-0001-…)
+            Employee Status  —  3 values  (b0000000-0002-…)
+            Designation      — 22 values  (b0000000-0003-…)
+            Skill            — 10 values  (b0000000-0004-…)
+
+        UUID pattern:
+          list_names  : a0000000-0000-0000-0000-00000000000X
+                        where X = list sequence number (1–4)
+          list_values : b0000000-00LN-0000-0000-00000000000V
+                        where LN = list number, V = value sequence within that list
+
+        Designation filtering:
+          All 22 designations are stored as a flat list.
+          Department-to-designation filtering is handled by the frontend
+          using the DESIGNATIONS map in employeeData.js (Option A).
+          No department column is needed in list_values.
+
+        Excluded from seed data (not configurable lookup values):
+          Department     — managed by the departments table (CRUD entity)
+          Country/State  — static geographic reference data in locationData.js
+          Department Status — boolean flag on the departments entity
+    -->
+
+    <changeSet id="004-seed-list-data" author="employee-management">
+        <sql splitStatements="true" stripComments="false"><![CDATA[
+
+            -- ── list_names (4 rows) ───────────────────────────────────────────
+
+            INSERT INTO list_names (id, name, is_active, meta_data, created_on, updated_on) VALUES
+                ('a0000000-0000-0000-0000-000000000001', 'Employment Type', TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('a0000000-0000-0000-0000-000000000002', 'Employee Status',  TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('a0000000-0000-0000-0000-000000000003', 'Designation',      TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('a0000000-0000-0000-0000-000000000004', 'Skill',            TRUE, '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            -- ── list_values — Employment Type (4 rows) ───────────────────────
+
+            INSERT INTO list_values (id, list_name_id, name, is_active, created_on, updated_on) VALUES
+                ('b0000000-0001-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'Full-time', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0001-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', 'Part-time', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0001-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'Contract',  TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0001-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', 'Intern',    TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            -- ── list_values — Employee Status (3 rows) ────────────────────────
+
+            INSERT INTO list_values (id, list_name_id, name, is_active, created_on, updated_on) VALUES
+                ('b0000000-0002-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 'Active',   TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0002-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000002', 'Inactive', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0002-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000002', 'On Leave', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            -- ── list_values — Designation (22 rows) ───────────────────────────
+
+            INSERT INTO list_values (id, list_name_id, name, is_active, created_on, updated_on) VALUES
+                ('b0000000-0003-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'Software Engineer',             TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003', 'Senior Engineer',               TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003', 'Tech Lead',                     TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000003', 'DevOps Engineer',               TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000003', 'HR Manager',                    TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000003', 'HR Executive',                  TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000003', 'Talent Acquisition Specialist', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000003', 'Financial Analyst',             TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000009', 'a0000000-0000-0000-0000-000000000003', 'Accountant',                    TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000003', 'Finance Manager',               TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000011', 'a0000000-0000-0000-0000-000000000003', 'Marketing Manager',             TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000012', 'a0000000-0000-0000-0000-000000000003', 'Content Strategist',            TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000013', 'a0000000-0000-0000-0000-000000000003', 'SEO Specialist',                TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000014', 'a0000000-0000-0000-0000-000000000003', 'Operations Manager',            TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000015', 'a0000000-0000-0000-0000-000000000003', 'Business Analyst',              TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000016', 'a0000000-0000-0000-0000-000000000003', 'Project Coordinator',           TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000017', 'a0000000-0000-0000-0000-000000000003', 'Sales Executive',               TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000018', 'a0000000-0000-0000-0000-000000000003', 'Account Manager',               TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000019', 'a0000000-0000-0000-0000-000000000003', 'Sales Manager',                 TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000020', 'a0000000-0000-0000-0000-000000000003', 'UI/UX Designer',                TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000021', 'a0000000-0000-0000-0000-000000000003', 'Graphic Designer',              TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0003-0000-0000-000000000022', 'a0000000-0000-0000-0000-000000000003', 'Product Designer',              TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            -- ── list_values — Skill (10 rows) ─────────────────────────────────
+
+            INSERT INTO list_values (id, list_name_id, name, is_active, created_on, updated_on) VALUES
+                ('b0000000-0004-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'Java',        TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000004', 'Python',      TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000004', 'JavaScript',  TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000004', 'React',       TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000004', 'Spring Boot', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000004', 'SQL',         TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000004', 'TypeScript',  TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000004', 'Node.js',     TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000009', 'a0000000-0000-0000-0000-000000000004', 'AWS',         TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b0000000-0004-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000004', 'Docker',      TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+        ]]></sql>
+
+        <rollback>
+            <sql splitStatements="true" stripComments="false"><![CDATA[
+                DELETE FROM list_values WHERE id IN (
+                    'b0000000-0001-0000-0000-000000000001', 'b0000000-0001-0000-0000-000000000002',
+                    'b0000000-0001-0000-0000-000000000003', 'b0000000-0001-0000-0000-000000000004',
+                    'b0000000-0002-0000-0000-000000000001', 'b0000000-0002-0000-0000-000000000002',
+                    'b0000000-0002-0000-0000-000000000003',
+                    'b0000000-0003-0000-0000-000000000001', 'b0000000-0003-0000-0000-000000000002',
+                    'b0000000-0003-0000-0000-000000000003', 'b0000000-0003-0000-0000-000000000004',
+                    'b0000000-0003-0000-0000-000000000005', 'b0000000-0003-0000-0000-000000000006',
+                    'b0000000-0003-0000-0000-000000000007', 'b0000000-0003-0000-0000-000000000008',
+                    'b0000000-0003-0000-0000-000000000009', 'b0000000-0003-0000-0000-000000000010',
+                    'b0000000-0003-0000-0000-000000000011', 'b0000000-0003-0000-0000-000000000012',
+                    'b0000000-0003-0000-0000-000000000013', 'b0000000-0003-0000-0000-000000000014',
+                    'b0000000-0003-0000-0000-000000000015', 'b0000000-0003-0000-0000-000000000016',
+                    'b0000000-0003-0000-0000-000000000017', 'b0000000-0003-0000-0000-000000000018',
+                    'b0000000-0003-0000-0000-000000000019', 'b0000000-0003-0000-0000-000000000020',
+                    'b0000000-0003-0000-0000-000000000021', 'b0000000-0003-0000-0000-000000000022',
+                    'b0000000-0004-0000-0000-000000000001', 'b0000000-0004-0000-0000-000000000002',
+                    'b0000000-0004-0000-0000-000000000003', 'b0000000-0004-0000-0000-000000000004',
+                    'b0000000-0004-0000-0000-000000000005', 'b0000000-0004-0000-0000-000000000006',
+                    'b0000000-0004-0000-0000-000000000007', 'b0000000-0004-0000-0000-000000000008',
+                    'b0000000-0004-0000-0000-000000000009', 'b0000000-0004-0000-0000-000000000010'
+                );
+                DELETE FROM list_names WHERE id IN (
+                    'a0000000-0000-0000-0000-000000000001',
+                    'a0000000-0000-0000-0000-000000000002',
+                    'a0000000-0000-0000-0000-000000000003',
+                    'a0000000-0000-0000-0000-000000000004'
+                );
+            ]]></sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

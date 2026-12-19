@@ -23,5 +23,6 @@
     <include file="db/changelog/changes/2026/db-changelog-create-departments-table.xml"/>
     <include file="db/changelog/changes/2026/db-changelog-create-employees-table.xml"/>
     <include file="db/changelog/changes/2026/db-changelog-create-list-tables.xml"/>
+    <include file="db/changelog/changes/2026/db-changelog-seed-list-data.xml"/>
 
 </databaseChangeLog>
