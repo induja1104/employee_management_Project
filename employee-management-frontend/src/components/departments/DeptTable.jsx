@@ -77,7 +77,6 @@ export default function DeptTable({
               </th>
               <th>Dept ID</th>
               <th>Department Name</th>
-              <th>Manager</th>
               <th>Employees</th>
               <th>Location</th>
               <th>Created Date</th>
@@ -88,7 +87,7 @@ export default function DeptTable({
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={9} className={styles.empty}>
+                <td colSpan={8} className={styles.empty}>
                   <div className={styles.emptyInner}>
                     <span className={styles.emptyIcon}>🏢</span>
                     <strong>No departments found</strong>
@@ -100,7 +99,6 @@ export default function DeptTable({
               rows.map((dept) => {
                 const isSelected = selected.has(dept.id);
                 const empCount   = getEmpCount(dept.name);
-                const manager    = employees.find((e) => e.id === dept.managerId);
                 return (
                   <tr key={dept.id} className={`${styles.row} ${isSelected ? styles.rowSel : ''}`}>
                     <td className={styles.checkTd}>
@@ -126,7 +124,6 @@ export default function DeptTable({
                         </div>
                       </div>
                     </td>
-                    <td className={styles.manager}>{manager ? manager.name : '—'}</td>
                     <td><span className={styles.empCount}>{empCount}</span></td>
                     <td className={styles.location}>{dept.location || '—'}</td>
                     <td className={styles.date}>
