@@ -39,6 +39,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
+    // ── 400 Bad Request — invalid lookup UUID reference ──────────────────────
+
+    @ExceptionHandler(InvalidReferenceException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidReference(
+            InvalidReferenceException ex) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", OffsetDateTime.now());
+        body.put("status",    HttpStatus.BAD_REQUEST.value());
+        body.put("error",     "Bad Request");
+        body.put("message",   ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
     // ── 409 Conflict — duplicate resource ────────────────────────────────────
 
     @ExceptionHandler(DuplicateResourceException.class)
