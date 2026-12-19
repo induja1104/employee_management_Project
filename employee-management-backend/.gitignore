@@ -29,8 +29,5 @@ logs/
 .env
 .env.local
 
-# jOOQ generated sources
-src/main/generated/
-
 # Spring Boot
 target/
