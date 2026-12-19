@@ -3,7 +3,6 @@ package com.employeemanagement.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -36,21 +35,6 @@ public class GlobalExceptionHandler {
         body.put("status",    HttpStatus.BAD_REQUEST.value());
         body.put("error",     "Bad Request");
         body.put("fieldErrors", fieldErrors);
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
-    }
-
-    // ── 400 Bad Request — malformed path variable (e.g. non-UUID id) ──────────
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Map<String, Object>> handleTypeMismatch(
-            MethodArgumentTypeMismatchException ex) {
-
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", OffsetDateTime.now());
-        body.put("status",    HttpStatus.BAD_REQUEST.value());
-        body.put("error",     "Bad Request");
-        body.put("message",   "Invalid value for path variable '" + ex.getName() + "'");
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }

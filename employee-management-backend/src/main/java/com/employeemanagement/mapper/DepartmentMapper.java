@@ -1,72 +1,39 @@
 package com.employeemanagement.mapper;
 
-import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
-import com.employeemanagement.dto.department.DepartmentUpdateResponse;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
 @Component
-@RequiredArgsConstructor
 public class DepartmentMapper {
 
     /**
-     * Maps a {@link DepartmentsRecord} to a full {@link DepartmentResponse}.
+     * Maps a {@link DepartmentsRecord} to a {@link DepartmentResponse}.
      *
      * <p>{@code description} and {@code location} are extracted from the
-     * {@code meta_data} JSONB column. If {@code meta_data} is null or the key
-     * is absent the field is set to {@code null}.
+     * {@code meta_data} JSONB map as plain string values. If {@code meta_data}
+     * is null or the key is absent the field is set to {@code null}.
      */
     public DepartmentResponse toResponse(DepartmentsRecord record) {
+        DepartmentResponse response = new DepartmentResponse();
+
+        response.setId(record.getId());
+        response.setDepartmentCode(record.getDepartmentCode());
+        response.setName(record.getName());
+        response.setIsActive(Boolean.TRUE.equals(record.getIsActive()));
+        response.setCreatedOn(record.getCreatedOn());
+
         Map<String, Object> meta = record.getMetaData();
+        if (meta != null) {
+            Object desc = meta.get("description");
+            response.setDescription(desc != null ? desc.toString() : null);
 
-        return DepartmentResponse.builder()
-                .id(record.getId())
-                .departmentCode(record.getDepartmentCode())
-                .name(record.getName())
-                .isActive(Boolean.TRUE.equals(record.getIsActive()))
-                .createdOn(record.getCreatedOn())
-                .description(meta != null && meta.get("description") != null
-                        ? meta.get("description").toString() : null)
-                .location(meta != null && meta.get("location") != null
-                        ? meta.get("location").toString() : null)
-                .build();
-    }
+            Object loc = meta.get("location");
+            response.setLocation(loc != null ? loc.toString() : null);
+        }
 
-    /**
-     * Maps a {@link DepartmentsRecord} to the slim {@link DepartmentCreateResponse}
-     * returned by the POST /departments endpoint.
-     *
-     * <p>Only server-generated or server-confirmed fields are included.
-     * Fields the caller already submitted (description, location) and internal
-     * timestamps are omitted.
-     */
-    public DepartmentCreateResponse toCreateResponse(DepartmentsRecord record) {
-        return DepartmentCreateResponse.builder()
-                .id(record.getId())
-                .departmentCode(record.getDepartmentCode())
-                .name(record.getName())
-                .isActive(Boolean.TRUE.equals(record.getIsActive()))
-                .build();
-    }
-
-    /**
-     * Maps a {@link DepartmentsRecord} to the slim {@link DepartmentUpdateResponse}
-     * returned by the PUT /departments/{id} endpoint.
-     *
-     * <p>Mirrors {@link #toCreateResponse} — only server-confirmed fields are
-     * included. Fields the caller submitted ({@code description}, {@code location})
-     * and timestamps ({@code createdOn}) are intentionally omitted.
-     */
-    public DepartmentUpdateResponse toUpdateResponse(DepartmentsRecord record) {
-        return DepartmentUpdateResponse.builder()
-                .id(record.getId())
-                .departmentCode(record.getDepartmentCode())
-                .name(record.getName())
-                .isActive(Boolean.TRUE.equals(record.getIsActive()))
-                .build();
+        return response;
     }
 }

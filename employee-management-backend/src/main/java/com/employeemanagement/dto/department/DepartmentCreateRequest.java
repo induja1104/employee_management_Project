@@ -1,12 +1,7 @@
 package com.employeemanagement.dto.department;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 /**
  * Request body for POST /departments.
@@ -14,11 +9,6 @@ import lombok.NoArgsConstructor;
  * <p>{@code name} is mandatory. {@code description}, {@code location}, and
  * {@code isActive} are optional — the service applies defaults when absent.
  */
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class DepartmentCreateRequest {
 
     @NotBlank(message = "Department name is required")
@@ -35,4 +25,40 @@ public class DepartmentCreateRequest {
      * Active flag. When {@code null} the service defaults to {@code true}.
      */
     private Boolean isActive;
+
+    // ── Getters ───────────────────────────────────────────────────────────────
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public Boolean getIsActive() {
+        return isActive;
+    }
+
+    // ── Setters ───────────────────────────────────────────────────────────────
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public void setIsActive(Boolean isActive) {
+        this.isActive = isActive;
+    }
 }
