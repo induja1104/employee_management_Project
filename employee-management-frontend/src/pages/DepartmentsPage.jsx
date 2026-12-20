@@ -5,22 +5,20 @@ import {
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
-import { INITIAL_DEPARTMENTS, nextDeptId, getManagerEmployees } from '../data/departmentData';
+import { INITIAL_DEPARTMENTS, nextDeptId } from '../data/departmentData';
 import { createDepartment } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
-import SearchSelect   from '../components/ui/SearchSelect';
 import styles         from './DepartmentsPage.module.css';
 
 // ─── Filter helpers ───────────────────────────────────────────────────────────
-const DEFAULT_FILTERS = { search: '', status: '', managerId: '', sortBy: 'name' };
+const DEFAULT_FILTERS = { search: '', status: '', sortBy: 'name' };
 
 function countActiveFilters(f) {
   let n = 0;
   // search is excluded — it has its own standalone UI
   if (f.status)     n++;
-  if (f.managerId)  n++;
   if (f.sortBy !== 'name') n++;
   return n;
 }
@@ -35,16 +33,13 @@ function applyFilters(depts, f, employees) {
       if (d.location?.toLowerCase().includes(q)) return true;
       if (d.status?.toLowerCase().includes(q))  return true;
       // match by employee name in this department
-      const mgr = employees.find((e) => e.id === d.managerId);
-      if (mgr?.name.toLowerCase().includes(q))  return true;
       const hasEmp = employees.some(
         (e) => e.department === d.name && e.name.toLowerCase().includes(q)
       );
       return hasEmp;
     });
   }
-  if (f.status)    list = list.filter((d) => d.status === f.status);
-  if (f.managerId) list = list.filter((d) => d.managerId === f.managerId);
+  if (f.status) list = list.filter((d) => d.status === f.status);
   const empCount = (name) => employees.filter((e) => e.department === name).length;
   list.sort((a, b) => {
     if (f.sortBy === 'employeeCount') return empCount(b.name) - empCount(a.name);
@@ -94,7 +89,7 @@ function StatsBar({ open, departments, employees, onClose }) {
 }
 
 // ─── Filter popup ─────────────────────────────────────────────────────────────
-function FilterModal({ open, pending, onChange, onApply, onReset, onClose, managerOptions }) {
+function FilterModal({ open, pending, onChange, onApply, onReset, onClose }) {
   if (!open) return null;
 
   function set(key, val) { onChange({ ...pending, [key]: val }); }
@@ -126,35 +121,17 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose, manag
         {/* Body */}
         <div className={styles.filterBody}>
 
-          {/* Row 1: Status + Manager side by side */}
-          <div className={styles.filterGrid}>
-            {/* Status */}
-            <div className={styles.filterField}>
-              <label className={styles.filterLabel}>Department Status</label>
-              <select className={styles.filterSelect} value={pending.status} onChange={(e) => set('status', e.target.value)}>
-                <option value="">All Statuses</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </div>
-
-            {/* Manager */}
-            <div className={styles.filterField}>
-              <label className={styles.filterLabel}>Department Manager</label>
-              <SearchSelect
-                options={[
-                  { value: '', label: 'All Managers' },
-                  ...managerOptions.map((e) => ({ value: e.id, label: `${e.name} — ${e.designation}` })),
-                ]}
-                value={pending.managerId}
-                onChange={(v) => set('managerId', v)}
-                placeholder="All Managers"
-                searchPlaceholder="Search managers…"
-              />
-            </div>
+          {/* Status — full width */}
+          <div className={styles.filterField}>
+            <label className={styles.filterLabel}>Department Status</label>
+            <select className={styles.filterSelect} value={pending.status} onChange={(e) => set('status', e.target.value)}>
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
           </div>
 
-          {/* Row 2: Sort By — full width */}
+          {/* Sort By — full width */}
           <div className={styles.filterField}>
             <label className={styles.filterLabel}>Sort By</label>
             <select className={styles.filterSelect} value={pending.sortBy} onChange={(e) => set('sortBy', e.target.value)}>
@@ -289,12 +266,6 @@ export default function DepartmentsPage() {
     empTotal: employees.length,
   }), [departments, employees]);
 
-  // managers only — designation-based, consistent with DeptModal
-  const managerOptions = useMemo(
-    () => getManagerEmployees(employees, departments),
-    [employees, departments]
-  );
-
   const activeFilterCount = countActiveFilters(appliedFilters);
 
   // ── Filter handlers ───────────────────────────────────────────────────────
@@ -408,7 +379,7 @@ export default function DepartmentsPage() {
         <div className={styles.pageHeading}>
           <h2 className={styles.pageTitle}>Department Management</h2>
           <p className={styles.pageSubtitle}>
-            Manage departments, department managers, locations, and employee distribution.
+            Manage departments, locations, and employee distribution.
           </p>
         </div>
 
@@ -488,7 +459,7 @@ export default function DepartmentsPage() {
                 ref={searchInputRef}
                 className={styles.searchDialogInput}
                 type="text"
-                placeholder="Search by name, ID, manager, or employee…"
+                placeholder="Search by name, ID, location, or employee…"
                 value={searchValue}
                 autoFocus
                 onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
@@ -572,7 +543,6 @@ export default function DepartmentsPage() {
         onApply={handleApply}
         onReset={handleReset}
         onClose={() => setFilterOpen(false)}
-        managerOptions={managerOptions}
       />
 
       {/* ── Add / Edit modal ── */}
@@ -580,7 +550,6 @@ export default function DepartmentsPage() {
         open={modalOpen}
         mode={modalMode}
         department={editTarget}
-        employees={employees}
         onClose={() => { setModalOpen(false); setModalApiError(null); }}
         onSave={handleSave}
         loading={modalLoading}
@@ -590,11 +559,6 @@ export default function DepartmentsPage() {
       {/* ── View drawer ── */}
       <DeptViewDrawer
         department={viewTarget}
-        managerName={
-          viewTarget
-            ? (employees.find((e) => e.id === viewTarget.managerId)?.name ?? '—')
-            : null
-        }
         employees={employees}
         onClose={() => setViewTarget(null)}
         onEdit={(dept) => { setViewTarget(null); openEdit(dept); }}

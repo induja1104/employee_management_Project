@@ -1,4 +1,4 @@
-import { X, Building2, User, MapPin, Calendar, Hash, FileText, Users } from 'lucide-react';
+import { X, Building2, MapPin, Calendar, Hash, FileText, Users } from 'lucide-react';
 import styles from './DeptViewDrawer.module.css';
 
 function StatusBadge({ status }) {
@@ -21,7 +21,7 @@ function InfoRow({ icon: Icon, label, value }) {
   );
 }
 
-export default function DeptViewDrawer({ department, managerName, employees, onClose, onEdit }) {
+export default function DeptViewDrawer({ department, employees, onClose, onEdit }) {
   if (!department) return null;
 
   const deptEmployees = employees.filter((e) => e.department === department.name);
@@ -67,15 +67,14 @@ export default function DeptViewDrawer({ department, managerName, employees, onC
           <div className={styles.section}>
             <div className={styles.sectionTitle}>Department Details</div>
             <div className={styles.infoGrid}>
-              <InfoRow icon={Hash}     label="Department ID"      value={department.id} />
-              <InfoRow icon={User}     label="Department Manager" value={managerName || '—'} />
-              <InfoRow icon={MapPin}   label="Location"           value={department.location} />
-              <InfoRow icon={Calendar} label="Created Date"       value={
+              <InfoRow icon={Hash}     label="Department ID"   value={department.id} />
+              <InfoRow icon={MapPin}   label="Location"        value={department.location} />
+              <InfoRow icon={Calendar} label="Created Date"    value={
                 department.createdDate
                   ? new Date(department.createdDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
                   : '—'
               } />
-              <InfoRow icon={Users}    label="Total Employees"    value={deptEmployees.length} />
+              <InfoRow icon={Users}    label="Total Employees" value={deptEmployees.length} />
             </div>
           </div>
 
