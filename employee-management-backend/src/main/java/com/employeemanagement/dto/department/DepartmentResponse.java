@@ -1,5 +1,11 @@
 package com.employeemanagement.dto.department;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -10,6 +16,11 @@ import java.util.UUID;
  * extracted from the {@code meta_data} JSONB column by the mapper.
  * The raw {@code meta_data} map is intentionally not exposed.
  */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class DepartmentResponse {
 
     private UUID           id;
@@ -19,64 +30,4 @@ public class DepartmentResponse {
     private String         location;
     private boolean        isActive;
     private OffsetDateTime createdOn;
-
-    // ── Getters ───────────────────────────────────────────────────────────────
-
-    public UUID getId() {
-        return id;
-    }
-
-    public String getDepartmentCode() {
-        return departmentCode;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public boolean isIsActive() {
-        return isActive;
-    }
-
-    public OffsetDateTime getCreatedOn() {
-        return createdOn;
-    }
-
-    // ── Setters ───────────────────────────────────────────────────────────────
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public void setDepartmentCode(String departmentCode) {
-        this.departmentCode = departmentCode;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setLocation(String location) {
-        this.location = location;
-    }
-
-    public void setIsActive(boolean isActive) {
-        this.isActive = isActive;
-    }
-
-    public void setCreatedOn(OffsetDateTime createdOn) {
-        this.createdOn = createdOn;
-    }
 }
