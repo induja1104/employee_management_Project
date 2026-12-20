@@ -5,7 +5,6 @@ import {
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
-import { INITIAL_DEPARTMENTS, nextDeptId } from '../data/departmentData';
 import { createDepartment } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
@@ -216,7 +215,7 @@ function ToggleStatusDialog({ open, departments, toggleIds, employees, onConfirm
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function DepartmentsPage() {
-  const [departments, setDepartments] = useState(INITIAL_DEPARTMENTS);
+  const [departments, setDepartments] = useState([]);
   const [employees]                   = useState(EMPLOYEES);
 
   // applied filters drive the table; pending filters live in the popup
