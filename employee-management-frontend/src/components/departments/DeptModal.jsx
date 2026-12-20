@@ -16,7 +16,7 @@ function validate(form) {
   return e;
 }
 
-export default function DeptModal({ open, mode, department, employees, onClose, onSave }) {
+export default function DeptModal({ open, mode, department, employees, onClose, onSave, loading = false, apiError = null }) {
   const [form,    setForm]    = useState(EMPTY);
   const [errors,  setErrors]  = useState({});
   const [country, setCountry] = useState('');
@@ -73,7 +73,6 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
     const errs = validate(form);
     if (Object.keys(errs).length) { setErrors(errs); return; }
     onSave(form);
-    onClose();
   }
 
   const isEdit    = mode === 'edit';
@@ -102,6 +101,13 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
 
         {/* Body — the only scrollable region */}
         <form id="department-modal-form" className={styles.body} onSubmit={handleSubmit} noValidate>
+
+          {/* API error banner */}
+          {apiError && (
+            <div className={styles.apiError} role="alert">
+              {apiError}
+            </div>
+          )}
 
           {/* Department Name */}
           <div className={styles.field}>
@@ -206,10 +212,10 @@ export default function DeptModal({ open, mode, department, employees, onClose, 
           <button
             type="submit"
             form="department-modal-form"
-            className={`${styles.saveBtn} ${!isValid ? styles.saveBtnDisabled : ''}`}
-            disabled={!isValid}
+            className={`${styles.saveBtn} ${(!isValid || loading) ? styles.saveBtnDisabled : ''}`}
+            disabled={!isValid || loading}
           >
-            {saveLabel}
+            {loading ? 'Saving…' : saveLabel}
           </button>
         </div>
       </div>

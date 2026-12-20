@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
 import { INITIAL_DEPARTMENTS, nextDeptId, getManagerEmployees } from '../data/departmentData';
+import { createDepartment } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
@@ -257,6 +258,8 @@ export default function DepartmentsPage() {
   const [modalOpen,   setModalOpen]   = useState(false);
   const [modalMode,   setModalMode]   = useState('add');
   const [editTarget,  setEditTarget]  = useState(null);
+  const [modalLoading,  setModalLoading]  = useState(false);
+  const [modalApiError, setModalApiError] = useState(null);
   const [viewTarget,  setViewTarget]  = useState(null);
   const [deleteIds,   setDeleteIds]   = useState(null);
 
@@ -325,17 +328,50 @@ export default function DepartmentsPage() {
   function handlePageSizeChange(n) { setPageSize(n); setPage(1); setSelected(new Set()); }
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
-  const handleSave = useCallback((form) => {
-    setDepartments((prev) => {
-      if (modalMode === 'edit' && editTarget) {
-        return prev.map((d) => d.id === editTarget.id ? { ...d, ...form } : d);
-      }
-      return [...prev, {
-        ...form,
-        id:          nextDeptId(prev),
-        createdDate: new Date().toISOString().slice(0, 10),
-      }];
-    });
+  const handleSave = useCallback(async (form) => {
+    if (modalMode === 'edit' && editTarget) {
+      // Edit stays local (PUT not implemented yet)
+      setDepartments((prev) =>
+        prev.map((d) => d.id === editTarget.id ? { ...d, ...form } : d)
+      );
+      setModalOpen(false);
+      return;
+    }
+
+    // Add — call the backend
+    setModalLoading(true);
+    setModalApiError(null);
+    try {
+      const payload = {
+        name:        form.name.trim(),
+        description: form.description?.trim() || undefined,
+        location:    form.location?.trim()    || undefined,
+        isActive:    form.status === 'Active',
+      };
+      const created = await createDepartment(payload);
+
+      // Map the DepartmentResponse from the backend into the local shape the
+      // table and other components expect, filling optional fields with defaults.
+      setDepartments((prev) => [
+        ...prev,
+        {
+          id:          created.departmentCode,
+          name:        created.name,
+          description: created.description ?? '',
+          location:    created.location    ?? '',
+          managerId:   '',
+          createdDate: created.createdOn
+            ? created.createdOn.slice(0, 10)
+            : new Date().toISOString().slice(0, 10),
+          status: created.isActive !== false ? 'Active' : 'Inactive',
+        },
+      ]);
+      setModalOpen(false);
+    } catch (err) {
+      setModalApiError(err.message);
+    } finally {
+      setModalLoading(false);
+    }
   }, [modalMode, editTarget]);
 
   function handleToggleStatusConfirm() {
@@ -352,8 +388,8 @@ export default function DepartmentsPage() {
     setDeleteIds(null);
   }
 
-  function openAdd()       { setModalMode('add');  setEditTarget(null); setModalOpen(true); }
-  function openEdit(dept)  { setModalMode('edit'); setEditTarget(dept); setModalOpen(true); }
+  function openAdd()       { setModalMode('add');  setEditTarget(null); setModalApiError(null); setModalOpen(true); }
+  function openEdit(dept)  { setModalMode('edit'); setEditTarget(dept); setModalApiError(null); setModalOpen(true); }
 
   // ── Popup toggles (mirror Employees page pattern) ─────────────────────────
   function toggleStats()  { setStatsOpen((o) => !o);  setFilterOpen(false); }
@@ -545,8 +581,10 @@ export default function DepartmentsPage() {
         mode={modalMode}
         department={editTarget}
         employees={employees}
-        onClose={() => setModalOpen(false)}
+        onClose={() => { setModalOpen(false); setModalApiError(null); }}
         onSave={handleSave}
+        loading={modalLoading}
+        apiError={modalApiError}
       />
 
       {/* ── View drawer ── */}
