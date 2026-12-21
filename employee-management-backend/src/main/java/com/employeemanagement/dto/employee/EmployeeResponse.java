@@ -16,21 +16,21 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class EmployeeResponse {
 
-    private UUID             id;
-    private String           employeeCode;
-    private String           name;
-    private String           phone;
-    private String           department;
-    private String           employmentType;
-    private String           status;
-    private List<SkillOption> skills;
-    private String           location;
+    private UUID              id;
+    private String            employeeCode;
+    private String            name;
+    private String            phone;
+    private LookupValue       department;
+    private LookupValue       employmentType;
+    private LookupValue       status;
+    private List<LookupValue> skills;
+    private String            location;
 
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class SkillOption {
+    public static class LookupValue {
         private UUID   id;
         private String name;
     }

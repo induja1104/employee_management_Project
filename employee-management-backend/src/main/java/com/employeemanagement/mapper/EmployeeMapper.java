@@ -1,7 +1,7 @@
 package com.employeemanagement.mapper;
 
 import com.employeemanagement.dto.employee.EmployeeResponse;
-import com.employeemanagement.dto.employee.EmployeeResponse.SkillOption;
+import com.employeemanagement.dto.employee.EmployeeResponse.LookupValue;
 import com.employeemanagement.generated.jooq.tables.records.EmployeesRecord;
 import com.employeemanagement.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,21 +21,14 @@ public class EmployeeMapper {
 
     private final EmployeeRepository employeeRepository;
 
-    /**
-     * Maps a single record, resolving all UUID references inline.
-     * Use this for single-record responses (create, getById).
-     */
     public EmployeeResponse toResponse(EmployeesRecord record) {
         Set<UUID> listValueIds = collectListValueIds(record);
-        Map<UUID, String> listValueNames = employeeRepository.findListValueNamesByIds(listValueIds);
-        String departmentName = employeeRepository.findDepartmentNameById(record.getDepartmentId());
-        return build(record, departmentName, listValueNames);
+        Map<UUID, String> listValueNames  = employeeRepository.findListValueNamesByIds(listValueIds);
+        Map<UUID, String> departmentNames = employeeRepository.findDepartmentNamesByIds(
+                record.getDepartmentId() != null ? Set.of(record.getDepartmentId()) : Set.of());
+        return build(record, departmentNames, listValueNames);
     }
 
-    /**
-     * Maps a list of records with a single batch lookup for all UUIDs.
-     * Use this for list responses (getAll) to avoid N+1 queries.
-     */
     public List<EmployeeResponse> toResponseList(List<EmployeesRecord> records) {
         Set<UUID> allListValueIds  = new HashSet<>();
         Set<UUID> allDepartmentIds = new HashSet<>();
@@ -49,7 +42,7 @@ public class EmployeeMapper {
         Map<UUID, String> departmentNames = employeeRepository.findDepartmentNamesByIds(allDepartmentIds);
 
         return records.stream()
-                .map(r -> build(r, departmentNames.get(r.getDepartmentId()), listValueNames))
+                .map(r -> build(r, departmentNames, listValueNames))
                 .collect(Collectors.toList());
     }
 
@@ -63,13 +56,20 @@ public class EmployeeMapper {
         return ids;
     }
 
+    private static LookupValue toLookup(UUID id, Map<UUID, String> names) {
+        if (id == null) return null;
+        String name = names.get(id);
+        if (name == null) return null;
+        return LookupValue.builder().id(id).name(name).build();
+    }
+
     private static EmployeeResponse build(EmployeesRecord r,
-                                          String departmentName,
+                                          Map<UUID, String> departmentNames,
                                           Map<UUID, String> listValueNames) {
-        List<SkillOption> skills = (r.getSkillIds() != null)
+        List<LookupValue> skills = (r.getSkillIds() != null)
                 ? r.getSkillIds().stream()
                         .filter(id -> listValueNames.containsKey(id))
-                        .map(id -> SkillOption.builder()
+                        .map(id -> LookupValue.builder()
                                 .id(id)
                                 .name(listValueNames.get(id))
                                 .build())
@@ -83,9 +83,9 @@ public class EmployeeMapper {
                 .employeeCode(r.getEmployeeCode())
                 .name(r.getName())
                 .phone(r.getPhone())
-                .department(departmentName)
-                .employmentType(listValueNames.get(r.getEmploymentTypeId()))
-                .status(listValueNames.get(r.getStatusId()))
+                .department(toLookup(r.getDepartmentId(), departmentNames))
+                .employmentType(toLookup(r.getEmploymentTypeId(), listValueNames))
+                .status(toLookup(r.getStatusId(), listValueNames))
                 .skills(skills)
                 .location(meta != null && meta.get("location") != null
                         ? meta.get("location").toString() : null)
