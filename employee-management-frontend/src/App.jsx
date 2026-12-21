@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Sidebar           from './components/layout/Sidebar';
 import Topbar            from './components/layout/Topbar';
 import Dashboard         from './pages/Dashboard';
@@ -12,18 +12,36 @@ const PAGE_TITLES = {
   departments: 'Department Management',
 };
 
+const VALID_PAGES = new Set(Object.keys(PAGE_TITLES));
+
+function getPageFromHash() {
+  const hash = window.location.hash.replace('#', '').toLowerCase();
+  return VALID_PAGES.has(hash) ? hash : 'dashboard';
+}
+
 export default function App() {
-  const [activePage,       setActivePage]       = useState('dashboard');
+  const [activePage,       setActivePage]       = useState(getPageFromHash);
   const [collapsed,        setCollapsed]         = useState(false);
-  // Off-canvas navigation drawer (mobile + tablet, ≤1024px only)
   const [mobileNavOpen,    setMobileNavOpen]    = useState(false);
-  // 'add' | null — signals EmployeesPage to open the Add Employee modal on mount
   const [empInitialAction, setEmpInitialAction] = useState(null);
 
-  // Central navigation used by sidebar AND Quick Actions
+  // Keep the hash in sync when activePage changes
+  useEffect(() => {
+    window.location.hash = activePage;
+  }, [activePage]);
+
+  // Handle browser back/forward navigation
+  useEffect(() => {
+    function onHashChange() {
+      setActivePage(getPageFromHash());
+    }
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   const navigateTo = useCallback((page, action = null) => {
-    setEmpInitialAction(null);        // clear any stale action first
-    setMobileNavOpen(false);          // close the drawer after navigating
+    setEmpInitialAction(null);
+    setMobileNavOpen(false);
     setActivePage(page);
     if (action) setEmpInitialAction(action);
   }, []);
@@ -48,7 +66,6 @@ export default function App() {
 
   return (
     <div className={styles.shell}>
-      {/* Mobile nav backdrop — tap outside the drawer to close it */}
       {mobileNavOpen && (
         <div
           className={styles.backdrop}
