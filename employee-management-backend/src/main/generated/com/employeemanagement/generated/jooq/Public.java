@@ -6,6 +6,8 @@ package com.employeemanagement.generated.jooq;
 
 import com.employeemanagement.generated.jooq.tables.Departments;
 import com.employeemanagement.generated.jooq.tables.Employees;
+import com.employeemanagement.generated.jooq.tables.ListNames;
+import com.employeemanagement.generated.jooq.tables.ListValues;
 
 import java.util.Arrays;
 import java.util.List;
@@ -43,6 +45,19 @@ public class Public extends SchemaImpl {
     public final Employees EMPLOYEES = Employees.EMPLOYEES;
 
     /**
+     * Stores the category names for all configurable application dropdowns.
+     * Each row represents one dropdown category, e.g. Employment Type, Employee
+     * Status, Designation, Skill.
+     */
+    public final ListNames LIST_NAMES = ListNames.LIST_NAMES;
+
+    /**
+     * Stores the individual dropdown options for each list_names category. Each
+     * row is one selectable option, e.g. 'Full-time' under Employment Type.
+     */
+    public final ListValues LIST_VALUES = ListValues.LIST_VALUES;
+
+    /**
      * No further instances allowed
      */
     private Public() {
@@ -59,7 +74,9 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             Departments.DEPARTMENTS,
-            Employees.EMPLOYEES
+            Employees.EMPLOYEES,
+            ListNames.LIST_NAMES,
+            ListValues.LIST_VALUES
         );
     }
 }

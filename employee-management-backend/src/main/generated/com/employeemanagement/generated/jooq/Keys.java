@@ -6,8 +6,12 @@ package com.employeemanagement.generated.jooq;
 
 import com.employeemanagement.generated.jooq.tables.Departments;
 import com.employeemanagement.generated.jooq.tables.Employees;
+import com.employeemanagement.generated.jooq.tables.ListNames;
+import com.employeemanagement.generated.jooq.tables.ListValues;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
 import com.employeemanagement.generated.jooq.tables.records.EmployeesRecord;
+import com.employeemanagement.generated.jooq.tables.records.ListNamesRecord;
+import com.employeemanagement.generated.jooq.tables.records.ListValuesRecord;
 
 import org.jooq.ForeignKey;
 import org.jooq.TableField;
@@ -31,10 +35,13 @@ public class Keys {
     public static final UniqueKey<DepartmentsRecord> UQ_DEPARTMENTS_DEPARTMENT_CODE = Internal.createUniqueKey(Departments.DEPARTMENTS, DSL.name("uq_departments_department_code"), new TableField[] { Departments.DEPARTMENTS.DEPARTMENT_CODE }, true);
     public static final UniqueKey<EmployeesRecord> PK_EMPLOYEES = Internal.createUniqueKey(Employees.EMPLOYEES, DSL.name("pk_employees"), new TableField[] { Employees.EMPLOYEES.ID }, true);
     public static final UniqueKey<EmployeesRecord> UQ_EMPLOYEES_EMPLOYEE_CODE = Internal.createUniqueKey(Employees.EMPLOYEES, DSL.name("uq_employees_employee_code"), new TableField[] { Employees.EMPLOYEES.EMPLOYEE_CODE }, true);
+    public static final UniqueKey<ListNamesRecord> PK_LIST_NAMES = Internal.createUniqueKey(ListNames.LIST_NAMES, DSL.name("pk_list_names"), new TableField[] { ListNames.LIST_NAMES.ID }, true);
+    public static final UniqueKey<ListValuesRecord> PK_LIST_VALUES = Internal.createUniqueKey(ListValues.LIST_VALUES, DSL.name("pk_list_values"), new TableField[] { ListValues.LIST_VALUES.ID }, true);
 
     // -------------------------------------------------------------------------
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
     public static final ForeignKey<EmployeesRecord, DepartmentsRecord> EMPLOYEES__FK_EMPLOYEES_DEPARTMENT_ID = Internal.createForeignKey(Employees.EMPLOYEES, DSL.name("fk_employees_department_id"), new TableField[] { Employees.EMPLOYEES.DEPARTMENT_ID }, Keys.PK_DEPARTMENTS, new TableField[] { Departments.DEPARTMENTS.ID }, true);
+    public static final ForeignKey<ListValuesRecord, ListNamesRecord> LIST_VALUES__FK_LIST_VALUES_LIST_NAME_ID = Internal.createForeignKey(ListValues.LIST_VALUES, DSL.name("fk_list_values_list_name_id"), new TableField[] { ListValues.LIST_VALUES.LIST_NAME_ID }, Keys.PK_LIST_NAMES, new TableField[] { ListNames.LIST_NAMES.ID }, true);
 }
