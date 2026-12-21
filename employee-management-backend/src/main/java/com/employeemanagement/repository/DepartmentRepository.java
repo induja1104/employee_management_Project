@@ -12,8 +12,10 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static com.employeemanagement.generated.jooq.tables.Departments.DEPARTMENTS;
@@ -35,6 +37,19 @@ public class DepartmentRepository {
         return dsl.fetchExists(
                 DEPARTMENTS,
                 DSL.lower(DEPARTMENTS.NAME).eq(name.trim().toLowerCase())
+        );
+    }
+
+    /**
+     * Duplicate check for updates — same case-insensitive comparison as
+     * {@link #existsByNameIgnoreCase(String)} but excludes the row being
+     * updated, so keeping or re-casing the department's own name is allowed.
+     */
+    public boolean existsByNameIgnoreCaseAndIdNot(String name, UUID excludeId) {
+        return dsl.fetchExists(
+                DEPARTMENTS,
+                DSL.lower(DEPARTMENTS.NAME).eq(name.trim().toLowerCase())
+                        .and(DEPARTMENTS.ID.ne(excludeId))
         );
     }
 
@@ -146,5 +161,33 @@ public class DepartmentRepository {
     public DepartmentsRecord insert(DepartmentsRecord record) {
         dsl.executeInsert(record);
         return record;
+    }
+
+    // ── Update ────────────────────────────────────────────────────────────────
+
+    /**
+     * Updates only the mutable columns of the department row with the given
+     * primary key: {@code name}, {@code is_active}, {@code meta_data}, and
+     * {@code updated_on}. Immutable columns ({@code department_code},
+     * {@code created_on}, {@code created_by}, {@code id}) are never written.
+     *
+     * <p>Uses an explicit column-list UPDATE rather than {@code record.store()},
+     * because the record originates from a SELECT and the update must not
+     * depend on jOOQ change-tracking.
+     *
+     * @return the affected row count — {@code 0} when no row matches the id
+     */
+    public int updateById(UUID id, String name, boolean isActive,
+                          Map<String, Object> metaData, OffsetDateTime updatedOn) {
+        log.debug("[DepartmentRepository] updateById — id={}", id);
+
+        return dsl
+                .update(DEPARTMENTS)
+                .set(DEPARTMENTS.NAME, name)
+                .set(DEPARTMENTS.IS_ACTIVE, isActive)
+                .set(DEPARTMENTS.META_DATA, metaData)
+                .set(DEPARTMENTS.UPDATED_ON, updatedOn)
+                .where(DEPARTMENTS.ID.eq(id))
+                .execute();
     }
 }

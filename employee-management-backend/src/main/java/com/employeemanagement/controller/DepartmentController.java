@@ -5,6 +5,7 @@ import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
+import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.service.DepartmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -96,6 +98,36 @@ public class DepartmentController {
         DepartmentResponse response = departmentService.getById(id);
 
         log.info("[DepartmentController] getById — returning code='{}'",
+                response.getDepartmentCode());
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Fully replaces the editable fields of a department (PUT semantics).
+     *
+     * <p>{@code name} and {@code isActive} are required in the body;
+     * {@code description} and {@code location} replace the stored values
+     * (omitting them clears the previous content). Server-generated fields
+     * ({@code departmentCode}, {@code createdOn}, {@code createdBy}) are never
+     * modified and {@code updatedOn} is always refreshed.
+     *
+     * @param id      department UUID from the path
+     * @param request validated full-replace request body
+     * @return 200 OK with the updated department, 404 when the id is unknown,
+     *         or 409 when the new name already belongs to another department
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<DepartmentResponse> update(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody DepartmentUpdateRequest request) {
+
+        log.info("[DepartmentController] update — id={} name='{}'",
+                id, request.getName());
+
+        DepartmentResponse response = departmentService.update(id, request);
+
+        log.info("[DepartmentController] update — updated code='{}'",
                 response.getDepartmentCode());
 
         return ResponseEntity.ok(response);
