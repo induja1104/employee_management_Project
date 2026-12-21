@@ -72,7 +72,6 @@ export default function EmpTable({
               </th>
               <th>Employee ID</th>
               <th>Employee Name</th>
-              <th>Email</th>
               <th>Department</th>
               <th>Emp. Type</th>
               <th>Joining Date</th>
@@ -83,7 +82,7 @@ export default function EmpTable({
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={9} className={styles.empty}>
+                <td colSpan={8} className={styles.empty}>
                   <div className={styles.emptyInner}>
                     <span className={styles.emptyIcon}>🔍</span>
                     <strong>No employees found</strong>
@@ -106,7 +105,7 @@ export default function EmpTable({
                       />
                     </td>
                     <td>
-                      <span className={styles.empId}>{emp.id}</span>
+                      <span className={styles.empId}>{emp.employeeCode}</span>
                     </td>
                     <td>
                       <div className={styles.nameCell}>
@@ -119,15 +118,19 @@ export default function EmpTable({
                         </div>
                       </div>
                     </td>
-                    <td className={styles.email}>{emp.email}</td>
                     <td>
                       <span className={styles.deptBadge}>{emp.department}</span>
                     </td>
                     <td><TypeBadge type={emp.employmentType} /></td>
                     <td className={styles.date}>
-                      {new Date(emp.joiningDate).toLocaleDateString('en-US', {
-                        year: 'numeric', month: 'short', day: '2-digit',
-                      })}
+                      {emp.joiningDate
+                        ? (() => {
+                            const [y, m, d] = emp.joiningDate.split('-');
+                            return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+                              year: 'numeric', month: 'short', day: '2-digit',
+                            });
+                          })()
+                        : '—'}
                     </td>
                     <td><StatusBadge status={emp.status} /></td>
                     <td>
