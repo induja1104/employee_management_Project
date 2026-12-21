@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static com.employeemanagement.generated.jooq.tables.Departments.DEPARTMENTS;
 
@@ -53,6 +54,22 @@ public class DepartmentRepository {
                 .from(DEPARTMENTS)
                 .fetchOneInto(Integer.class);
         return max != null ? max : 0;
+    }
+
+    // ── GetById ───────────────────────────────────────────────────────────────
+
+    /**
+     * Returns the department record with the given primary key, or
+     * {@code null} when no row matches. The caller decides whether a missing
+     * row is an error.
+     */
+    public DepartmentsRecord findById(UUID id) {
+        log.debug("[DepartmentRepository] findById — id={}", id);
+
+        return dsl
+                .selectFrom(DEPARTMENTS)
+                .where(DEPARTMENTS.ID.eq(id))
+                .fetchOne();
     }
 
     // ── GetAll ────────────────────────────────────────────────────────────────
