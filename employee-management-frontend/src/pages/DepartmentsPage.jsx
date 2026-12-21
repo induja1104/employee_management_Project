@@ -5,7 +5,7 @@ import {
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
-import { createDepartment, getAllDepartments, getDepartmentById } from '../api/departmentApi';
+import { createDepartment, getAllDepartments, getDepartmentById, updateDepartment } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
@@ -30,7 +30,7 @@ function toRow(dept) {
     description: dept.description ?? '',
     location:    dept.location    ?? '',
     createdDate: dept.createdOn ? dept.createdOn.slice(0, 10) : '',
-    status:      dept.active === true ? 'Active' : 'Inactive',
+    status:      (dept.active ?? dept.isActive) === true ? 'Active' : 'Inactive',
   };
 }
 
@@ -344,9 +344,33 @@ export default function DepartmentsPage() {
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
   const handleSave = useCallback(async (form) => {
+    // PUT is a full replace on the server — always send isActive, and send
+    // description/location as-is so clearing the field clears the stored value.
+    const payload = {
+      name:        form.name.trim(),
+      description: form.description?.trim(),
+      location:    form.location?.trim(),
+      isActive:    form.status === 'Active',
+    };
+
+    // ── Edit — PUT /departments/{uuid}, then refresh the list ──
     if (modalMode === 'edit' && editTarget) {
-      // Edit stays local until PUT endpoint is implemented
-      setModalOpen(false);
+      if (!editTarget.uuid) {
+        setModalApiError('Cannot update this department — missing server id.');
+        return;
+      }
+
+      setModalLoading(true);
+      setModalApiError(null);
+      try {
+        await updateDepartment(editTarget.uuid, payload);
+        setModalOpen(false);
+        fetchDepartments(appliedFilters, page, pageSize);
+      } catch (err) {
+        setModalApiError(err.message);
+      } finally {
+        setModalLoading(false);
+      }
       return;
     }
 
@@ -354,12 +378,6 @@ export default function DepartmentsPage() {
     setModalLoading(true);
     setModalApiError(null);
     try {
-      const payload = {
-        name:        form.name.trim(),
-        description: form.description?.trim() || undefined,
-        location:    form.location?.trim()    || undefined,
-        isActive:    form.status === 'Active',
-      };
       await createDepartment(payload);
       setModalOpen(false);
       // Refresh current page so the new department appears

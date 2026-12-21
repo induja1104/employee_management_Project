@@ -63,6 +63,56 @@ export async function getDepartmentById(id) {
 }
 
 /**
+ * PUT /departments/{id}
+ *
+ * Fully replaces the editable fields of a department (name, description,
+ * location, isActive). Server-generated fields (departmentCode, createdOn)
+ * cannot be changed. Backend rules: 404 unknown id, 409 duplicate name,
+ * 400 validation failure.
+ *
+ * @param {string} id department UUID
+ * @param {{ name: string, description?: string, location?: string, isActive: boolean }} payload
+ * @returns {Promise<object>} the updated DepartmentResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function updateDepartment(id, payload) {
+  const response = await fetch(`${BASE_URL}/departments/${encodeURIComponent(id)}`, {
+    method:  'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      // 409 Conflict — duplicate name
+      if (response.status === 409 && body.message) {
+        errorMessage = body.message;
+      }
+      // 404 Not Found — unknown department id (e.g. deleted in another tab)
+      else if (response.status === 404 && body.message) {
+        errorMessage = body.message;
+      }
+      // 400 Bad Request — validation errors
+      else if (response.status === 400 && body.fieldErrors) {
+        const fields = Object.entries(body.fieldErrors)
+          .map(([f, m]) => `${f}: ${m}`)
+          .join('; ');
+        errorMessage = fields;
+      } else if (body.message) {
+        errorMessage = body.message;
+      }
+    } catch (_) {
+      // response body was not JSON — keep the status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
  * POST /departments
  *
  * Sends a create-department request to the backend.
