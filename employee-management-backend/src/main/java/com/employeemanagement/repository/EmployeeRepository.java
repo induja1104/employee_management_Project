@@ -1,6 +1,8 @@
 package com.employeemanagement.repository;
 
 import com.employeemanagement.generated.jooq.tables.records.EmployeesRecord;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
@@ -18,20 +20,18 @@ import static com.employeemanagement.generated.jooq.tables.Departments.DEPARTMEN
 import static com.employeemanagement.generated.jooq.tables.Employees.EMPLOYEES;
 
 @Repository
+@RequiredArgsConstructor
+@Slf4j
 public class EmployeeRepository {
 
     private final DSLContext dsl;
-
-    public EmployeeRepository(DSLContext dsl) {
-        this.dsl = dsl;
-    }
 
     // ── Existence checks ──────────────────────────────────────────────────────
 
     /**
      * Returns {@code true} if an employee with the given email already exists,
-     * using a case-insensitive comparison consistent with the
-     * {@code uq_idx_employees_email_lower} index on the table.
+     * using a case-insensitive comparison consistent with
+     * {@code uq_idx_employees_email_lower}.
      */
     public boolean existsByEmailIgnoreCase(String email) {
         return dsl.fetchExists(
@@ -41,10 +41,7 @@ public class EmployeeRepository {
     }
 
     /**
-     * Returns {@code true} if a department with the given ID exists and is
-     * active. Used to validate the {@code department_id} FK before INSERT so
-     * that a missing department returns a clean 404 rather than a constraint
-     * violation.
+     * Returns {@code true} if a department with the given ID exists and is active.
      */
     public boolean existsActiveDepartmentById(UUID departmentId) {
         return dsl.fetchExists(
@@ -56,20 +53,8 @@ public class EmployeeRepository {
     // ── Lookup-value validation ───────────────────────────────────────────────
 
     /**
-     * Returns the subset of {@code candidateIds} that do not exist in the
-     * {@code list_values} table.
-     *
-     * <p>Queries {@code list_values} directly via plain SQL because no jOOQ
-     * class is generated for that table. Uses an {@code IN} clause over the
-     * provided UUIDs and returns every candidate that was absent from the
-     * result set.
-     *
-     * <p>Returns an empty set when {@code candidateIds} is null or empty,
-     * avoiding an unnecessary database round-trip.
-     *
-     * @param candidateIds the UUIDs to validate
-     * @return UUIDs from {@code candidateIds} that are not found in
-     *         {@code list_values}
+     * Returns the subset of {@code candidateIds} that do not exist in
+     * {@code list_values}. Uses plain SQL — no jOOQ class generated for that table.
      */
     public Set<UUID> findInvalidListValueIds(Collection<UUID> candidateIds) {
         if (candidateIds == null || candidateIds.isEmpty()) {
@@ -77,7 +62,6 @@ public class EmployeeRepository {
         }
 
         Set<UUID> candidates = new HashSet<>(candidateIds);
-
         List<UUID> found = dsl
                 .select(DSL.field("id", UUID.class))
                 .from(DSL.table("list_values"))
@@ -92,13 +76,8 @@ public class EmployeeRepository {
     // ── Code sequence ─────────────────────────────────────────────────────────
 
     /**
-     * Returns the highest numeric suffix currently stored in
-     * {@code employee_code}, or {@code 0} when the table is empty.
-     *
-     * <p>Uses {@code CAST(SUBSTRING(employee_code FROM 5) AS INTEGER)} for a
-     * true numeric comparison — not lexicographic — so EMP-10 correctly sorts
-     * above EMP-9. The substring starts at position 5 to skip the four-character
-     * prefix {@code "EMP-"}.
+     * Returns the highest numeric suffix in {@code employee_code}, or {@code 0}
+     * when the table is empty. Uses numeric cast so EMP-10 sorts above EMP-9.
      */
     public int findMaxEmployeeCodeSequence() {
         Integer max = dsl.select(
@@ -113,18 +92,7 @@ public class EmployeeRepository {
 
     /**
      * Inserts a new employee record in its own independent transaction
-     * ({@code REQUIRES_NEW}).
-     *
-     * <p>Using {@code REQUIRES_NEW} here mirrors the pattern in
-     * {@link DepartmentRepository#insert}. When a concurrent request causes a
-     * {@code uq_employees_employee_code} unique constraint violation, PostgreSQL
-     * marks the current transaction as aborted. Running each INSERT attempt in
-     * its own independent transaction means a constraint violation on one
-     * attempt is fully rolled back and the next attempt starts with a clean,
-     * valid transaction.
-     *
-     * @param record the fully populated record to insert
-     * @return the same record after successful insertion
+     * ({@code REQUIRES_NEW}) to support clean retry on code-collision.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public EmployeesRecord insert(EmployeesRecord record) {

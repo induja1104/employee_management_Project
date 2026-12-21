@@ -4,6 +4,8 @@ import com.employeemanagement.dto.employee.EmployeeCreateRequest;
 import com.employeemanagement.dto.employee.EmployeeResponse;
 import com.employeemanagement.service.EmployeeService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -15,13 +17,11 @@ import java.net.URI;
 
 @RestController
 @RequestMapping("/employees")
+@RequiredArgsConstructor
+@Slf4j
 public class EmployeeController {
 
     private final EmployeeService employeeService;
-
-    public EmployeeController(EmployeeService employeeService) {
-        this.employeeService = employeeService;
-    }
 
     /**
      * Creates a new employee.
@@ -33,6 +33,9 @@ public class EmployeeController {
     @PostMapping
     public ResponseEntity<EmployeeResponse> create(
             @Valid @RequestBody EmployeeCreateRequest request) {
+
+        log.info("[EmployeeController] create — name='{}' email='{}'",
+                request.getName(), request.getEmail());
 
         EmployeeResponse response = employeeService.create(request);
 
