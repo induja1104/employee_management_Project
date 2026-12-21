@@ -4,6 +4,7 @@ import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
+import com.employeemanagement.dto.department.DepartmentUpdateResponse;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 
@@ -17,5 +18,5 @@ public interface DepartmentService {
 
     DepartmentResponse getById(UUID id);
 
-    DepartmentResponse update(UUID id, DepartmentUpdateRequest request);
+    DepartmentUpdateResponse update(UUID id, DepartmentUpdateRequest request);
 }

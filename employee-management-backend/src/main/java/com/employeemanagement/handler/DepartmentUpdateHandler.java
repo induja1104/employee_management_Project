@@ -1,7 +1,7 @@
 package com.employeemanagement.handler;
 
-import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
+import com.employeemanagement.dto.department.DepartmentUpdateResponse;
 import com.employeemanagement.exception.DuplicateResourceException;
 import com.employeemanagement.exception.ResourceNotFoundException;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
@@ -55,7 +55,7 @@ public class DepartmentUpdateHandler {
     // ── Execute ───────────────────────────────────────────────────────────────
 
     @Transactional
-    public DepartmentResponse execute(UpdateDepartmentCommand command) {
+    public DepartmentUpdateResponse execute(UpdateDepartmentCommand command) {
         UUID id = command.getId();
         DepartmentUpdateRequest request = command.getRequest();
         String name = request.getName().trim();
@@ -107,6 +107,6 @@ public class DepartmentUpdateHandler {
             throw new ResourceNotFoundException("Department not found with id: " + id);
         }
 
-        return departmentMapper.toResponse(refreshed);
+        return departmentMapper.toUpdateResponse(refreshed);
     }
 }
