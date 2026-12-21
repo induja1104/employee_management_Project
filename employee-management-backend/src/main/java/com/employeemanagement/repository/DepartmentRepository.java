@@ -1,15 +1,22 @@
 package com.employeemanagement.repository;
 
+import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.SortField;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import static com.employeemanagement.generated.jooq.tables.Departments.DEPARTMENTS;
 
@@ -33,6 +40,19 @@ public class DepartmentRepository {
         );
     }
 
+    /**
+     * Duplicate check for updates — same case-insensitive comparison as
+     * {@link #existsByNameIgnoreCase(String)} but excludes the row being
+     * updated, so keeping or re-casing the department's own name is allowed.
+     */
+    public boolean existsByNameIgnoreCaseAndIdNot(String name, UUID excludeId) {
+        return dsl.fetchExists(
+                DEPARTMENTS,
+                DSL.lower(DEPARTMENTS.NAME).eq(name.trim().toLowerCase())
+                        .and(DEPARTMENTS.ID.ne(excludeId))
+        );
+    }
+
     // ── Code sequence ─────────────────────────────────────────────────────────
 
     /**
@@ -51,12 +71,124 @@ public class DepartmentRepository {
         return max != null ? max : 0;
     }
 
+    // ── GetById ───────────────────────────────────────────────────────────────
+
+    /**
+     * Returns the department record with the given primary key, or
+     * {@code null} when no row matches. The caller decides whether a missing
+     * row is an error.
+     */
+    public DepartmentsRecord findById(UUID id) {
+        log.debug("[DepartmentRepository] findById — id={}", id);
+
+        return dsl
+                .selectFrom(DEPARTMENTS)
+                .where(DEPARTMENTS.ID.eq(id))
+                .fetchOne();
+    }
+
+    // ── GetAll ────────────────────────────────────────────────────────────────
+
+    /**
+     * Returns a page of department records matching the given filters and sort.
+     */
+    public List<DepartmentsRecord> findAll(GetAllDepartmentsRequest request) {
+        int page     = request.getPage()     == null ? 1  : request.getPage();
+        int pageSize = request.getPageSize() == null ? 25 : request.getPageSize();
+        int offset   = (page - 1) * pageSize;
+
+        return dsl
+                .selectFrom(DEPARTMENTS)
+                .where(buildConditions(request))
+                .orderBy(buildSort(request))
+                .limit(pageSize)
+                .offset(offset)
+                .fetchInto(DepartmentsRecord.class);
+    }
+
+    /**
+     * Returns the total number of department records matching the given filters.
+     */
+    public int countAll(GetAllDepartmentsRequest request) {
+        Integer count = dsl
+                .selectCount()
+                .from(DEPARTMENTS)
+                .where(buildConditions(request))
+                .fetchOneInto(Integer.class);
+        return count != null ? count : 0;
+    }
+
+    private List<Condition> buildConditions(GetAllDepartmentsRequest request) {
+        List<Condition> conditions = new ArrayList<>();
+
+        if (Boolean.FALSE.equals(request.getIncludeInactive())) {
+            conditions.add(DEPARTMENTS.IS_ACTIVE.isTrue());
+        }
+
+        if (request.getSearch() != null && !request.getSearch().isBlank()) {
+            String pattern = "%" + request.getSearch().trim().toLowerCase() + "%";
+            conditions.add(
+                    DEPARTMENTS.NAME.likeIgnoreCase(pattern)
+                            .or(DEPARTMENTS.DEPARTMENT_CODE.likeIgnoreCase(pattern))
+            );
+        }
+
+        return conditions;
+    }
+
+    private SortField<?> buildSort(GetAllDepartmentsRequest request) {
+        boolean desc = "DESC".equalsIgnoreCase(request.getSortDirection());
+
+        return switch (request.getSortBy() == null ? "name" : request.getSortBy()) {
+            case "departmentCode" -> desc ? DEPARTMENTS.DEPARTMENT_CODE.desc() : DEPARTMENTS.DEPARTMENT_CODE.asc();
+            case "createdOn"      -> desc ? DEPARTMENTS.CREATED_ON.desc()      : DEPARTMENTS.CREATED_ON.asc();
+            case "updatedOn"      -> desc ? DEPARTMENTS.UPDATED_ON.desc()      : DEPARTMENTS.UPDATED_ON.asc();
+            case "isActive"       -> desc ? DEPARTMENTS.IS_ACTIVE.desc()       : DEPARTMENTS.IS_ACTIVE.asc();
+            default               -> desc ? DEPARTMENTS.NAME.desc()            : DEPARTMENTS.NAME.asc();
+        };
+    }
+
     // ── Insert ────────────────────────────────────────────────────────────────
 
+    /**
+     * Inserts a new department record in its own independent transaction
+     * ({@code REQUIRES_NEW}) to support clean retry on code-collision.
+     *
+     * @param record the fully populated record to insert
+     * @return the same record after successful insertion
+     */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public DepartmentsRecord insert(DepartmentsRecord record) {
         dsl.executeInsert(record);
         return record;
+    }
+
+    // ── Update ────────────────────────────────────────────────────────────────
+
+    /**
+     * Updates only the mutable columns of the department row with the given
+     * primary key: {@code name}, {@code is_active}, {@code meta_data}, and
+     * {@code updated_on}. Immutable columns ({@code department_code},
+     * {@code created_on}, {@code created_by}, {@code id}) are never written.
+     *
+     * <p>Uses an explicit column-list UPDATE rather than {@code record.store()},
+     * because the record originates from a SELECT and the update must not
+     * depend on jOOQ change-tracking.
+     *
+     * @return the affected row count — {@code 0} when no row matches the id
+     */
+    public int updateById(UUID id, String name, boolean isActive,
+                          Map<String, Object> metaData, OffsetDateTime updatedOn) {
+        log.debug("[DepartmentRepository] updateById — id={}", id);
+
+        return dsl
+                .update(DEPARTMENTS)
+                .set(DEPARTMENTS.NAME, name)
+                .set(DEPARTMENTS.IS_ACTIVE, isActive)
+                .set(DEPARTMENTS.META_DATA, metaData)
+                .set(DEPARTMENTS.UPDATED_ON, updatedOn)
+                .where(DEPARTMENTS.ID.eq(id))
+                .execute();
     }
 
     // ── Dropdown ──────────────────────────────────────────────────────────────
