@@ -2,8 +2,6 @@ package com.employeemanagement.controller;
 
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
-import com.employeemanagement.dto.department.DepartmentPatchRequest;
-import com.employeemanagement.dto.department.DepartmentPatchResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.dto.department.DepartmentUpdateResponse;
@@ -15,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -133,47 +130,6 @@ public class DepartmentController {
 
         log.info("[DepartmentController] update — updated code='{}'",
                 response.getDepartmentCode());
-
-        return ResponseEntity.ok(response);
-    }
-
-    /**
-     * Partially updates the editable fields of a department (PATCH semantics).
-     *
-     * <p>Only fields present in the body are applied; omitted fields keep their
-     * stored values. {@code name}, {@code description}, {@code location}, and
-     * {@code isActive} are patchable. Server-generated fields
-     * ({@code departmentCode}, {@code createdOn}, {@code createdBy}) are never
-     * modified. {@code updatedOn} is refreshed only when the patch effectively
-     * changes at least one field; a no-op patch returns the unchanged row.
-     *
-     * @param id      department UUID from the path
-     * @param request optional-field patch body (an empty body is a valid no-op)
-     * @return 200 OK with the patched department, 404 when the id is unknown,
-     *         409 when the new name already belongs to another department, or
-     *         400 when a present field fails validation
-     */
-    @PatchMapping("/{id}")
-    public ResponseEntity<DepartmentPatchResponse> patch(
-            @PathVariable("id") UUID id,
-            @Valid @RequestBody(required = false) DepartmentPatchRequest request) {
-
-        if (request == null) {
-            request = DepartmentPatchRequest.builder().build();
-        }
-
-        log.info("[DepartmentController] patch — id={} fields: name={} isActive={} "
-                        + "description={} location={}",
-                id,
-                request.getName() != null,
-                request.getIsActive() != null,
-                request.getDescription() != null,
-                request.getLocation() != null);
-
-        DepartmentPatchResponse response = departmentService.patch(id, request);
-
-        log.info("[DepartmentController] patch — patched id={} code='{}' active={}",
-                response.getId(), response.getDepartmentCode(), response.isActive());
 
         return ResponseEntity.ok(response);
     }

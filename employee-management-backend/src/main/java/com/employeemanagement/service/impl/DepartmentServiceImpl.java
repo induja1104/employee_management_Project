@@ -2,8 +2,6 @@ package com.employeemanagement.service.impl;
 
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
-import com.employeemanagement.dto.department.DepartmentPatchRequest;
-import com.employeemanagement.dto.department.DepartmentPatchResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.dto.department.DepartmentUpdateResponse;
@@ -12,7 +10,6 @@ import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.handler.DepartmentCreateHandler;
 import com.employeemanagement.handler.DepartmentGetAllHandler;
 import com.employeemanagement.handler.DepartmentGetByIdHandler;
-import com.employeemanagement.handler.DepartmentPatchHandler;
 import com.employeemanagement.handler.DepartmentUpdateHandler;
 import com.employeemanagement.service.DepartmentService;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +28,6 @@ public class DepartmentServiceImpl implements DepartmentService {
     private final DepartmentGetAllHandler   departmentGetAllHandler;
     private final DepartmentGetByIdHandler departmentGetByIdHandler;
     private final DepartmentUpdateHandler  departmentUpdateHandler;
-    private final DepartmentPatchHandler   departmentPatchHandler;
 
     @Override
     public DepartmentCreateResponse create(DepartmentCreateRequest request) {
@@ -90,31 +86,6 @@ public class DepartmentServiceImpl implements DepartmentService {
         DepartmentUpdateResponse response = departmentUpdateHandler.execute(command);
 
         log.info("[DepartmentService] update — updated id={} code='{}'",
-                id, response.getDepartmentCode());
-
-        return response;
-    }
-
-    @Override
-    @Transactional
-    public DepartmentPatchResponse patch(UUID id, DepartmentPatchRequest request) {
-        log.info("[DepartmentService] patch — id={} namePresent={} activePresent={} "
-                        + "descriptionPresent={} locationPresent={}",
-                id,
-                request.getName() != null,
-                request.getIsActive() != null,
-                request.getDescription() != null,
-                request.getLocation() != null);
-
-        DepartmentPatchHandler.PatchDepartmentCommand command =
-                DepartmentPatchHandler.PatchDepartmentCommand.builder()
-                        .id(id)
-                        .request(request)
-                        .build();
-
-        DepartmentPatchResponse response = departmentPatchHandler.execute(command);
-
-        log.info("[DepartmentService] patch — patched id={} code='{}'",
                 id, response.getDepartmentCode());
 
         return response;

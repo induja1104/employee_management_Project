@@ -190,42 +190,4 @@ public class DepartmentRepository {
                 .where(DEPARTMENTS.ID.eq(id))
                 .execute();
     }
-
-    // ── Patch ─────────────────────────────────────────────────────────────────
-
-    /**
-     * Targeted partial update for PATCH /departments/{id}. Each argument is
-     * nullable; a {@code null} argument means "leave the stored column as is"
-     * and no {@code SET} clause is emitted for it. Only {@code updated_on} is
-     * always written, so callers control exactly which columns change.
-     *
-     * <p>Callers must ensure at least one of {@code name}, {@code isActive},
-     * {@code metaData} is non-null — otherwise the update would only bump
-     * {@code updated_on}.
-     *
-     * @return the affected row count — {@code 0} when no row matches the id
-     */
-    public int patchById(UUID id, String name, Boolean isActive,
-                         Map<String, Object> metaData, OffsetDateTime updatedOn) {
-        log.debug("[DepartmentRepository] patchById — id={} namePresent={} activePresent={} metaPresent={}",
-                id, name != null, isActive != null, metaData != null);
-
-        var update = dsl
-                .update(DEPARTMENTS)
-                .set(DEPARTMENTS.UPDATED_ON, updatedOn);
-
-        if (name != null) {
-            update = update.set(DEPARTMENTS.NAME, name);
-        }
-        if (isActive != null) {
-            update = update.set(DEPARTMENTS.IS_ACTIVE, isActive);
-        }
-        if (metaData != null) {
-            update = update.set(DEPARTMENTS.META_DATA, metaData);
-        }
-
-        return update
-                .where(DEPARTMENTS.ID.eq(id))
-                .execute();
-    }
 }
