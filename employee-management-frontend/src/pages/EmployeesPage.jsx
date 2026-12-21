@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { UserPlus, SlidersHorizontal, BarChart2, Search, X } from 'lucide-react';
 import EmpTable      from '../components/employees/EmpTable';
 import FilterDrawer  from '../components/employees/FilterDrawer';
@@ -6,9 +6,18 @@ import StatsDrawer   from '../components/employees/StatsDrawer';
 import ViewDrawer    from '../components/employees/ViewDrawer';
 import EmployeeModal from '../components/employees/EmployeeModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import {
+  getAllEmployees,
+  getEmploymentTypes,
+  getStatuses,
+  getSkills,
+  getDepartmentsDropdown,
+} from '../api/employeeApi';
 import styles        from './EmployeesPage.module.css';
 
 // ─── Default filter state ─────────────────────────────────────────────────────
+// Lookup filters hold names in the UI; the page resolves them to the UUIDs the
+// POST /employees/all endpoint expects, using the dropdown lists fetched on mount.
 const DEFAULT_FILTERS = {
   search:         '',
   department:     '',
@@ -31,38 +40,55 @@ function countActive(f) {
   return n;
 }
 
-// ─── Filter logic ─────────────────────────────────────────────────────────────
-function applyFilters(employees, f) {
-  return employees.filter((emp) => {
-    const q = f.search.toLowerCase();
-    if (q && !(
-      emp.name.toLowerCase().includes(q) ||
-      emp.id.toLowerCase().includes(q) ||
-      emp.email.toLowerCase().includes(q) ||
-      emp.department?.toLowerCase().includes(q) ||
-      emp.employmentType?.toLowerCase().includes(q)
-    )) return false;
-    if (f.department && emp.department !== f.department)          return false;
-    if (f.skills.length && !f.skills.every((s) => emp.skills?.includes(s))) return false;
-    if (f.employmentType && emp.employmentType !== f.employmentType) return false;
-    if (f.status && emp.status !== f.status)                      return false;
-    if (f.activeOnly && emp.status !== 'Active')                  return false;
-    if (f.dateRange.from && emp.joiningDate < f.dateRange.from)   return false;
-    if (f.dateRange.to   && emp.joiningDate > f.dateRange.to)     return false;
-    return true;
-  });
+/** Maps a backend EmployeeResponse to the shape the table/drawer/modal expect */
+function toRow(emp) {
+  // Phone is stored as "dialCode digits"; the modal edits digits only.
+  const phoneNumber = emp.phone
+    ? (emp.phone.includes(' ')
+        ? emp.phone.split(' ').slice(1).join('')
+        : emp.phone.replace(/\D/g, ''))
+    : '';
+
+  return {
+    id:              emp.employeeCode,   // display id used by table/drawer
+    uuid:            emp.id,             // server id for future endpoints
+    employeeCode:    emp.employeeCode,
+    name:            emp.name,
+    email:           emp.email,
+    phone:           emp.phone,
+    phoneNumber,
+    phoneCountryCode: 'IN',
+    department:      emp.department?.name     ?? '',
+    departmentId:    emp.department?.id       ?? null,
+    employmentType:  emp.employmentType?.name ?? '',
+    employmentTypeId: emp.employmentType?.id  ?? null,
+    status:          emp.status?.name        ?? '',
+    statusId:        emp.status?.id          ?? null,
+    skills:          (emp.skills ?? []).map((s) => s.name),
+    skillIds:        (emp.skills ?? []).map((s) => s.id),
+    joiningDate:     emp.joiningDate ?? '',
+    location:        emp.location ?? '',
+  };
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function EmployeesPage({ initialAction, onInitialActionConsumed }) {
-  // Data
-  const [employees, setEmployees] = useState([]);
+  // Data — server-driven page rows + pagination metadata
+  const [employees,  setEmployees]  = useState([]);
+  const [totalCount,  setTotalCount] = useState(0);
+  const [loading,     setLoading]    = useState(false);
+  const [fetchError,  setFetchError] = useState(null);
 
-  // Filters (pending = what user is editing; applied = what table sees)
+  // Dropdown option lists ({ id, name }) — used to resolve filter names to UUIDs
+  const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [typeOptions,       setTypeOptions]       = useState([]);
+  const [statusOptions,      setStatusOptions]    = useState([]);
+  const [skillOptions,       setSkillOptions]     = useState([]);
+
+  // Filters (pending = what user is editing; applied = what the API call uses)
   const [pendingFilters, setPendingFilters] = useState(DEFAULT_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS);
 
-  // Pagination — kept for search onChange reset only; AG Grid owns the page UI
   const [page, setPage]         = useState(1);
   const [pageSize, setPageSize] = useState(10);
   // Selection
@@ -90,23 +116,74 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialAction]);
 
-  // ── Auto-focus search input when popup opens ─────────────────────────────
+  // ── Fetch dropdown option lists once on mount ─────────────────────────────
+  useEffect(() => {
+    Promise.all([
+      getDepartmentsDropdown(),
+      getEmploymentTypes(),
+      getStatuses(),
+      getSkills(),
+    ])
+      .then(([departments, employmentTypes, statuses, skills]) => {
+        setDepartmentOptions(departments ?? []);
+        setTypeOptions(employmentTypes ?? []);
+        setStatusOptions(statuses ?? []);
+        setSkillOptions(skills ?? []);
+      })
+      .catch((err) => console.error('[EmployeesPage] dropdown fetch failed:', err));
+  }, []);
+
+  // ── Fetch from API ────────────────────────────────────────────────────────
+  const fetchEmployees = useCallback(async (filters, currentPage, currentPageSize) => {
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const data = await getAllEmployees({
+        page:            currentPage,
+        pageSize:        currentPageSize,
+        search:          filters.search || undefined,
+        department:      filters.department
+          ? departmentOptions.find((d) => d.name === filters.department)?.id
+          : undefined,
+        employmentType:  filters.employmentType
+          ? typeOptions.find((t) => t.name === filters.employmentType)?.id
+          : undefined,
+        status:          filters.status
+          ? statusOptions.find((s) => s.name === filters.status)?.id
+          : undefined,
+        skills:          filters.skills?.length
+          ? filters.skills
+              .map((name) => skillOptions.find((s) => s.name === name)?.id)
+              .filter(Boolean)
+          : undefined,
+        joiningDateFrom: filters.dateRange?.from || undefined,
+        joiningDateTo:   filters.dateRange?.to   || undefined,
+        activeOnly:      filters.activeOnly || undefined,
+        sortBy:          'name',
+        sortDirection:   'ASC',
+      });
+
+      setEmployees((data.employees ?? []).map(toRow));
+      setTotalCount(data.totalCount ?? 0);
+    } catch (err) {
+      setFetchError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [departmentOptions, typeOptions, statusOptions, skillOptions]);
+
+  // Fetch on mount and whenever page, pageSize, or applied filters change.
+  // Runs again once the dropdown lists arrive, so name→UUID resolution works.
+  useEffect(() => {
+    fetchEmployees(appliedFilters, page, pageSize);
+  }, [appliedFilters, page, pageSize, fetchEmployees]);
+
+  // Auto-focus search input when popup opens
   useEffect(() => {
     if (searchOpen) {
       setTimeout(() => searchInputRef.current?.focus(), 50);
     }
   }, [searchOpen]);
-
-  // ── Derived ───────────────────────────────────────────────────────────────
-  const filtered = useMemo(
-    () => applyFilters(employees, { ...appliedFilters, search: searchValue }),
-    [employees, appliedFilters, searchValue]
-  );
-
-  const pageRows = useMemo(
-    () => filtered.slice((page - 1) * pageSize, page * pageSize),
-    [filtered, page, pageSize]
-  );
 
   const activeFilterCount = countActive(appliedFilters);
 
@@ -125,9 +202,17 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
     setSelected(new Set());
   }
 
+  // When search is committed (Enter or Search button), apply it
+  function commitSearch(value) {
+    setAppliedFilters((prev) => ({ ...prev, search: value }));
+    setPage(1);
+    setSelected(new Set());
+    setSearchOpen(false);
+  }
+
   // ── Selection ──────────────────────────────────────────────────────────────
   function handleSelectAll(checked) {
-    setSelected(checked ? new Set(pageRows.map((r) => r.id)) : new Set());
+    setSelected(checked ? new Set(employees.map((r) => r.id)) : new Set());
   }
 
   function handleSelectOne(id, checked) {
@@ -143,29 +228,15 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   function handlePageSizeChange(n) { setPageSize(n); setPage(1); setSelected(new Set()); }
 
   // ── CRUD ───────────────────────────────────────────────────────────────────
-  const handleSave = useCallback((savedEmployee) => {
-    // savedEmployee is the EmployeeResponse from the API:
-    // { id, employeeCode, name, email, phone, department,
-    //   employmentType, status, skills, joiningDate, location, createdOn }
-    setEmployees((prev) => {
-      // Edit: replace existing
-      if (prev.some((e) => e.id === savedEmployee.id)) {
-        return prev.map((e) => e.id === savedEmployee.id ? savedEmployee : e);
-      }
-      // Create: prepend
-      return [savedEmployee, ...prev];
-    });
-  }, []);
+  // EmployeeModal itself calls POST /employees and reports the created
+  // EmployeeResponse here — refresh the current view from the server so the
+  // row, code sequence, and totals stay authoritative.
+  const handleSave = useCallback(() => {
+    fetchEmployees(appliedFilters, page, pageSize);
+  }, [fetchEmployees, appliedFilters, page, pageSize]);
 
   function handleToggleStatusConfirm() {
-    if (!deleteIds) return;
-    setEmployees((prev) =>
-      prev.map((e) =>
-        deleteIds.includes(e.id)
-          ? { ...e, status: e.status === 'Active' ? 'Inactive' : 'Active' }
-          : e
-      )
-    );
+    // Toggle stays local until the PATCH endpoint is implemented
     setSelected(new Set());
     setDeleteIds(null);
   }
@@ -203,7 +274,7 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
               aria-label="Search employees"
             >
               <Search size={18} />
-              {searchValue && <span className={styles.iconBtnBadge}>&nbsp;</span>}
+              {appliedFilters.search && <span className={styles.iconBtnBadge}>&nbsp;</span>}
             </button>
           </div>
 
@@ -272,8 +343,8 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
                 placeholder="Search by name, ID, email, department…"
                 value={searchValue}
                 autoFocus
-                onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
-                onKeyDown={(e) => { if (e.key === 'Enter') setSearchOpen(false); }}
+                onChange={(e) => setSearchValue(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') commitSearch(searchValue); }}
               />
             </div>
 
@@ -290,7 +361,7 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
               </button>
               <button
                 className={styles.searchDialogSearchBtn}
-                onClick={() => setSearchOpen(false)}
+                onClick={() => commitSearch(searchValue)}
                 title="Apply search"
                 aria-label="Apply search"
               >
@@ -305,21 +376,29 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
       {/* ── Stats bar (inline, below header) ── */}
       <StatsDrawer
         open={statsOpen}
-        employees={filtered}
+        employees={employees}
         onClose={() => setStatsOpen(false)}
       />
 
+      {/* ── Error banner ── */}
+      {fetchError && (
+        <div className={styles.errorBanner}>
+          Failed to load employees: {fetchError}
+          <button onClick={() => fetchEmployees(appliedFilters, page, pageSize)}>Retry</button>
+        </div>
+      )}
+
       {/* ── Active filter summary strip ── */}
-      {(activeFilterCount > 0 || searchValue) && (
+      {(activeFilterCount > 0 || appliedFilters.search) && (
         <div className={styles.filterStrip}>
           <span className={styles.filterStripText}>
             <SlidersHorizontal size={13} />
-            {activeFilterCount > 0 && searchValue
+            {activeFilterCount > 0 && appliedFilters.search
               ? `Search + ${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`
-              : searchValue
+              : appliedFilters.search
               ? 'Search active'
               : `${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`}
-            &mdash; showing <strong>{filtered.length}</strong> of <strong>{employees.length}</strong> employees
+            &mdash; showing <strong>{employees.length}</strong> of <strong>{totalCount}</strong> employees
           </span>
           <button className={styles.filterStripClear} onClick={handleReset}>
             Clear all
@@ -329,11 +408,12 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
 
       {/* ── Table ── */}
       <EmpTable
-        rows={pageRows}
+        rows={employees}
         page={page}
         pageSize={pageSize}
-        totalRows={filtered.length}
+        totalRows={totalCount}
         selected={selected}
+        loading={loading}
         onSelectAll={handleSelectAll}
         onSelectOne={handleSelectOne}
         onView={(emp) => setViewEmp(emp)}
@@ -347,6 +427,10 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
       <FilterDrawer
         open={filterOpen}
         filters={pendingFilters}
+        departments={departmentOptions}
+        employmentTypes={typeOptions}
+        statuses={statusOptions}
+        skills={skillOptions}
         onChange={setPendingFilters}
         onApply={handleApply}
         onReset={handleReset}

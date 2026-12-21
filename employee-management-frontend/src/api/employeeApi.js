@@ -1,6 +1,43 @@
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
 
 /**
+ * POST /employees/all
+ *
+ * Fetches a paginated, filtered list of employees. Lookup filters
+ * (department, employmentType, status, skills) take list_values/departments
+ * UUIDs — the same ids the dropdown endpoints return.
+ *
+ * @param {{ page?: number, pageSize?: number, search?: string, department?: string, employmentType?: string, status?: string, skills?: string[], joiningDateFrom?: string, joiningDateTo?: string, activeOnly?: boolean, sortBy?: string, sortDirection?: string }} params
+ * @returns {Promise<{ employees: object[], totalCount: number, currentPage: number, pageSize: number, totalPages: number, hasNextPage: boolean, hasPreviousPage: boolean }>}
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function getAllEmployees(params = {}) {
+  const response = await fetch(`${BASE_URL}/employees/all`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(params),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (body.message)    errorMessage = body.message;
+      if (body.fieldErrors) {
+        const first = Object.values(body.fieldErrors)[0];
+        if (first) errorMessage = first;
+      }
+    } catch (_) {
+      // non-JSON body — keep status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+
+/**
  * POST /employees
  * Creates a new employee.
  * @param {object} payload

@@ -19,7 +19,9 @@ public class EmployeeResponse {
     private UUID              id;
     private String            employeeCode;
     private String            name;
+    private String            email;
     private String            phone;
+    private java.time.LocalDate joiningDate;
     private LookupValue       department;
     private LookupValue       employmentType;
     private LookupValue       status;

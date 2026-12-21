@@ -3,6 +3,8 @@ package com.employeemanagement.controller;
 import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
 import com.employeemanagement.dto.employee.EmployeeResponse;
+import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
+import com.employeemanagement.dto.employee.GetAllEmployeesResponse;
 import com.employeemanagement.service.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +44,17 @@ public class EmployeeController {
     @GetMapping("/dropdown/skills")
     public ResponseEntity<List<DropdownOption>> getSkills() {
         return ResponseEntity.ok(employeeService.getSkills());
+    }
+
+    /** POST /employees/all */
+    @PostMapping("/all")
+    public ResponseEntity<GetAllEmployeesResponse> getAll(
+            @Valid @RequestBody(required = false) GetAllEmployeesRequest request) {
+        if (request == null) request = GetAllEmployeesRequest.builder().build();
+        log.info("[EmployeeController] getAll — page={} pageSize={} search='{}'",
+                request.getPage(), request.getPageSize(), request.getSearch());
+        GetAllEmployeesResponse response = employeeService.getAll(request);
+        return ResponseEntity.ok(response);
     }
 
     /** POST /employees */

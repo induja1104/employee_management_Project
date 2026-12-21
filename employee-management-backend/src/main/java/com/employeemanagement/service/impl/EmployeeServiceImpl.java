@@ -3,7 +3,10 @@ package com.employeemanagement.service.impl;
 import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
 import com.employeemanagement.dto.employee.EmployeeResponse;
+import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
+import com.employeemanagement.dto.employee.GetAllEmployeesResponse;
 import com.employeemanagement.handler.EmployeeCreateHandler;
+import com.employeemanagement.handler.EmployeeGetAllHandler;
 import com.employeemanagement.mapper.EmployeeMapper;
 import com.employeemanagement.repository.EmployeeRepository;
 import com.employeemanagement.service.EmployeeService;
@@ -20,6 +23,7 @@ import java.util.List;
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeCreateHandler employeeCreateHandler;
+    private final EmployeeGetAllHandler employeeGetAllHandler;
     private final EmployeeRepository    employeeRepository;
     private final EmployeeMapper        employeeMapper;
 
@@ -31,6 +35,15 @@ public class EmployeeServiceImpl implements EmployeeService {
                 EmployeeCreateHandler.CreateEmployeeCommand.builder()
                         .request(request)
                         .build());
+    }
+
+    @Override
+    public GetAllEmployeesResponse getAll(GetAllEmployeesRequest request) {
+        log.info("[EmployeeService] getAll — page={} pageSize={} search='{}'",
+                request.getPage(), request.getPageSize(), request.getSearch());
+        return employeeGetAllHandler.execute(
+                EmployeeGetAllHandler.GetAllEmployeesCommand.builder()
+                        .request(request).build());
     }
 
     @Override
