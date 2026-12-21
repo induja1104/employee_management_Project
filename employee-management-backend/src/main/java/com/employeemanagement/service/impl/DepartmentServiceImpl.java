@@ -1,7 +1,7 @@
 package com.employeemanagement.service.impl;
 
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
-import com.employeemanagement.dto.department.DepartmentResponse;
+import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.handler.DepartmentCreateHandler;
@@ -20,7 +20,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     private final DepartmentGetAllHandler  departmentGetAllHandler;
 
     @Override
-    public DepartmentResponse create(DepartmentCreateRequest request) {
+    public DepartmentCreateResponse create(DepartmentCreateRequest request) {
         log.info("[DepartmentService] create — name='{}'", request.getName());
 
         DepartmentCreateHandler.CreateDepartmentCommand command =
