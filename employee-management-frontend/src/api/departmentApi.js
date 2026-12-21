@@ -1,6 +1,36 @@
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
 
 /**
+ * POST /departments/all
+ *
+ * Fetches a paginated, filtered list of departments.
+ *
+ * @param {{ page?: number, pageSize?: number, search?: string, includeInactive?: boolean, sortBy?: string, sortDirection?: string }} params
+ * @returns {Promise<{ departments: object[], totalCount: number, currentPage: number, pageSize: number, totalPages: number, hasNextPage: boolean, hasPreviousPage: boolean }>}
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function getAllDepartments(params = {}) {
+  const response = await fetch(`${BASE_URL}/departments/all`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(params),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (body.message)    errorMessage = body.message;
+    } catch (_) {
+      // non-JSON body — keep status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
  * POST /departments
  *
  * Sends a create-department request to the backend.

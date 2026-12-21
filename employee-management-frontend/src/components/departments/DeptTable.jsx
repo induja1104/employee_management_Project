@@ -1,48 +1,182 @@
-import { Eye, Pencil, PowerOff, Power, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo, useCallback } from 'react';
+import { AgGridReact } from 'ag-grid-react';
+import { Eye, Pencil, PowerOff, Power } from 'lucide-react';
 import styles from './DeptTable.module.css';
 
-const PAGE_SIZES = [5, 10, 20];
+/* ── Cell renderers ─────────────────────────────────────────────────────── */
 
-function StatusBadge({ status }) {
+function StatusCell({ value }) {
+  const cls = value === 'Active' ? styles.statusActive : styles.statusInactive;
   return (
-    <span className={`${styles.badge} ${status === 'Active' ? styles.badgeActive : styles.badgeInactive}`}>
-      <span className={styles.dot} />{status}
+    <span className={cls}>
+      <span className={styles.dot} />{value}
     </span>
   );
 }
 
-function buildPages(current, total) {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  const pages = [];
-  const add   = (n) => { if (!pages.includes(n)) pages.push(n); };
-  add(1);
-  if (current > 3) pages.push('…');
-  for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) add(i);
-  if (current < total - 2) pages.push('…');
-  add(total);
-  return pages;
+function DeptIdCell({ value }) {
+  return <span className={styles.deptId}>{value}</span>;
 }
+
+function DateCell({ value }) {
+  if (!value) return '—';
+  return new Date(value).toLocaleDateString('en-US', {
+    year: 'numeric', month: 'short', day: '2-digit',
+  });
+}
+
+function EmpCountCell({ value }) {
+  return <span className={styles.empCount}>{value ?? 0}</span>;
+}
+
+/* ── Main component ─────────────────────────────────────────────────────── */
 
 export default function DeptTable({
   rows, page, pageSize, totalRows,
   selected, onSelectAll, onSelectOne,
   onView, onEdit, onToggleStatus,
   onPageChange, onPageSizeChange,
-  employees,
+  employees, loading,
 }) {
-  const totalPages  = Math.max(1, Math.ceil(totalRows / pageSize));
-  const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
-  const someSelected= rows.some((r) => selected.has(r.id)) && !allSelected;
-  const start       = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
-  const end         = Math.min(page * pageSize, totalRows);
-  const pages       = buildPages(page, totalPages);
-
-  const selectedRows = rows.filter((r) => selected.has(r.id));
+  const totalPages       = Math.max(1, Math.ceil(totalRows / pageSize));
+  const start            = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
+  const end              = Math.min(page * pageSize, totalRows);
+  const allSelected      = rows.length > 0 && rows.every((r) => selected.has(r.id));
+  const someSelected     = rows.some((r) => selected.has(r.id)) && !allSelected;
+  const selectedRows     = rows.filter((r) => selected.has(r.id));
   const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
 
-  function getEmpCount(deptName) {
-    return employees.filter((e) => e.department === deptName).length;
-  }
+  /* Enrich rows with employee count so AG Grid can use it as a plain field */
+  const enrichedRows = useMemo(() =>
+    rows.map((dept) => ({
+      ...dept,
+      empCount: employees.filter((e) => e.department === dept.name).length,
+    })),
+  [rows, employees]);
+
+  /* Stable cell renderers */
+  const NameCell = useCallback(({ data }) => {
+    if (!data) return null;
+    return <span className={styles.deptName}>{data.name}</span>;
+  }, []);
+
+  const ActionsCell = useCallback(({ data }) => {
+    if (!data) return null;
+    return (
+      <div className={styles.actions}>
+        <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View" onClick={() => onView(data)}>
+          <Eye size={14} />
+        </button>
+        <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit" onClick={() => onEdit(data)}>
+          <Pencil size={14} />
+        </button>
+        {data.status === 'Inactive' ? (
+          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([data.id])}>
+            <Power size={14} />
+          </button>
+        ) : (
+          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([data.id])}>
+            <PowerOff size={14} />
+          </button>
+        )}
+      </div>
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onView, onEdit, onToggleStatus]);
+
+  const CheckboxCell = useCallback(({ data }) => {
+    if (!data) return null;
+    return (
+      <input
+        type="checkbox"
+        className={styles.checkbox}
+        checked={selected.has(data.id)}
+        onChange={(e) => onSelectOne(data.id, e.target.checked)}
+        aria-label={`Select ${data.name}`}
+      />
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, onSelectOne]);
+
+  const CheckboxHeader = useCallback(() => (
+    <input
+      type="checkbox"
+      className={styles.checkbox}
+      checked={allSelected}
+      ref={(el) => { if (el) el.indeterminate = someSelected; }}
+      onChange={(e) => onSelectAll(e.target.checked)}
+      aria-label="Select all"
+    />
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [allSelected, someSelected, onSelectAll]);
+
+  const columnDefs = useMemo(() => [
+    {
+      headerComponent: CheckboxHeader,
+      cellRenderer: CheckboxCell,
+      width: 44,
+      minWidth: 44,
+      maxWidth: 44,
+      sortable: false,
+      filter: false,
+      resizable: false,
+      pinned: 'left',
+    },
+    {
+      field: 'id',
+      headerName: 'Dept ID',
+      cellRenderer: DeptIdCell,
+      width: 105,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      field: 'name',
+      headerName: 'Department Name',
+      cellRenderer: NameCell,
+      width: 200,
+      minWidth: 160,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      field: 'empCount',
+      headerName: 'Employees',
+      cellRenderer: EmpCountCell,
+      width: 100,
+      filter: 'agNumberColumnFilter',
+    },
+    {
+      field: 'location',
+      headerName: 'Location',
+      width: 180,
+      minWidth: 160,
+      filter: 'agTextColumnFilter',
+      valueFormatter: ({ value }) => value || '—',
+    },
+    {
+      field: 'createdDate',
+      headerName: 'Created Date',
+      cellRenderer: DateCell,
+      width: 130,
+      filter: 'agDateColumnFilter',
+    },
+    {
+      field: 'status',
+      headerName: 'Status',
+      cellRenderer: StatusCell,
+      width: 110,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      headerName: 'Actions',
+      cellRenderer: ActionsCell,
+      width: 110,
+      sortable: false,
+      filter: false,
+      pinned: 'right',
+    },
+  ], [CheckboxHeader, CheckboxCell, NameCell, ActionsCell]);
+
+  const PAGE_SIZES = [5, 10, 20];
 
   return (
     <div className={styles.card}>
@@ -62,108 +196,44 @@ export default function DeptTable({
         </div>
       )}
 
-      {/* Table */}
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th className={styles.checkTh}>
-                <input type="checkbox" className={styles.checkbox}
-                  checked={allSelected}
-                  ref={(el) => { if (el) el.indeterminate = someSelected; }}
-                  onChange={(e) => onSelectAll(e.target.checked)}
-                  aria-label="Select all"
-                />
-              </th>
-              <th>Dept ID</th>
-              <th>Department Name</th>
-              <th>Employees</th>
-              <th>Location</th>
-              <th>Created Date</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={8} className={styles.empty}>
-                  <div className={styles.emptyInner}>
-                    <span className={styles.emptyIcon}>🏢</span>
-                    <strong>No departments found</strong>
-                    <span>Try adjusting your search or filters.</span>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              rows.map((dept) => {
-                const isSelected = selected.has(dept.id);
-                const empCount   = getEmpCount(dept.name);
-                return (
-                  <tr key={dept.id} className={`${styles.row} ${isSelected ? styles.rowSel : ''}`}>
-                    <td className={styles.checkTd}>
-                      <input type="checkbox" className={styles.checkbox}
-                        checked={isSelected}
-                        onChange={(e) => onSelectOne(dept.id, e.target.checked)}
-                        aria-label={`Select ${dept.name}`}
-                      />
-                    </td>
-                    <td><span className={styles.deptId}>{dept.id}</span></td>
-                    <td>
-                      <div className={styles.nameCell}>
-                        <div className={styles.nameIcon}>
-                          {dept.name.slice(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                          <div className={styles.deptName}>{dept.name}</div>
-                          {dept.description && (
-                            <div className={styles.deptDesc}>
-                              {dept.description.length > 48 ? dept.description.slice(0, 48) + '…' : dept.description}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td><span className={styles.empCount}>{empCount}</span></td>
-                    <td className={styles.location}>{dept.location || '—'}</td>
-                    <td className={styles.date}>
-                      {dept.createdDate
-                        ? new Date(dept.createdDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' })
-                        : '—'}
-                    </td>
-                    <td><StatusBadge status={dept.status} /></td>
-                    <td>
-                      <div className={styles.actions}>
-                        <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View" onClick={() => onView(dept)}>
-                          <Eye size={14} />
-                        </button>
-                        <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit" onClick={() => onEdit(dept)}>
-                          <Pencil size={14} />
-                        </button>
-                        {dept.status === 'Inactive' ? (
-                          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([dept.id])}>
-                            <Power size={14} />
-                          </button>
-                        ) : (
-                          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([dept.id])}>
-                            <PowerOff size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+      {/* AG Grid */}
+      <div className={`ag-theme-quartz ${styles.gridWrapper}`}>
+        <AgGridReact
+          rowData={enrichedRows}
+          columnDefs={columnDefs}
+          rowHeight={40}
+          headerHeight={38}
+          defaultColDef={{ cellStyle: { display: 'flex', alignItems: 'center' } }}
+          suppressMovableColumns
+          suppressCellFocus
+          noRowsOverlayComponent={() => (
+            <div className={styles.emptyInner}>
+              {loading ? (
+                <>
+                  <span className={styles.emptyIcon}>⏳</span>
+                  <strong>Loading departments…</strong>
+                </>
+              ) : (
+                <>
+                  <span className={styles.emptyIcon}>🏢</span>
+                  <strong>No departments found</strong>
+                  <span>Try adjusting your search or filters.</span>
+                </>
+              )}
+            </div>
+          )}
+        />
       </div>
 
       {/* Pagination */}
       <div className={styles.pagination}>
         <div className={styles.pageSizeWrap}>
           <span className={styles.pageMeta}>Rows per page:</span>
-          <select className={styles.pageSizeSelect} value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))}>
+          <select
+            className={styles.pageSizeSelect}
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          >
             {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </div>
@@ -172,18 +242,30 @@ export default function DeptTable({
         </span>
         <div className={styles.pageControls}>
           <button className={styles.pageBtn} disabled={page === 1} onClick={() => onPageChange(page - 1)} aria-label="Previous">
-            <ChevronLeft size={15} />
+            ‹
           </button>
-          {pages.map((p, i) =>
+          {buildPages(page, totalPages).map((p, i) =>
             p === '…'
               ? <span key={`e${i}`} className={styles.ellipsis}>…</span>
               : <button key={p} className={`${styles.pageBtn} ${p === page ? styles.pageBtnActive : ''}`} onClick={() => onPageChange(p)}>{p}</button>
           )}
           <button className={styles.pageBtn} disabled={page === totalPages} onClick={() => onPageChange(page + 1)} aria-label="Next">
-            <ChevronRight size={15} />
+            ›
           </button>
         </div>
       </div>
     </div>
   );
+}
+
+function buildPages(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = [];
+  const add   = (n) => { if (!pages.includes(n)) pages.push(n); };
+  add(1);
+  if (current > 3) pages.push('…');
+  for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) add(i);
+  if (current < total - 2) pages.push('…');
+  add(total);
+  return pages;
 }

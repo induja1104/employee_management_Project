@@ -2,6 +2,8 @@ package com.employeemanagement.controller;
 
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentResponse;
+import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
+import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.service.DepartmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,5 +47,34 @@ public class DepartmentController {
                 .toUri();
 
         return ResponseEntity.created(location).body(response);
+    }
+
+    /**
+     * Returns a paginated, filtered list of departments.
+     *
+     * <p>The request body is optional — posting an empty body returns the
+     * first page of active departments sorted by name ascending.
+     *
+     * @param request optional pagination / filter / sort parameters
+     * @return 200 OK with the paginated envelope
+     */
+    @PostMapping("/all")
+    public ResponseEntity<GetAllDepartmentsResponse> getAll(
+            @Valid @RequestBody(required = false) GetAllDepartmentsRequest request) {
+
+        if (request == null) {
+            request = GetAllDepartmentsRequest.builder().build();
+        }
+
+        log.info("[DepartmentController] getAll — page={} pageSize={} search='{}' includeInactive={}",
+                request.getPage(), request.getPageSize(),
+                request.getSearch(), request.getIncludeInactive());
+
+        GetAllDepartmentsResponse response = departmentService.getAll(request);
+
+        log.info("[DepartmentController] getAll — returning {} of {} departments",
+                response.getDepartments().size(), response.getTotalCount());
+
+        return ResponseEntity.ok(response);
     }
 }
