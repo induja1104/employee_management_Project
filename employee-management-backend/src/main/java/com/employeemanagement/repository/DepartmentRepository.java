@@ -1,13 +1,19 @@
 package com.employeemanagement.repository;
 
+import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.SortField;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.employeemanagement.generated.jooq.tables.Departments.DEPARTMENTS;
 
@@ -47,6 +53,67 @@ public class DepartmentRepository {
                 .from(DEPARTMENTS)
                 .fetchOneInto(Integer.class);
         return max != null ? max : 0;
+    }
+
+    // ── GetAll ────────────────────────────────────────────────────────────────
+
+    /**
+     * Returns a page of department records matching the given filters and sort.
+     */
+    public List<DepartmentsRecord> findAll(GetAllDepartmentsRequest request) {
+        int page     = request.getPage()     == null ? 1  : request.getPage();
+        int pageSize = request.getPageSize() == null ? 25 : request.getPageSize();
+        int offset   = (page - 1) * pageSize;
+
+        return dsl
+                .selectFrom(DEPARTMENTS)
+                .where(buildConditions(request))
+                .orderBy(buildSort(request))
+                .limit(pageSize)
+                .offset(offset)
+                .fetchInto(DepartmentsRecord.class);
+    }
+
+    /**
+     * Returns the total number of department records matching the given filters.
+     */
+    public int countAll(GetAllDepartmentsRequest request) {
+        Integer count = dsl
+                .selectCount()
+                .from(DEPARTMENTS)
+                .where(buildConditions(request))
+                .fetchOneInto(Integer.class);
+        return count != null ? count : 0;
+    }
+
+    private List<Condition> buildConditions(GetAllDepartmentsRequest request) {
+        List<Condition> conditions = new ArrayList<>();
+
+        if (Boolean.FALSE.equals(request.getIncludeInactive())) {
+            conditions.add(DEPARTMENTS.IS_ACTIVE.isTrue());
+        }
+
+        if (request.getSearch() != null && !request.getSearch().isBlank()) {
+            String pattern = "%" + request.getSearch().trim().toLowerCase() + "%";
+            conditions.add(
+                    DEPARTMENTS.NAME.likeIgnoreCase(pattern)
+                            .or(DEPARTMENTS.DEPARTMENT_CODE.likeIgnoreCase(pattern))
+            );
+        }
+
+        return conditions;
+    }
+
+    private SortField<?> buildSort(GetAllDepartmentsRequest request) {
+        boolean desc = "DESC".equalsIgnoreCase(request.getSortDirection());
+
+        return switch (request.getSortBy() == null ? "name" : request.getSortBy()) {
+            case "departmentCode" -> desc ? DEPARTMENTS.DEPARTMENT_CODE.desc() : DEPARTMENTS.DEPARTMENT_CODE.asc();
+            case "createdOn"      -> desc ? DEPARTMENTS.CREATED_ON.desc()      : DEPARTMENTS.CREATED_ON.asc();
+            case "updatedOn"      -> desc ? DEPARTMENTS.UPDATED_ON.desc()      : DEPARTMENTS.UPDATED_ON.asc();
+            case "isActive"       -> desc ? DEPARTMENTS.IS_ACTIVE.desc()       : DEPARTMENTS.IS_ACTIVE.asc();
+            default               -> desc ? DEPARTMENTS.NAME.desc()            : DEPARTMENTS.NAME.asc();
+        };
     }
 
     // ── Insert ────────────────────────────────────────────────────────────────
