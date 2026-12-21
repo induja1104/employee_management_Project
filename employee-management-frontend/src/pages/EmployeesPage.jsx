@@ -8,6 +8,7 @@ import EmployeeModal from '../components/employees/EmployeeModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import {
   getAllEmployees,
+  getEmployeeById,
   getEmploymentTypes,
   getStatuses,
   getSkills,
@@ -105,6 +106,8 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   const [searchOpen,  setSearchOpen]  = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [viewEmp,     setViewEmp]     = useState(null);
+  const [viewLoading, setViewLoading] = useState(false);
+  const [viewError,   setViewError]   = useState(null);
   const [editEmp,     setEditEmp]     = useState(null);
   const [deleteIds,   setDeleteIds]   = useState(null);
 
@@ -231,6 +234,25 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   const handleSave = useCallback(() => {
     fetchEmployees(appliedFilters, page, pageSize);
   }, [fetchEmployees, appliedFilters, page, pageSize]);
+
+  // ── View drawer — hydrate from GET /employees/{uuid} ──────────────────────
+  // Opens immediately with the row data (instant feedback), then replaces it
+  // with fresh server state so the drawer never shows stale details.
+  async function openView(emp) {
+    setViewEmp(emp);       // open drawer at once with existing row data
+    setViewError(null);
+    if (!emp.uuid) return; // no server UUID — nothing to fetch
+
+    setViewLoading(true);
+    try {
+      const fresh = await getEmployeeById(emp.uuid);
+      setViewEmp(toRow(fresh)); // re-map LookupValue objects → flat strings
+    } catch (err) {
+      setViewError(err.message);
+    } finally {
+      setViewLoading(false);
+    }
+  }
 
   function handleToggleStatusConfirm() {
     setSelected(new Set());
@@ -363,7 +385,7 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
         loading={loading}
         onSelectAll={handleSelectAll}
         onSelectOne={handleSelectOne}
-        onView={(emp) => setViewEmp(emp)}
+        onView={openView}
         onEdit={(emp) => setEditEmp(emp)}
         onToggleStatus={(ids) => setDeleteIds(ids)}
         onPageChange={handlePageChange}
@@ -384,8 +406,20 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
         onClose={() => setFilterOpen(false)}
       />
 
+      {/* ── View error banner ── */}
+      {viewError && (
+        <div className={styles.errorBanner}>
+          Failed to load employee details: {viewError}
+        </div>
+      )}
+
       {/* ── View drawer ── */}
-      <ViewDrawer employee={viewEmp} onClose={() => setViewEmp(null)} onEdit={(emp) => setEditEmp(emp)} />
+      <ViewDrawer
+        employee={viewEmp}
+        loading={viewLoading}
+        onClose={() => { setViewEmp(null); setViewError(null); }}
+        onEdit={(emp) => setEditEmp(emp)}
+      />
 
       {/* ── Add / Edit modal ── */}
       <EmployeeModal

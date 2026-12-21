@@ -1,6 +1,34 @@
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
 
 /**
+ * GET /employees/{id}
+ *
+ * Fetches a single employee by their server UUID. Used to hydrate the
+ * view drawer with fresh server state rather than relying on the
+ * possibly stale table row.
+ *
+ * @param {string} id - employee server UUID (use row.uuid, NOT row.id/employeeCode)
+ * @returns {Promise<object>} the EmployeeResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function getEmployeeById(id) {
+  const response = await fetch(`${BASE_URL}/employees/${encodeURIComponent(id)}`);
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (body.message) errorMessage = body.message;
+    } catch (_) {
+      // non-JSON body — keep status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
  * POST /employees/all
  *
  * Fetches a paginated, filtered list of employees. Lookup filters

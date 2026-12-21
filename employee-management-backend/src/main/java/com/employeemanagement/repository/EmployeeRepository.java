@@ -37,6 +37,22 @@ public class EmployeeRepository {
 
     private final DSLContext dsl;
 
+    // ── GetById ───────────────────────────────────────────────────────────────
+
+    /**
+     * Returns the employee record with the given primary key, or {@code null}
+     * when no row matches. The caller (handler) decides whether a missing row
+     * is an error. Uses a full-row {@code selectFrom} so that
+     * {@link com.employeemanagement.mapper.EmployeeMapper#toResponse} can read
+     * every column including {@code skill_ids} and {@code meta_data}.
+     */
+    public EmployeesRecord findById(UUID id) {
+        log.debug("[EmployeeRepository] findById — id={}", id);
+        return dsl.selectFrom(EMPLOYEES)
+                .where(EMPLOYEES.ID.eq(id))
+                .fetchOne();
+    }
+
     // ── Existence checks ──────────────────────────────────────────────────────
 
     /**
