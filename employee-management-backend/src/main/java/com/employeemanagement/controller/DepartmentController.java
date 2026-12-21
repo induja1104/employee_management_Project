@@ -2,6 +2,7 @@ package com.employeemanagement.controller;
 
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
+import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.service.DepartmentService;
@@ -9,6 +10,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/departments")
@@ -74,6 +78,25 @@ public class DepartmentController {
 
         log.info("[DepartmentController] getAll — returning {} of {} departments",
                 response.getDepartments().size(), response.getTotalCount());
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Returns a single department by its primary key.
+     *
+     * @param id department UUID from the path
+     * @return 200 OK with the full department, or 404 when the id is unknown
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<DepartmentResponse> getById(@PathVariable("id") UUID id) {
+
+        log.info("[DepartmentController] getById — id={}", id);
+
+        DepartmentResponse response = departmentService.getById(id);
+
+        log.info("[DepartmentController] getById — returning code='{}'",
+                response.getDepartmentCode());
 
         return ResponseEntity.ok(response);
     }
