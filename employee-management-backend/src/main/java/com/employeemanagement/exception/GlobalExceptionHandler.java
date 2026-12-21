@@ -40,6 +40,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
+    // ── 400 Bad Request — handler-level semantic validation ────────────────────
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Map<String, Object>> handleBadRequest(
+            BadRequestException ex) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", OffsetDateTime.now());
+        body.put("status",    HttpStatus.BAD_REQUEST.value());
+        body.put("error",     "Bad Request");
+        body.put("message",   ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
     // ── 400 Bad Request — malformed path variable (e.g. non-UUID id) ──────────
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
