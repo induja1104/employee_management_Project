@@ -3,6 +3,20 @@
   gap: 20px; padding: 24px; min-height: 0;
 }
 
+/* ── Error banner ── */
+.errorBanner {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-radius: 8px;
+  background: #fef2f2; border: 1px solid #fecaca;
+  color: #b91c1c; font-size: 13px;
+}
+.errorBanner button {
+  margin-left: 12px; padding: 4px 10px; border-radius: 6px;
+  border: 1px solid #fca5a5; background: #fff;
+  color: #b91c1c; font-size: 12px; cursor: pointer;
+}
+.errorBanner button:hover { background: #fee2e2; }
+
 /* ── Page header ── */
 .pageHeader {
   display: flex; align-items: center; justify-content: space-between;

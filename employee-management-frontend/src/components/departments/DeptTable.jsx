@@ -28,7 +28,7 @@ export default function DeptTable({
   selected, onSelectAll, onSelectOne,
   onView, onEdit, onToggleStatus,
   onPageChange, onPageSizeChange,
-  employees,
+  employees, loading,
 }) {
   const totalPages  = Math.max(1, Math.ceil(totalRows / pageSize));
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
@@ -89,9 +89,18 @@ export default function DeptTable({
               <tr>
                 <td colSpan={8} className={styles.empty}>
                   <div className={styles.emptyInner}>
-                    <span className={styles.emptyIcon}>🏢</span>
-                    <strong>No departments found</strong>
-                    <span>Try adjusting your search or filters.</span>
+                    {loading ? (
+                      <>
+                        <span className={styles.emptyIcon}>⏳</span>
+                        <strong>Loading departments…</strong>
+                      </>
+                    ) : (
+                      <>
+                        <span className={styles.emptyIcon}>🏢</span>
+                        <strong>No departments found</strong>
+                        <span>Try adjusting your search or filters.</span>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>

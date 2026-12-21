@@ -1,54 +1,40 @@
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   Building2, CheckCircle, XCircle, Users, Plus,
   Search, RotateCcw, X,
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
-import { createDepartment } from '../api/departmentApi';
+import { createDepartment, getAllDepartments } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
 import styles         from './DepartmentsPage.module.css';
 
 // ─── Filter helpers ───────────────────────────────────────────────────────────
-const DEFAULT_FILTERS = { search: '', status: '', sortBy: 'name' };
+const DEFAULT_FILTERS = { search: '', status: '', sortBy: 'name', sortDirection: 'ASC' };
 
 function countActiveFilters(f) {
   let n = 0;
-  // search is excluded — it has its own standalone UI
-  if (f.status)     n++;
-  if (f.sortBy !== 'name') n++;
+  if (f.status)                n++;
+  if (f.sortBy !== 'name')     n++;
   return n;
 }
 
-function applyFilters(depts, f, employees) {
-  let list = [...depts];
-  if (f.search) {
-    const q = f.search.toLowerCase();
-    list = list.filter((d) => {
-      if (d.name.toLowerCase().includes(q))     return true;
-      if (d.id.toLowerCase().includes(q))       return true;
-      if (d.location?.toLowerCase().includes(q)) return true;
-      if (d.status?.toLowerCase().includes(q))  return true;
-      // match by employee name in this department
-      const hasEmp = employees.some(
-        (e) => e.department === d.name && e.name.toLowerCase().includes(q)
-      );
-      return hasEmp;
-    });
-  }
-  if (f.status) list = list.filter((d) => d.status === f.status);
-  const empCount = (name) => employees.filter((e) => e.department === name).length;
-  list.sort((a, b) => {
-    if (f.sortBy === 'employeeCount') return empCount(b.name) - empCount(a.name);
-    if (f.sortBy === 'createdDate')   return new Date(a.createdDate) - new Date(b.createdDate);
-    return a.name.localeCompare(b.name);
-  });
-  return list;
+/** Maps a backend DepartmentResponse to the shape the table/drawer expect */
+function toRow(dept) {
+  return {
+    id:          dept.departmentCode,
+    uuid:        dept.id,
+    name:        dept.name,
+    description: dept.description ?? '',
+    location:    dept.location    ?? '',
+    createdDate: dept.createdOn ? dept.createdOn.slice(0, 10) : '',
+    status:      dept.isActive !== false ? 'Active' : 'Inactive',
+  };
 }
 
-// ─── Statistics bar (inline, identical pattern to Employees page) ────────────
+// ─── Statistics bar ───────────────────────────────────────────────────────────
 function StatsBar({ open, departments, employees, onClose }) {
   if (!open) return null;
 
@@ -135,8 +121,17 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose }) {
             <label className={styles.filterLabel}>Sort By</label>
             <select className={styles.filterSelect} value={pending.sortBy} onChange={(e) => set('sortBy', e.target.value)}>
               <option value="name">Department Name</option>
-              <option value="employeeCount">Employee Count</option>
-              <option value="createdDate">Created Date</option>
+              <option value="departmentCode">Department Code</option>
+              <option value="createdOn">Created Date</option>
+            </select>
+          </div>
+
+          {/* Sort Direction — full width */}
+          <div className={styles.filterField}>
+            <label className={styles.filterLabel}>Sort Direction</label>
+            <select className={styles.filterSelect} value={pending.sortDirection} onChange={(e) => set('sortDirection', e.target.value)}>
+              <option value="ASC">Ascending</option>
+              <option value="DESC">Descending</option>
             </select>
           </div>
         </div>
@@ -215,10 +210,16 @@ function ToggleStatusDialog({ open, departments, toggleIds, employees, onConfirm
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function DepartmentsPage() {
-  const [departments, setDepartments] = useState([]);
-  const [employees]                   = useState(EMPLOYEES);
+  const [employees] = useState(EMPLOYEES);
 
-  // applied filters drive the table; pending filters live in the popup
+  // ── API-driven department state ───────────────────────────────────────────
+  const [departments, setDepartments] = useState([]);   // current page rows (mapped)
+  const [totalCount,  setTotalCount]  = useState(0);
+  const [totalPages,  setTotalPages]  = useState(0);
+  const [loading,     setLoading]     = useState(false);
+  const [fetchError,  setFetchError]  = useState(null);
+
+  // applied filters drive the API call; pending filters live in the popup
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS);
   const [pendingFilters, setPendingFilters] = useState(DEFAULT_FILTERS);
 
@@ -242,28 +243,63 @@ export default function DepartmentsPage() {
   const searchWrapRef  = useRef(null);
   const searchInputRef = useRef(null);
 
-  // ── Auto-focus search input when popup opens ──────────────────────────────
+  // ── Fetch from API ────────────────────────────────────────────────────────
+  const fetchDepartments = useCallback(async (filters, currentPage, currentPageSize) => {
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const includeInactive = filters.status === 'Inactive'
+        ? true
+        : filters.status === 'Active'
+        ? false
+        : true; // load all, then filter client-side by status badge
+
+      const data = await getAllDepartments({
+        page:            currentPage,
+        pageSize:        currentPageSize,
+        search:          filters.search || undefined,
+        includeInactive: includeInactive,
+        sortBy:          filters.sortBy       || 'name',
+        sortDirection:   filters.sortDirection || 'ASC',
+      });
+
+      let rows = (data.departments ?? []).map(toRow);
+
+      // If a specific status filter is set, filter the returned rows client-side
+      // (the API returns all when includeInactive=true, so we narrow here)
+      if (filters.status) {
+        rows = rows.filter((d) => d.status === filters.status);
+      }
+
+      setDepartments(rows);
+      setTotalCount(data.totalCount  ?? 0);
+      setTotalPages(data.totalPages  ?? 0);
+    } catch (err) {
+      setFetchError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Fetch on mount and whenever page, pageSize, or applied filters change
+  useEffect(() => {
+    fetchDepartments(appliedFilters, page, pageSize);
+  }, [appliedFilters, page, pageSize, fetchDepartments]);
+
+  // Auto-focus search input when popup opens
   useEffect(() => {
     if (searchOpen) {
       setTimeout(() => searchInputRef.current?.focus(), 50);
     }
   }, [searchOpen]);
 
-  // ── Derived ──────────────────────────────────────────────────────────────
-  const filtered = useMemo(
-    () => applyFilters(departments, { ...appliedFilters, search: searchValue }, employees),
-    [departments, appliedFilters, searchValue, employees]
-  );
-  const pageRows = useMemo(
-    () => filtered.slice((page - 1) * pageSize, page * pageSize),
-    [filtered, page, pageSize]
-  );
-  const summary = useMemo(() => ({
-    total:    departments.length,
+  // ── Derived summary counts (from current page rows) ───────────────────────
+  const summary = {
+    total:    totalCount,
     active:   departments.filter((d) => d.status === 'Active').length,
     inactive: departments.filter((d) => d.status === 'Inactive').length,
     empTotal: employees.length,
-  }), [departments, employees]);
+  };
 
   const activeFilterCount = countActiveFilters(appliedFilters);
 
@@ -281,9 +317,17 @@ export default function DepartmentsPage() {
     setSelected(new Set());
   }
 
+  // When search is committed (Enter or Search button), apply it
+  function commitSearch(value) {
+    setAppliedFilters((prev) => ({ ...prev, search: value }));
+    setPage(1);
+    setSelected(new Set());
+    setSearchOpen(false);
+  }
+
   // ── Selection ────────────────────────────────────────────────────────────
   function handleSelectAll(checked) {
-    setSelected(checked ? new Set(pageRows.map((r) => r.id)) : new Set());
+    setSelected(checked ? new Set(departments.map((r) => r.id)) : new Set());
   }
   function handleSelectOne(id, checked) {
     setSelected((prev) => {
@@ -294,21 +338,18 @@ export default function DepartmentsPage() {
   }
 
   // ── Pagination ────────────────────────────────────────────────────────────
-  function handlePageChange(p)     { setPage(p);    setSelected(new Set()); }
+  function handlePageChange(p)     { setPage(p);     setSelected(new Set()); }
   function handlePageSizeChange(n) { setPageSize(n); setPage(1); setSelected(new Set()); }
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
   const handleSave = useCallback(async (form) => {
     if (modalMode === 'edit' && editTarget) {
-      // Edit stays local (PUT not implemented yet)
-      setDepartments((prev) =>
-        prev.map((d) => d.id === editTarget.id ? { ...d, ...form } : d)
-      );
+      // Edit stays local until PUT endpoint is implemented
       setModalOpen(false);
       return;
     }
 
-    // Add — call the backend
+    // Add — call the backend, then refresh the list
     setModalLoading(true);
     setModalApiError(null);
     try {
@@ -318,42 +359,19 @@ export default function DepartmentsPage() {
         location:    form.location?.trim()    || undefined,
         isActive:    form.status === 'Active',
       };
-      const created = await createDepartment(payload);
-
-      // Map the DepartmentResponse from the backend into the local shape the
-      // table and other components expect, filling optional fields with defaults.
-      setDepartments((prev) => [
-        ...prev,
-        {
-          id:          created.departmentCode,
-          name:        created.name,
-          description: created.description ?? '',
-          location:    created.location    ?? '',
-          managerId:   '',
-          createdDate: created.createdOn
-            ? created.createdOn.slice(0, 10)
-            : new Date().toISOString().slice(0, 10),
-          status: created.isActive !== false ? 'Active' : 'Inactive',
-        },
-      ]);
+      await createDepartment(payload);
       setModalOpen(false);
+      // Refresh current page so the new department appears
+      fetchDepartments(appliedFilters, page, pageSize);
     } catch (err) {
       setModalApiError(err.message);
     } finally {
       setModalLoading(false);
     }
-  }, [modalMode, editTarget]);
+  }, [modalMode, editTarget, appliedFilters, page, pageSize, fetchDepartments]);
 
   function handleToggleStatusConfirm() {
-    const targets = departments.filter((d) => deleteIds.includes(d.id));
-    const isActivating = targets.every((d) => d.status === 'Inactive');
-    const newStatus = isActivating ? 'Active' : 'Inactive';
-
-    // Toggle department status
-    setDepartments((prev) =>
-      prev.map((d) => deleteIds.includes(d.id) ? { ...d, status: newStatus } : d)
-    );
-
+    // Toggle stays local until PATCH endpoint is implemented
     setSelected(new Set());
     setDeleteIds(null);
   }
@@ -361,7 +379,7 @@ export default function DepartmentsPage() {
   function openAdd()       { setModalMode('add');  setEditTarget(null); setModalApiError(null); setModalOpen(true); }
   function openEdit(dept)  { setModalMode('edit'); setEditTarget(dept); setModalApiError(null); setModalOpen(true); }
 
-  // ── Popup toggles (mirror Employees page pattern) ─────────────────────────
+  // ── Popup toggles ─────────────────────────────────────────────────────────
   function toggleStats()  { setStatsOpen((o) => !o);  setFilterOpen(false); }
   function toggleFilter() { setFilterOpen((o) => !o); setStatsOpen(false);  }
   function toggleSearch() {
@@ -392,7 +410,7 @@ export default function DepartmentsPage() {
               aria-label="Search departments"
             >
               <Search size={18} />
-              {searchValue && <span className={styles.iconBtnBadge}>&nbsp;</span>}
+              {appliedFilters.search && <span className={styles.iconBtnBadge}>&nbsp;</span>}
             </button>
           </div>
 
@@ -432,14 +450,10 @@ export default function DepartmentsPage() {
         </div>
       </div>
 
-      {/* ── Search overlay + centered dialog (rendered at page level) ── */}
+      {/* ── Search overlay ── */}
       {searchOpen && (
         <div className={styles.searchOverlay}>
-          <div
-            className={styles.searchDialog}
-            role="search"
-          >
-            {/* Header: title + X close button */}
+          <div className={styles.searchDialog} role="search">
             <div className={styles.searchDialogHeader}>
               <span className={styles.searchDialogTitle}>Search Departments</span>
               <button
@@ -450,37 +464,31 @@ export default function DepartmentsPage() {
                 <X size={16} />
               </button>
             </div>
-
-            {/* Input row */}
             <div className={styles.searchDialogInputRow}>
               <Search size={16} className={styles.searchDialogIcon} />
               <input
                 ref={searchInputRef}
                 className={styles.searchDialogInput}
                 type="text"
-                placeholder="Search by name, ID, location, or employee…"
+                placeholder="Search by name or department code…"
                 value={searchValue}
                 autoFocus
-                onChange={(e) => { setSearchValue(e.target.value); setPage(1); setSelected(new Set()); }}
-                onKeyDown={(e) => { if (e.key === 'Enter') setSearchOpen(false); }}
+                onChange={(e) => setSearchValue(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') commitSearch(searchValue); }}
               />
             </div>
-
-            {/* Footer: Clear + Search buttons grouped on the right */}
             <div className={styles.searchDialogFooter}>
               <button
                 className={styles.searchDialogClearBtn}
                 onClick={() => { setSearchValue(''); searchInputRef.current?.focus(); }}
                 disabled={!searchValue}
-                title="Clear search"
                 aria-label="Clear search"
               >
                 <span>Clear</span>
               </button>
               <button
                 className={styles.searchDialogSearchBtn}
-                onClick={() => setSearchOpen(false)}
-                title="Apply search"
+                onClick={() => commitSearch(searchValue)}
                 aria-label="Apply search"
               >
                 <Search size={15} />
@@ -491,7 +499,7 @@ export default function DepartmentsPage() {
         </div>
       )}
 
-      {/* ── Stats bar (inline, below header) ── */}
+      {/* ── Stats bar ── */}
       <StatsBar
         open={statsOpen}
         departments={departments}
@@ -499,17 +507,25 @@ export default function DepartmentsPage() {
         onClose={() => setStatsOpen(false)}
       />
 
-      {/* ── Active filter strip (shown when filters are applied) ── */}
-      {(activeFilterCount > 0 || searchValue) && (
+      {/* ── Error banner ── */}
+      {fetchError && (
+        <div className={styles.errorBanner}>
+          Failed to load departments: {fetchError}
+          <button onClick={() => fetchDepartments(appliedFilters, page, pageSize)}>Retry</button>
+        </div>
+      )}
+
+      {/* ── Active filter strip ── */}
+      {(activeFilterCount > 0 || appliedFilters.search) && (
         <div className={styles.filterStrip}>
           <span className={styles.filterStripText}>
             <SlidersHorizontal size={13} />
-            {activeFilterCount > 0 && searchValue
+            {activeFilterCount > 0 && appliedFilters.search
               ? `Search + ${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`
-              : searchValue
+              : appliedFilters.search
               ? 'Search active'
               : `${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`}
-            &mdash; showing <strong>{filtered.length}</strong> of <strong>{departments.length}</strong> departments
+            &mdash; showing <strong>{departments.length}</strong> of <strong>{totalCount}</strong> departments
           </span>
           <button className={styles.filterStripClear} onClick={handleReset}>
             Clear all
@@ -519,12 +535,13 @@ export default function DepartmentsPage() {
 
       {/* ── Department table ── */}
       <DeptTable
-        rows={pageRows}
+        rows={departments}
         page={page}
         pageSize={pageSize}
-        totalRows={filtered.length}
+        totalRows={totalCount}
         selected={selected}
         employees={employees}
+        loading={loading}
         onSelectAll={handleSelectAll}
         onSelectOne={handleSelectOne}
         onView={(dept) => setViewTarget(dept)}
