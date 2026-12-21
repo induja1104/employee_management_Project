@@ -56,7 +56,7 @@ function EmpStatusCell({ value }) {
 
 /* ── Main component ─────────────────────────────────────────────────────── */
 
-export default function DeptViewDrawer({ department, employees, onClose, onEdit }) {
+export default function DeptViewDrawer({ department, employees, onClose, onEdit, loading = false }) {
   if (!department) return null;
 
   const deptEmployees = employees.filter((e) => e.department === department.name);
@@ -99,7 +99,9 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
             <div className={styles.headerIcon}><Building2 size={16} /></div>
             <div>
               <h2 className={styles.title}>Department Details</h2>
-              <p className={styles.subtitle}>{department.name}</p>
+              <p className={styles.subtitle}>
+                {loading ? 'Refreshing latest details…' : department.name}
+              </p>
             </div>
           </div>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close"><X size={18} /></button>

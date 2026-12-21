@@ -5,7 +5,7 @@ import {
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
-import { createDepartment, getAllDepartments } from '../api/departmentApi';
+import { createDepartment, getAllDepartments, getDepartmentById } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
@@ -238,6 +238,8 @@ export default function DepartmentsPage() {
   const [modalLoading,  setModalLoading]  = useState(false);
   const [modalApiError, setModalApiError] = useState(null);
   const [viewTarget,  setViewTarget]  = useState(null);
+  const [viewLoading, setViewLoading] = useState(false);
+  const [viewError,   setViewError]   = useState(null);
   const [deleteIds,   setDeleteIds]   = useState(null);
 
   const searchWrapRef  = useRef(null);
@@ -377,6 +379,25 @@ export default function DepartmentsPage() {
 
   function openAdd()       { setModalMode('add');  setEditTarget(null); setModalApiError(null); setModalOpen(true); }
   function openEdit(dept)  { setModalMode('edit'); setEditTarget(dept); setModalApiError(null); setModalOpen(true); }
+
+  // ── View drawer — hydrate from GET /departments/{uuid} ────────────────────
+  // Opens immediately with the row data, then replaces it with the fresh
+  // server response so the drawer never shows stale details.
+  async function openView(dept) {
+    setViewTarget(dept);
+    setViewError(null);
+    if (!dept.uuid) return;
+
+    setViewLoading(true);
+    try {
+      const fresh = await getDepartmentById(dept.uuid);
+      setViewTarget(toRow(fresh));
+    } catch (err) {
+      setViewError(err.message);
+    } finally {
+      setViewLoading(false);
+    }
+  }
 
   // ── Popup toggles ─────────────────────────────────────────────────────────
   function toggleStats()  { setStatsOpen((o) => !o);  setFilterOpen(false); }
@@ -543,7 +564,7 @@ export default function DepartmentsPage() {
         loading={loading}
         onSelectAll={handleSelectAll}
         onSelectOne={handleSelectOne}
-        onView={(dept) => setViewTarget(dept)}
+        onView={openView}
         onEdit={openEdit}
         onToggleStatus={(ids) => setDeleteIds(ids)}
         onPageChange={handlePageChange}
@@ -571,9 +592,17 @@ export default function DepartmentsPage() {
         apiError={modalApiError}
       />
 
+      {/* ── View drawer error banner ── */}
+      {viewError && (
+        <div className={styles.errorBanner}>
+          Failed to load department details: {viewError}
+        </div>
+      )}
+
       {/* ── View drawer ── */}
       <DeptViewDrawer
         department={viewTarget}
+        loading={viewLoading}
         employees={employees}
         onClose={() => setViewTarget(null)}
         onEdit={(dept) => { setViewTarget(null); openEdit(dept); }}

@@ -31,6 +31,38 @@ export async function getAllDepartments(params = {}) {
 }
 
 /**
+ * GET /departments/{id}
+ *
+ * Fetches a single department by its UUID. Used to hydrate the view drawer
+ * with fresh server state instead of relying on the possibly stale table row.
+ *
+ * @param {string} id department UUID
+ * @returns {Promise<object>} the DepartmentResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function getDepartmentById(id) {
+  const response = await fetch(`${BASE_URL}/departments/${encodeURIComponent(id)}`);
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      // 404 Not Found — unknown department id
+      if (response.status === 404 && body.message) {
+        errorMessage = body.message;
+      } else if (body.message) {
+        errorMessage = body.message;
+      }
+    } catch (_) {
+      // non-JSON body — keep status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
  * POST /departments
  *
  * Sends a create-department request to the backend.
