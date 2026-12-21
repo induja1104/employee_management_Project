@@ -54,7 +54,6 @@ export default function ViewDrawer({ employee, onClose, onEdit }) {
             <div className={styles.avatar}>{initials}</div>
             <div>
               <div className={styles.empName}>{employee.name}</div>
-              <div className={styles.empDesignation}>{employee.designation}</div>
               <div className={styles.heroBadges}>
                 <StatusBadge status={employee.status} />
                 <span className={styles.typeBadge}>{employee.employmentType}</span>

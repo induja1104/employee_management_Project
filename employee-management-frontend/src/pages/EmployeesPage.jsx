@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { UserPlus, SlidersHorizontal, BarChart2, Search, X } from 'lucide-react';
-import { EMPLOYEES } from '../data/employeeData';
 import EmpTable      from '../components/employees/EmpTable';
 import FilterDrawer  from '../components/employees/FilterDrawer';
 import StatsDrawer   from '../components/employees/StatsDrawer';
@@ -41,7 +40,6 @@ function applyFilters(employees, f) {
       emp.id.toLowerCase().includes(q) ||
       emp.email.toLowerCase().includes(q) ||
       emp.department?.toLowerCase().includes(q) ||
-      emp.designation?.toLowerCase().includes(q) ||
       emp.employmentType?.toLowerCase().includes(q)
     )) return false;
     if (f.department && emp.department !== f.department)          return false;
@@ -58,7 +56,7 @@ function applyFilters(employees, f) {
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function EmployeesPage({ initialAction, onInitialActionConsumed }) {
   // Data
-  const [employees, setEmployees] = useState(EMPLOYEES);
+  const [employees, setEmployees] = useState([]);
 
   // Filters (pending = what user is editing; applied = what table sees)
   const [pendingFilters, setPendingFilters] = useState(DEFAULT_FILTERS);
@@ -145,14 +143,17 @@ export default function EmployeesPage({ initialAction, onInitialActionConsumed }
   function handlePageSizeChange(n) { setPageSize(n); setPage(1); setSelected(new Set()); }
 
   // ── CRUD ───────────────────────────────────────────────────────────────────
-  const handleSave = useCallback((form) => {
+  const handleSave = useCallback((savedEmployee) => {
+    // savedEmployee is the EmployeeResponse from the API:
+    // { id, employeeCode, name, email, phone, department,
+    //   employmentType, status, skills, joiningDate, location, createdOn }
     setEmployees((prev) => {
-      if (form.id) return prev.map((e) => (e.id === form.id ? { ...e, ...form } : e));
-      const maxNum = prev.reduce((acc, e) => {
-        const n = parseInt(e.id.replace('EMP-', ''), 10);
-        return isNaN(n) ? acc : Math.max(acc, n);
-      }, 0);
-      return [{ ...form, id: `EMP-${String(maxNum + 1).padStart(3, '0')}` }, ...prev];
+      // Edit: replace existing
+      if (prev.some((e) => e.id === savedEmployee.id)) {
+        return prev.map((e) => e.id === savedEmployee.id ? savedEmployee : e);
+      }
+      // Create: prepend
+      return [savedEmployee, ...prev];
     });
   }, []);
 

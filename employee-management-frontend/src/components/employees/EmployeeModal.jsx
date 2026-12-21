@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, User, Mail, Briefcase, Calendar, ChevronDown, Search, Check, Globe, MapPin } from 'lucide-react';
-import { DEPARTMENTS, DESIGNATIONS, EMPLOYMENT_TYPES, ALL_SKILLS, STATUSES } from '../../data/employeeData';
 import { COUNTRIES, STATES_BY_COUNTRY, PHONE_COUNTRIES } from '../../data/locationData';
+import { getEmployeeDropdownOptions, getDepartmentsDropdown, createEmployee } from '../../api/employeeApi';
 import SearchSelect from '../ui/SearchSelect';
 import MultiSelect  from '../ui/MultiSelect';
 import styles from './EmployeeModal.module.css';
 
 const EMPTY_FORM = {
   name: '', email: '', phoneCountryCode: 'IN', phoneNumber: '', location: '',
-  department: '', designation: '', employmentType: 'Full-time',
+  department: '', employmentType: 'Full-time',
   joiningDate: '', status: 'Active', skills: [],
 };
 
@@ -108,7 +108,6 @@ function validate(form) {
   if (!form.email.trim())        e.email        = 'Email is required.';
   else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Enter a valid email.';
   if (!form.department)          e.department   = 'Department is required.';
-  if (!form.designation)         e.designation  = 'Designation is required.';
   if (!form.employmentType)      e.employmentType = 'Employment type is required.';
   if (!form.joiningDate)         e.joiningDate  = 'Joining date is required.';
   // Phone: only validate if a number has been entered
@@ -128,9 +127,35 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
   const [locCountry, setLocCountry] = useState('');
   const [locState,   setLocState]   = useState('');
 
+  // Dropdown options fetched from the API — stored as { id, name } to have UUIDs at submit
+  const [departments,     setDepartments]     = useState([]);
+  const [employmentTypes, setEmploymentTypes] = useState([]);
+  const [statuses,        setStatuses]        = useState([]);
+  const [skills,          setSkills]          = useState([]);
+
+  const [saving,     setSaving]     = useState(false);
+  const [saveError,  setSaveError]  = useState('');
+
+  // Fetch dropdown data once when the modal opens
+  useEffect(() => {
+    if (!open) return;
+
+    Promise.all([getDepartmentsDropdown(), getEmployeeDropdownOptions()])
+      .then(([depts, opts]) => {
+        setDepartments(depts);                   // [{ id, name }]
+        setEmploymentTypes(opts.employmentTypes); // [{ id, name }]
+        setStatuses(opts.statuses);               // [{ id, name }]
+        setSkills(opts.skills);                   // [{ id, name }]
+      })
+      .catch((err) => console.error('[EmployeeModal] dropdown fetch failed:', err));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   useEffect(() => {
     if (open) {
       setErrors({});
+      setSaving(false);
+      setSaveError('');
       setLocCountry('');
       setLocState('');
       setForm(mode === 'edit' && employee
@@ -208,23 +233,48 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
     e.preventDefault();
     const errs = validate(form);
     if (Object.keys(errs).length) { setErrors(errs); return; }
-    // Build combined phone string for storage
-    const phoneCountry = PHONE_COUNTRIES.find((c) => c.code === form.phoneCountryCode);
+
+    const deptObj    = departments.find((d) => d.name === form.department);
+    const empTypeObj = employmentTypes.find((t) => t.name === form.employmentType);
+    const statusObj  = statuses.find((s) => s.name === form.status);
+    const skillObjs  = skills.filter((s) => form.skills.includes(s.name));
+
+    const phoneDialCode = PHONE_COUNTRIES.find((c) => c.code === form.phoneCountryCode);
     const phone = form.phoneNumber
-      ? `${phoneCountry?.dialCode ?? ''} ${form.phoneNumber}`
+      ? `${phoneDialCode?.dialCode ?? ''} ${form.phoneNumber}`
       : '';
-    onSave({ ...form, phone });
-    onClose();
+
+    const payload = {
+      name:             form.name.trim(),
+      email:            form.email.trim(),
+      phone:            phone || null,
+      departmentId:     deptObj?.id    ?? null,
+      employmentTypeId: empTypeObj?.id ?? null,
+      statusId:         statusObj?.id  ?? null,
+      skillIds:         skillObjs.map((s) => s.id),
+      joiningDate:      form.joiningDate,
+      location:         form.location  || null,
+    };
+
+    setSaving(true);
+    setSaveError('');
+
+    createEmployee(payload)
+      .then((created) => {
+        onSave(created);
+        onClose();
+      })
+      .catch((err) => {
+        setSaveError(err.message ?? 'Failed to save employee. Please try again.');
+      })
+      .finally(() => setSaving(false));
   }
 
-  const availableDesignations = form.department ? DESIGNATIONS[form.department] ?? [] : [];
-
-  const isValid =
+const isValid =
     form.name.trim() !== '' &&
     form.email.trim() !== '' &&
     /\S+@\S+\.\S+/.test(form.email) &&
     form.department !== '' &&
-    form.designation !== '' &&
     form.employmentType !== '' &&
     form.joiningDate !== '';
 
@@ -327,30 +377,14 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
               <SearchSelect
                 options={[
                   { value: '', label: 'Select department' },
-                  ...DEPARTMENTS.map((d) => ({ value: d, label: d })),
+                  ...departments.map((d) => ({ value: d.name, label: d.name })),
                 ]}
                 value={form.department}
-                onChange={(v) => { set('department', v); set('designation', ''); }}
+                onChange={(v) => { set('department', v); }}
                 placeholder="Select department"
                 searchPlaceholder="Search departments…"
                 error={!!errors.department}
               />
-            </Field>
-
-            {/* Designation */}
-            <Field label="Designation *" error={errors.designation}>
-              <div className={styles.inputWrap}>
-                <Briefcase size={14} className={styles.inputIcon} />
-                <select
-                  className={`${styles.select} ${errors.designation ? styles.inputError : ''}`}
-                  value={form.designation}
-                  onChange={(e) => set('designation', e.target.value)}
-                  disabled={!form.department}
-                >
-                  <option value="">{form.department ? 'Select designation' : 'Select department first'}</option>
-                  {availableDesignations.map((d) => <option key={d} value={d}>{d}</option>)}
-                </select>
-              </div>
             </Field>
 
             {/* Employment Type */}
@@ -362,7 +396,7 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
                   value={form.employmentType}
                   onChange={(e) => set('employmentType', e.target.value)}
                 >
-                  {EMPLOYMENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                  {employmentTypes.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
                 </select>
               </div>
             </Field>
@@ -384,7 +418,7 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
             <div className={`${styles.skillSection} ${styles.skillBesideJoining}`}>
               <label className={styles.fieldLabel}>Skills</label>
               <MultiSelect
-                options={ALL_SKILLS}
+                options={skills.map((s) => s.name)}
                 value={form.skills}
                 onChange={(v) => setForm((f) => ({ ...f, skills: v }))}
                 placeholder="Select skills…"
@@ -394,28 +428,28 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
             {/* Status — spans both columns */}
             <Field label="Status" className={styles.fullRow}>
               <div className={styles.radioGroup}>
-                {STATUSES.map((s) => {
-                  const id      = `modal-status-${s.replace(' ', '-')}`;
-                  const checked = form.status === s;
+                {statuses.map((s) => {
+                  const id      = `modal-status-${s.name.replace(' ', '-')}`;
+                  const checked = form.status === s.name;
                   return (
                     <label
-                      key={s}
+                      key={s.id}
                       htmlFor={id}
-                      className={`${styles.radioLabel} ${checked ? styles.radioLabelSelected : ''} ${s === 'Active' && checked ? styles.radioLabelSuccess : ''} ${s === 'Inactive' && checked ? styles.radioLabelDanger : ''} ${s === 'On Leave' && checked ? styles.radioLabelWarning : ''}`}
+                      className={`${styles.radioLabel} ${checked ? styles.radioLabelSelected : ''} ${s.name === 'Active' && checked ? styles.radioLabelSuccess : ''} ${s.name === 'Inactive' && checked ? styles.radioLabelDanger : ''} ${s.name === 'On Leave' && checked ? styles.radioLabelWarning : ''}`}
                     >
                       <input
                         type="radio"
                         id={id}
                         className={styles.radioInput}
                         name="modal-status"
-                        value={s}
+                        value={s.name}
                         checked={checked}
-                        onChange={() => set('status', s)}
+                        onChange={() => set('status', s.name)}
                       />
-                      <span className={`${styles.radioCircle} ${checked ? styles.radioCircleChecked : ''} ${s === 'Active' && checked ? styles.radioCircleSuccess : ''} ${s === 'Inactive' && checked ? styles.radioCircleDanger : ''} ${s === 'On Leave' && checked ? styles.radioCircleWarning : ''}`}>
+                      <span className={`${styles.radioCircle} ${checked ? styles.radioCircleChecked : ''} ${s.name === 'Active' && checked ? styles.radioCircleSuccess : ''} ${s.name === 'Inactive' && checked ? styles.radioCircleDanger : ''} ${s.name === 'On Leave' && checked ? styles.radioCircleWarning : ''}`}>
                         {checked && <span className={styles.radioDot} />}
                       </span>
-                      <span>{s}</span>
+                      <span>{s.name}</span>
                     </label>
                   );
                 })}
@@ -432,14 +466,15 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
           <button type="button" className={styles.footerCloseBtn} onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>
-          <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancel</button>
+          {saveError && <span className={styles.fieldError}>{saveError}</span>}
+          <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={saving}>Cancel</button>
           <button
             type="submit"
             form="employee-modal-form"
-            className={`${styles.saveBtn} ${!isValid ? styles.saveBtnDisabled : ''}`}
-            disabled={!isValid}
+            className={`${styles.saveBtn} ${(!isValid || saving) ? styles.saveBtnDisabled : ''}`}
+            disabled={!isValid || saving}
           >
-            {saveLabel}
+            {saving ? 'Saving…' : saveLabel}
           </button>
         </div>
       </div>
