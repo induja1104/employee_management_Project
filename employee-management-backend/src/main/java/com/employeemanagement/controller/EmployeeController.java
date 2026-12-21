@@ -32,12 +32,6 @@ public class EmployeeController {
         return ResponseEntity.ok(employeeService.getEmploymentTypes());
     }
 
-    /** GET /employees/dropdown/designations */
-    @GetMapping("/dropdown/designations")
-    public ResponseEntity<List<DropdownOption>> getDesignations() {
-        return ResponseEntity.ok(employeeService.getDesignations());
-    }
-
     /** GET /employees/dropdown/statuses */
     @GetMapping("/dropdown/statuses")
     public ResponseEntity<List<DropdownOption>> getStatuses() {

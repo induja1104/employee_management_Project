@@ -41,12 +41,6 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DropdownOption> getDesignations() {
-        return employeeRepository.findActiveOptionsByListName("Designation");
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<DropdownOption> getStatuses() {
         return employeeRepository.findActiveOptionsByListName("Employee Status");
     }

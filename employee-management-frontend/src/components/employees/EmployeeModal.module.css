@@ -163,6 +163,12 @@
   gap: 10px;
 }
 
+.radioGroupVertical {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .radioInput {
   position: absolute;
   opacity: 0;
@@ -284,6 +290,12 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  grid-column: 2;
+  align-self: start;
+}
+
+@media (max-width: 767px) {
+  .skillSection { grid-column: 1; }
 }
 
 /* Footer — pinned outside the scrolling body */

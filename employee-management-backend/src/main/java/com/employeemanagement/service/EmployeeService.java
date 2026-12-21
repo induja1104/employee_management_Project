@@ -12,8 +12,6 @@ public interface EmployeeService {
 
     List<DropdownOption> getEmploymentTypes();
 
-    List<DropdownOption> getDesignations();
-
     List<DropdownOption> getStatuses();
 
     List<DropdownOption> getSkills();

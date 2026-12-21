@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, User, Mail, Briefcase, Calendar, ChevronDown, Search, Check, Globe, MapPin } from 'lucide-react';
 import { COUNTRIES, STATES_BY_COUNTRY, PHONE_COUNTRIES } from '../../data/locationData';
-import { getEmploymentTypes, getDesignations, getStatuses, getSkills, getDepartmentsDropdown, createEmployee } from '../../api/employeeApi';
+import { getEmploymentTypes, getStatuses, getSkills, getDepartmentsDropdown, createEmployee } from '../../api/employeeApi';
 import SearchSelect from '../ui/SearchSelect';
 import MultiSelect  from '../ui/MultiSelect';
 import styles from './EmployeeModal.module.css';
@@ -130,7 +130,11 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
   // Dropdown options fetched from the API — stored as { id, name } to have UUIDs at submit
   const [departments,     setDepartments]     = useState([]);
   const [employmentTypes, setEmploymentTypes] = useState([]);
-  const [statuses,        setStatuses]        = useState([]);
+  const [statuses,        setStatuses]        = useState([
+    { id: null, name: 'Active' },
+    { id: null, name: 'Inactive' },
+    { id: null, name: 'On Leave' },
+  ]);
   const [skills,          setSkills]          = useState([]);
 
   const [saving,     setSaving]     = useState(false);
@@ -143,14 +147,12 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
     Promise.all([
       getDepartmentsDropdown(),
       getEmploymentTypes(),
-      getDesignations(),
       getStatuses(),
       getSkills(),
     ])
-      .then(([depts, empTypes, desigs, stats, skills]) => {
+      .then(([depts, empTypes, stats, skills]) => {
         setDepartments(depts);        // [{ id, name }]
         setEmploymentTypes(empTypes); // [{ id, name }]
-        setDesignations(desigs);      // [{ id, name }]
         setStatuses(stats);           // [{ id, name }]
         setSkills(skills);            // [{ id, name }]
       })
@@ -421,26 +423,15 @@ const isValid =
               </div>
             </Field>
 
-            {/* Skills — beside Joining Date (right column, same row via CSS grid) */}
-            <div className={`${styles.skillSection} ${styles.skillBesideJoining}`}>
-              <label className={styles.fieldLabel}>Skills</label>
-              <MultiSelect
-                options={skills.map((s) => s.name)}
-                value={form.skills}
-                onChange={(v) => setForm((f) => ({ ...f, skills: v }))}
-                placeholder="Select skills…"
-              />
-            </div>
-
-            {/* Status — spans both columns */}
-            <Field label="Status" className={styles.fullRow}>
-              <div className={styles.radioGroup}>
+            {/* Status — left column */}
+            <Field label="Status">
+              <div className={styles.radioGroupVertical}>
                 {statuses.map((s) => {
                   const id      = `modal-status-${s.name.replace(' ', '-')}`;
                   const checked = form.status === s.name;
                   return (
                     <label
-                      key={s.id}
+                      key={s.name}
                       htmlFor={id}
                       className={`${styles.radioLabel} ${checked ? styles.radioLabelSelected : ''} ${s.name === 'Active' && checked ? styles.radioLabelSuccess : ''} ${s.name === 'Inactive' && checked ? styles.radioLabelDanger : ''} ${s.name === 'On Leave' && checked ? styles.radioLabelWarning : ''}`}
                     >
@@ -462,6 +453,17 @@ const isValid =
                 })}
               </div>
             </Field>
+
+            {/* Skills — right column beside Status */}
+            <div className={styles.skillSection}>
+              <label className={styles.fieldLabel}>Skills</label>
+              <MultiSelect
+                options={skills.map((s) => s.name)}
+                value={form.skills}
+                onChange={(v) => setForm((f) => ({ ...f, skills: v }))}
+                placeholder="Select skills…"
+              />
+            </div>
 
           </div>
 
