@@ -1,7 +1,7 @@
 package com.employeemanagement.handler;
 
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
-import com.employeemanagement.dto.department.DepartmentResponse;
+import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.exception.DuplicateResourceException;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
 import com.employeemanagement.mapper.DepartmentMapper;
@@ -56,7 +56,7 @@ public class DepartmentCreateHandler {
     // ── Execute ───────────────────────────────────────────────────────────────
 
     @Transactional
-    public DepartmentResponse execute(CreateDepartmentCommand command) {
+    public DepartmentCreateResponse execute(CreateDepartmentCommand command) {
         DepartmentCreateRequest request = command.getRequest();
         String name = request.getName().trim();
 
@@ -86,7 +86,7 @@ public class DepartmentCreateHandler {
             try {
                 DepartmentsRecord saved = departmentRepository.insert(record);
                 log.info("[DepartmentCreateHandler] created — code='{}' id={}", code, saved.getId());
-                return departmentMapper.toResponse(saved);
+                return departmentMapper.toCreateResponse(saved);
             } catch (DataAccessException ex) {
                 if (isDepartmentCodeConstraintViolation(ex) && attempt < MAX_CODE_RETRIES) {
                     log.warn("[DepartmentCreateHandler] code collision on '{}', retrying (attempt {})", code, attempt);

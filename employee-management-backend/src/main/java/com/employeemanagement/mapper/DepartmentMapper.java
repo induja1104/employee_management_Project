@@ -1,5 +1,6 @@
 package com.employeemanagement.mapper;
 
+import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
 import lombok.RequiredArgsConstructor;
@@ -12,10 +13,10 @@ import java.util.Map;
 public class DepartmentMapper {
 
     /**
-     * Maps a {@link DepartmentsRecord} to a {@link DepartmentResponse}.
+     * Maps a {@link DepartmentsRecord} to a full {@link DepartmentResponse}.
      *
      * <p>{@code description} and {@code location} are extracted from the
-     * {@code meta_data} JSONB map. If {@code meta_data} is null or the key
+     * {@code meta_data} JSONB column. If {@code meta_data} is null or the key
      * is absent the field is set to {@code null}.
      */
     public DepartmentResponse toResponse(DepartmentsRecord record) {
@@ -31,6 +32,23 @@ public class DepartmentMapper {
                         ? meta.get("description").toString() : null)
                 .location(meta != null && meta.get("location") != null
                         ? meta.get("location").toString() : null)
+                .build();
+    }
+
+    /**
+     * Maps a {@link DepartmentsRecord} to the slim {@link DepartmentCreateResponse}
+     * returned by the POST /departments endpoint.
+     *
+     * <p>Only server-generated or server-confirmed fields are included.
+     * Fields the caller already submitted (description, location) and internal
+     * timestamps are omitted.
+     */
+    public DepartmentCreateResponse toCreateResponse(DepartmentsRecord record) {
+        return DepartmentCreateResponse.builder()
+                .id(record.getId())
+                .departmentCode(record.getDepartmentCode())
+                .name(record.getName())
+                .isActive(Boolean.TRUE.equals(record.getIsActive()))
                 .build();
     }
 }

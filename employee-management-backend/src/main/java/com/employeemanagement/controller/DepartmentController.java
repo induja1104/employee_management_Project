@@ -1,7 +1,7 @@
 package com.employeemanagement.controller;
 
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
-import com.employeemanagement.dto.department.DepartmentResponse;
+import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.service.DepartmentService;
@@ -33,12 +33,12 @@ public class DepartmentController {
      *         {@code Location} header pointing to {@code /departments/{id}}
      */
     @PostMapping
-    public ResponseEntity<DepartmentResponse> create(
+    public ResponseEntity<DepartmentCreateResponse> create(
             @Valid @RequestBody DepartmentCreateRequest request) {
 
         log.info("[DepartmentController] create — name='{}'", request.getName());
 
-        DepartmentResponse response = departmentService.create(request);
+        DepartmentCreateResponse response = departmentService.create(request);
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
