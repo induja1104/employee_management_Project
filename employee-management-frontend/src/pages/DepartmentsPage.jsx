@@ -30,7 +30,7 @@ function toRow(dept) {
     description: dept.description ?? '',
     location:    dept.location    ?? '',
     createdDate: dept.createdOn ? dept.createdOn.slice(0, 10) : '',
-    status:      dept.isActive === true ? 'Active' : 'Inactive',
+    status:      (dept.active ?? dept.isActive) === true ? 'Active' : 'Inactive',
   };
 }
 
