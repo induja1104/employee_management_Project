@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, User, Mail, Briefcase, Calendar, ChevronDown, Search, Check, Globe, MapPin } from 'lucide-react';
 import { COUNTRIES, STATES_BY_COUNTRY, PHONE_COUNTRIES } from '../../data/locationData';
-import { getEmploymentTypes, getStatuses, getSkills, getDepartmentsDropdown, createEmployee } from '../../api/employeeApi';
+import { getEmploymentTypes, getStatuses, getSkills, getDepartmentsDropdown, createEmployee, updateEmployee } from '../../api/employeeApi';
 import SearchSelect from '../ui/SearchSelect';
 import MultiSelect  from '../ui/MultiSelect';
 import styles from './EmployeeModal.module.css';
@@ -253,9 +253,9 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
       ? `${phoneDialCode?.dialCode ?? ''} ${form.phoneNumber}`
       : '';
 
+    // PUT payload omits email — the backend treats email as immutable on update.
     const payload = {
       name:             form.name.trim(),
-      email:            form.email.trim(),
       phone:            phone || null,
       departmentId:     deptObj?.id    ?? null,
       employmentTypeId: empTypeObj?.id ?? null,
@@ -264,13 +264,18 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
       joiningDate:      form.joiningDate,
       location:         form.location  || null,
     };
+    if (mode !== 'edit') payload.email = form.email.trim();
 
     setSaving(true);
     setSaveError('');
 
-    createEmployee(payload)
-      .then((created) => {
-        onSave(created);
+    const request = mode === 'edit' && employee?.uuid
+      ? updateEmployee(employee.uuid, payload)
+      : createEmployee(payload);
+
+    request
+      .then((saved) => {
+        onSave(saved);
         onClose();
       })
       .catch((err) => {
@@ -318,16 +323,18 @@ const isValid =
               </div>
             </Field>
 
-            {/* Email */}
-            <Field label="Email Address *" error={errors.email}>
+            {/* Email — immutable in edit mode (PUT /employees/{id} ignores it) */}
+            <Field label="Email Address *">
               <div className={styles.inputWrap}>
                 <Mail size={14} className={styles.inputIcon} />
                 <input
                   type="email"
-                  className={`${styles.input} ${errors.email ? styles.inputError : ''}`}
+                  className={styles.input}
                   placeholder="e.g. james@company.com"
                   value={form.email}
                   onChange={(e) => set('email', e.target.value)}
+                  disabled={mode === 'edit'}
+                  title={mode === 'edit' ? 'Email cannot be changed after creation' : undefined}
                 />
               </div>
             </Field>

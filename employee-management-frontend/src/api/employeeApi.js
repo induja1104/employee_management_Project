@@ -95,6 +95,51 @@ export async function createEmployee(payload) {
 }
 
 /**
+ * PUT /employees/{id}
+ *
+ * Fully replaces the editable fields of an employee (name, phone,
+ * departmentId, joiningDate, employmentTypeId, statusId, designationId,
+ * skillIds, location). Email is immutable and never sent; server-generated
+ * fields (employeeCode, createdOn) cannot be changed. Backend rules:
+ * 404 unknown id, 400 validation failure or invalid lookup UUIDs.
+ *
+ * @param {string} id employee server UUID (use row.uuid, NOT row.id/employeeCode)
+ * @param {{ name: string, phone?: string, departmentId: string, joiningDate: string, employmentTypeId?: string, statusId?: string, designationId?: string, skillIds?: string[], location?: string }} payload
+ * @returns {Promise<object>} the updated EmployeeResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function updateEmployee(id, payload) {
+  const response = await fetch(`${BASE_URL}/employees/${encodeURIComponent(id)}`, {
+    method:  'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      // 404 Not Found — unknown employee id (e.g. deleted in another tab)
+      if (response.status === 404 && body.message) {
+        errorMessage = body.message;
+      }
+      // 400 Bad Request — validation errors
+      else if (response.status === 400 && body.fieldErrors) {
+        const first = Object.values(body.fieldErrors)[0];
+        if (first) errorMessage = first;
+      } else if (body.message) {
+        errorMessage = body.message;
+      }
+    } catch (_) {
+      // response body was not JSON — keep the status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
  * GET /employees/dropdown/employment-types
  * @returns {Promise<Array<{ id: string, name: string }>>}
  */

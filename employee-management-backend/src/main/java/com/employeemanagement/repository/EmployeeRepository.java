@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -316,6 +318,49 @@ public class EmployeeRepository {
                         .id(r.value1())
                         .name(r.value2())
                         .build());
+    }
+
+    // ── Update ────────────────────────────────────────────────────────────────
+
+    /**
+     * Updates only the mutable columns of the employee row with the given
+     * primary key: {@code name}, {@code phone}, {@code department_id},
+     * {@code joining_date}, {@code employment_type_id}, {@code status_id},
+     * {@code designation_id}, {@code skill_ids}, {@code meta_data}, and
+     * {@code updated_on}. Immutable columns ({@code email},
+     * {@code employee_code}, {@code created_on}, {@code created_by},
+     * {@code id}) are never written.
+     *
+     * <p>Uses an explicit column-list UPDATE rather than {@code record.store()},
+     * because the record originates from a SELECT and the update must not
+     * depend on jOOQ change-tracking. Nullable columns are set to {@code NULL}
+     * when the caller passes {@code null} (PUT full-replace semantics), while
+     * {@code skillIds} and {@code metaData} are NOT NULL and must be passed as
+     * possibly-empty collections.
+     *
+     * @return the affected row count — {@code 0} when no row matches the id
+     */
+    public int updateById(UUID id, String name, String phone,
+                          UUID departmentId, LocalDate joiningDate,
+                          UUID employmentTypeId, UUID statusId,
+                          UUID designationId, List<UUID> skillIds,
+                          Map<String, Object> metaData, OffsetDateTime updatedOn) {
+        log.debug("[EmployeeRepository] updateById — id={}", id);
+
+        return dsl
+                .update(EMPLOYEES)
+                .set(EMPLOYEES.NAME, name)
+                .set(EMPLOYEES.PHONE, phone)
+                .set(EMPLOYEES.DEPARTMENT_ID, departmentId)
+                .set(EMPLOYEES.JOINING_DATE, joiningDate)
+                .set(EMPLOYEES.EMPLOYMENT_TYPE_ID, employmentTypeId)
+                .set(EMPLOYEES.STATUS_ID, statusId)
+                .set(EMPLOYEES.DESIGNATION_ID, designationId)
+                .set(EMPLOYEES.SKILL_IDS, skillIds)
+                .set(EMPLOYEES.META_DATA, metaData)
+                .set(EMPLOYEES.UPDATED_ON, updatedOn)
+                .where(EMPLOYEES.ID.eq(id))
+                .execute();
     }
 
     // ── Insert ────────────────────────────────────────────────────────────────
