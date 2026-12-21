@@ -3,11 +3,13 @@ package com.employeemanagement.service.impl;
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
+import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.handler.DepartmentCreateHandler;
 import com.employeemanagement.handler.DepartmentGetAllHandler;
 import com.employeemanagement.handler.DepartmentGetByIdHandler;
+import com.employeemanagement.handler.DepartmentUpdateHandler;
 import com.employeemanagement.service.DepartmentService;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     private final DepartmentCreateHandler   departmentCreateHandler;
     private final DepartmentGetAllHandler   departmentGetAllHandler;
     private final DepartmentGetByIdHandler departmentGetByIdHandler;
+    private final DepartmentUpdateHandler  departmentUpdateHandler;
 
     @Override
     public DepartmentCreateResponse create(DepartmentCreateRequest request) {
@@ -63,6 +66,25 @@ public class DepartmentServiceImpl implements DepartmentService {
         DepartmentResponse response = departmentGetByIdHandler.execute(command);
 
         log.info("[DepartmentService] getById — found id={} code='{}'",
+                id, response.getDepartmentCode());
+
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public DepartmentResponse update(UUID id, DepartmentUpdateRequest request) {
+        log.info("[DepartmentService] update — id={} name='{}'", id, request.getName());
+
+        DepartmentUpdateHandler.UpdateDepartmentCommand command =
+                DepartmentUpdateHandler.UpdateDepartmentCommand.builder()
+                        .id(id)
+                        .request(request)
+                        .build();
+
+        DepartmentResponse response = departmentUpdateHandler.execute(command);
+
+        log.info("[DepartmentService] update — updated id={} code='{}'",
                 id, response.getDepartmentCode());
 
         return response;
