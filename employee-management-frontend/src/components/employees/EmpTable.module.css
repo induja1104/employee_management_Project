@@ -49,20 +49,20 @@
   color: var(--primary);
 }
 
-/* ── Name cell (avatar + name + location) ── */
+/* ── Name cell (avatar + name) ── */
 .nameCell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   overflow: hidden;
 }
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--primary-light);
   color: var(--primary);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -74,13 +74,6 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.empLocation {
-  font-size: 11.5px;
-  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -166,21 +159,21 @@
 /* ── AG Grid wrapper ── */
 .gridWrapper {
   width: 100%;
-  height: 500px;
+  height: 460px;
   --ag-font-family: var(--sans);
   --ag-font-size: 13px;
   --ag-background-color: #fff;
   --ag-header-background-color: var(--gray-50);
   --ag-header-foreground-color: var(--gray-600);
   --ag-header-height: 38px;
-  --ag-row-height: 48px;
+  --ag-row-height: 40px;
   --ag-row-hover-color: var(--gray-50);
   --ag-selected-row-background-color: color-mix(in srgb, var(--primary) 4%, white);
   --ag-border-color: var(--border);
   --ag-row-border-color: var(--gray-100);
   --ag-cell-horizontal-padding: 12px;
   --ag-cell-vertical-padding: 0px;
-  --ag-internal-padded-row-height: 48px;
+  --ag-internal-padded-row-height: 40px;
   --ag-header-column-separator-display: none;
   --ag-wrapper-border-radius: 0;
   --ag-borders: none;

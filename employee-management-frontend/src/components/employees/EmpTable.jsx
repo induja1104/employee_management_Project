@@ -17,10 +17,7 @@ function NameCell_({ data }) {
   return (
     <div className={styles.nameCell}>
       <div className={styles.avatar}>{initials}</div>
-      <div>
-        <div className={styles.empName}>{data.name}</div>
-        {data.location && <div className={styles.empLocation}>{data.location}</div>}
-      </div>
+      <span className={styles.empName}>{data.name}</span>
     </div>
   );
 }
@@ -212,7 +209,7 @@ export default function EmpTable({
         <AgGridReact
           rowData={rows}
           columnDefs={columnDefs}
-          rowHeight={48}
+          rowHeight={40}
           headerHeight={38}
           defaultColDef={{ cellStyle: { display: 'flex', alignItems: 'center' } }}
           suppressMovableColumns
