@@ -10,8 +10,6 @@ public interface EmployeeService {
 
     EmployeeResponse create(EmployeeCreateRequest request);
 
-    List<EmployeeResponse> getAll();
-
     List<DropdownOption> getEmploymentTypes();
 
     List<DropdownOption> getStatuses();

@@ -23,21 +23,6 @@ export async function getEmployees() {
 }
 
 /**
- * GET /employees
- * Returns all employees ordered by most recently created first.
- * @returns {Promise<Array>}
- */
-export async function getEmployees() {
-  const response = await fetch(`${BASE_URL}/employees`);
-  if (!response.ok) {
-    let errorMessage = `Request failed (${response.status})`;
-    try { const b = await response.json(); if (b.message) errorMessage = b.message; } catch (_) {}
-    throw new Error(errorMessage);
-  }
-  return response.json();
-}
-
-/**
  * POST /employees
  *
  * Creates a new employee. Expects a payload with UUID fields:
