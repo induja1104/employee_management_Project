@@ -30,7 +30,7 @@ function toRow(dept) {
     description: dept.description ?? '',
     location:    dept.location    ?? '',
     createdDate: dept.createdOn ? dept.createdOn.slice(0, 10) : '',
-    status:      dept.isActive !== false ? 'Active' : 'Inactive',
+    status:      dept.active === true ? 'Active' : 'Inactive',
   };
 }
 
@@ -248,11 +248,11 @@ export default function DepartmentsPage() {
     setLoading(true);
     setFetchError(null);
     try {
-      const includeInactive = filters.status === 'Inactive'
-        ? true
-        : filters.status === 'Active'
-        ? false
-        : true; // load all, then filter client-side by status badge
+      // includeInactive logic:
+      // - no status filter → show only active (default)
+      // - Inactive filter  → includeInactive: true, then narrow client-side
+      // - Active filter    → includeInactive: false (only active returned)
+      const includeInactive = filters.status === 'Inactive' ? true : false;
 
       const data = await getAllDepartments({
         page:            currentPage,
@@ -265,10 +265,9 @@ export default function DepartmentsPage() {
 
       let rows = (data.departments ?? []).map(toRow);
 
-      // If a specific status filter is set, filter the returned rows client-side
-      // (the API returns all when includeInactive=true, so we narrow here)
-      if (filters.status) {
-        rows = rows.filter((d) => d.status === filters.status);
+      // When filtering for Inactive only, narrow the already-fetched rows
+      if (filters.status === 'Inactive') {
+        rows = rows.filter((d) => d.status === 'Inactive');
       }
 
       setDepartments(rows);
