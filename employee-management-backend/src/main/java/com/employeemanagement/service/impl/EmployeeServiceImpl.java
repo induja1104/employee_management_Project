@@ -7,6 +7,7 @@ import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
 import com.employeemanagement.dto.employee.GetAllEmployeesResponse;
 import com.employeemanagement.handler.EmployeeCreateHandler;
 import com.employeemanagement.handler.EmployeeGetAllHandler;
+import com.employeemanagement.handler.EmployeeGetByIdHandler;
 import com.employeemanagement.mapper.EmployeeMapper;
 import com.employeemanagement.repository.EmployeeRepository;
 import com.employeemanagement.service.EmployeeService;
@@ -16,16 +17,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class EmployeeServiceImpl implements EmployeeService {
 
-    private final EmployeeCreateHandler employeeCreateHandler;
-    private final EmployeeGetAllHandler employeeGetAllHandler;
-    private final EmployeeRepository    employeeRepository;
-    private final EmployeeMapper        employeeMapper;
+    private final EmployeeCreateHandler  employeeCreateHandler;
+    private final EmployeeGetAllHandler  employeeGetAllHandler;
+    private final EmployeeGetByIdHandler employeeGetByIdHandler;
+    private final EmployeeRepository     employeeRepository;
+    private final EmployeeMapper         employeeMapper;
 
     @Override
     public EmployeeResponse create(EmployeeCreateRequest request) {
@@ -44,6 +47,19 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeGetAllHandler.execute(
                 EmployeeGetAllHandler.GetAllEmployeesCommand.builder()
                         .request(request).build());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EmployeeResponse getById(UUID id) {
+        log.info("[EmployeeService] getById — id={}", id);
+        EmployeeGetByIdHandler.GetEmployeeByIdCommand command =
+                EmployeeGetByIdHandler.GetEmployeeByIdCommand.builder()
+                        .id(id).build();
+        EmployeeResponse response = employeeGetByIdHandler.execute(command);
+        log.info("[EmployeeService] getById — found id={} code='{}'",
+                id, response.getEmployeeCode());
+        return response;
     }
 
     @Override

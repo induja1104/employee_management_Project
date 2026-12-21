@@ -7,12 +7,15 @@ import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
 import com.employeemanagement.dto.employee.GetAllEmployeesResponse;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface EmployeeService {
 
     EmployeeResponse create(EmployeeCreateRequest request);
 
     GetAllEmployeesResponse getAll(GetAllEmployeesRequest request);
+
+    EmployeeResponse getById(UUID id);
 
     List<DropdownOption> getEmploymentTypes();
 
