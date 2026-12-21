@@ -1,23 +1,57 @@
-import { Eye, Pencil, PowerOff, Power, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo, useCallback } from 'react';
+import { AgGridReact } from 'ag-grid-react';
+import { Eye, Pencil, PowerOff, Power } from 'lucide-react';
 import styles from './EmpTable.module.css';
 
-const PAGE_SIZES = [10, 20, 50];
+/* ── Cell renderers ─────────────────────────────────────────────────────── */
 
-function StatusBadge({ status }) {
+function StatusCell({ value }) {
   const cls =
-    status === 'Active'   ? styles.badgeActive   :
-    status === 'Inactive' ? styles.badgeInactive  :
-                            styles.badgeLeave;
+    value === 'Active'   ? styles.statusActive   :
+    value === 'Inactive' ? styles.statusInactive  :
+                           styles.statusLeave;
   return (
-    <span className={`${styles.badge} ${cls}`}>
-      <span className={styles.dot} />{status}
+    <span className={cls}>
+      <span className={styles.dot} />{value}
     </span>
   );
 }
 
-function TypeBadge({ type }) {
-  return <span className={styles.typeBadge}>{type}</span>;
+function TypeCell({ value }) {
+  return <span className={styles.typeText}>{value}</span>;
 }
+
+function NameCell({ data }) {
+  if (!data) return null;
+  return (
+    <div className={styles.nameCell}>
+      <div className={styles.avatar}>
+        {data.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+      </div>
+      <div>
+        <div className={styles.empName}>{data.name}</div>
+        <div className={styles.empLocation}>{data.location}</div>
+      </div>
+    </div>
+  );
+}
+
+function DateCell({ value }) {
+  if (!value) return '—';
+  return new Date(value).toLocaleDateString('en-US', {
+    year: 'numeric', month: 'short', day: '2-digit',
+  });
+}
+
+function EmpIdCell({ value }) {
+  return <span className={styles.empId}>{value}</span>;
+}
+
+function DeptCell({ value }) {
+  return <span className={styles.deptText}>{value}</span>;
+}
+
+/* ── Main component ─────────────────────────────────────────────────────── */
 
 export default function EmpTable({
   rows, page, pageSize, totalRows,
@@ -26,16 +60,143 @@ export default function EmpTable({
   onPageChange, onPageSizeChange,
 }) {
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
-  const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+  const start      = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
+  const end        = Math.min(page * pageSize, totalRows);
+
+  const selectedRows        = rows.filter((r) => selected.has(r.id));
+  const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
+
+  /* Actions renderer needs stable ref */
+  const ActionsCell = useCallback(({ data }) => {
+    if (!data) return null;
+    return (
+      <div className={styles.actions}>
+        <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View" onClick={() => onView(data)}>
+          <Eye size={14} />
+        </button>
+        <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit" onClick={() => onEdit(data)}>
+          <Pencil size={14} />
+        </button>
+        {data.status === 'Inactive' ? (
+          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([data.id])}>
+            <Power size={14} />
+          </button>
+        ) : (
+          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([data.id])}>
+            <PowerOff size={14} />
+          </button>
+        )}
+      </div>
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onView, onEdit, onToggleStatus]);
+
+  const CheckboxCell = useCallback(({ data }) => {
+    if (!data) return null;
+    return (
+      <input
+        type="checkbox"
+        className={styles.checkbox}
+        checked={selected.has(data.id)}
+        onChange={(e) => onSelectOne(data.id, e.target.checked)}
+        aria-label={`Select ${data.name}`}
+      />
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, onSelectOne]);
+
+  const allSelected  = rows.length > 0 && rows.every((r) => selected.has(r.id));
   const someSelected = rows.some((r) => selected.has(r.id)) && !allSelected;
 
-  const start = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
-  const end   = Math.min(page * pageSize, totalRows);
+  const CheckboxHeader = useCallback(() => (
+    <input
+      type="checkbox"
+      className={styles.checkbox}
+      checked={allSelected}
+      ref={(el) => { if (el) el.indeterminate = someSelected; }}
+      onChange={(e) => onSelectAll(e.target.checked)}
+      aria-label="Select all"
+    />
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [allSelected, someSelected, onSelectAll]);
 
-  const pages = buildPages(page, totalPages);
+  const columnDefs = useMemo(() => [
+    {
+      headerComponent: CheckboxHeader,
+      cellRenderer: CheckboxCell,
+      width: 44,
+      minWidth: 44,
+      maxWidth: 44,
+      sortable: false,
+      filter: false,
+      resizable: false,
+      pinned: 'left',
+    },
+    {
+      field: 'id',
+      headerName: 'Employee ID',
+      cellRenderer: EmpIdCell,
+      width: 115,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      headerName: 'Employee Name',
+      cellRenderer: NameCell,
+      width: 185,
+      sortable: false,
+      filter: false,
+    },
+    {
+      field: 'email',
+      headerName: 'Email',
+      width: 200,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      field: 'department',
+      headerName: 'Department',
+      cellRenderer: DeptCell,
+      width: 140,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      field: 'designation',
+      headerName: 'Designation',
+      width: 145,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      field: 'employmentType',
+      headerName: 'Emp. Type',
+      cellRenderer: TypeCell,
+      width: 115,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      field: 'joiningDate',
+      headerName: 'Joining Date',
+      cellRenderer: DateCell,
+      width: 125,
+      filter: 'agDateColumnFilter',
+    },
+    {
+      field: 'status',
+      headerName: 'Status',
+      cellRenderer: StatusCell,
+      width: 105,
+      filter: 'agTextColumnFilter',
+    },
+    {
+      headerName: 'Actions',
+      cellRenderer: ActionsCell,
+      width: 110,
+      sortable: false,
+      filter: false,
+      pinned: 'right',
+    },
+  ], [CheckboxHeader, CheckboxCell, ActionsCell]);
 
-  const selectedRows = rows.filter((r) => selected.has(r.id));
-  const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
+  const PAGE_SIZES = [10, 20, 50];
 
   return (
     <div className={styles.card}>
@@ -55,124 +216,24 @@ export default function EmpTable({
         </div>
       )}
 
-      {/* Table */}
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th className={styles.checkTh}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={allSelected}
-                  ref={(el) => { if (el) el.indeterminate = someSelected; }}
-                  onChange={(e) => onSelectAll(e.target.checked)}
-                  aria-label="Select all"
-                />
-              </th>
-              <th>Employee ID</th>
-              <th>Employee Name</th>
-              <th>Email</th>
-              <th>Department</th>
-              <th>Designation</th>
-              <th>Emp. Type</th>
-              <th>Joining Date</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={10} className={styles.empty}>
-                  <div className={styles.emptyInner}>
-                    <span className={styles.emptyIcon}>🔍</span>
-                    <strong>No employees found</strong>
-                    <span>Try adjusting your search or filters.</span>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              rows.map((emp) => {
-                const isSelected = selected.has(emp.id);
-                return (
-                  <tr key={emp.id} className={`${styles.row} ${isSelected ? styles.rowSelected : ''}`}>
-                    <td className={styles.checkTd}>
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={isSelected}
-                        onChange={(e) => onSelectOne(emp.id, e.target.checked)}
-                        aria-label={`Select ${emp.name}`}
-                      />
-                    </td>
-                    <td>
-                      <span className={styles.empId}>{emp.id}</span>
-                    </td>
-                    <td>
-                      <div className={styles.nameCell}>
-                        <div className={styles.avatar}>
-                          {emp.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
-                        </div>
-                        <div>
-                          <div className={styles.empName}>{emp.name}</div>
-                          <div className={styles.empLocation}>{emp.location}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className={styles.email}>{emp.email}</td>
-                    <td>
-                      <span className={styles.deptBadge}>{emp.department}</span>
-                    </td>
-                    <td className={styles.designation}>{emp.designation}</td>
-                    <td><TypeBadge type={emp.employmentType} /></td>
-                    <td className={styles.date}>
-                      {new Date(emp.joiningDate).toLocaleDateString('en-US', {
-                        year: 'numeric', month: 'short', day: '2-digit',
-                      })}
-                    </td>
-                    <td><StatusBadge status={emp.status} /></td>
-                    <td>
-                      <div className={styles.actions}>
-                        <button
-                          className={`${styles.actionBtn} ${styles.viewBtn}`}
-                          title="View"
-                          onClick={() => onView(emp)}
-                        >
-                          <Eye size={14} />
-                        </button>
-                        <button
-                          className={`${styles.actionBtn} ${styles.editBtn}`}
-                          title="Edit"
-                          onClick={() => onEdit(emp)}
-                        >
-                          <Pencil size={14} />
-                        </button>
-                        {emp.status === 'Inactive' ? (
-                          <button
-                            className={`${styles.actionBtn} ${styles.activateBtn}`}
-                            title="Activate"
-                            onClick={() => onToggleStatus([emp.id])}
-                          >
-                            <Power size={14} />
-                          </button>
-                        ) : (
-                          <button
-                            className={`${styles.actionBtn} ${styles.deactivateBtn}`}
-                            title="Deactivate"
-                            onClick={() => onToggleStatus([emp.id])}
-                          >
-                            <PowerOff size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+      {/* AG Grid */}
+      <div className={`ag-theme-quartz ${styles.gridWrapper}`}>
+        <AgGridReact
+          rowData={rows}
+          columnDefs={columnDefs}
+          rowHeight={40}
+          headerHeight={38}
+          defaultColDef={{ cellStyle: { display: 'flex', alignItems: 'center' } }}
+          suppressMovableColumns
+          suppressCellFocus
+          noRowsOverlayComponent={() => (
+            <div className={styles.emptyInner}>
+              <span className={styles.emptyIcon}>🔍</span>
+              <strong>No employees found</strong>
+              <span>Try adjusting your search or filters.</span>
+            </div>
+          )}
+        />
       </div>
 
       {/* Pagination */}
@@ -194,9 +255,9 @@ export default function EmpTable({
 
         <div className={styles.pageControls}>
           <button className={styles.pageBtn} disabled={page === 1} onClick={() => onPageChange(page - 1)} aria-label="Previous">
-            <ChevronLeft size={15} />
+            ‹
           </button>
-          {pages.map((p, i) =>
+          {buildPages(page, totalPages).map((p, i) =>
             p === '…' ? (
               <span key={`e${i}`} className={styles.ellipsis}>…</span>
             ) : (
@@ -210,7 +271,7 @@ export default function EmpTable({
             )
           )}
           <button className={styles.pageBtn} disabled={page === totalPages} onClick={() => onPageChange(page + 1)} aria-label="Next">
-            <ChevronRight size={15} />
+            ›
           </button>
         </div>
       </div>

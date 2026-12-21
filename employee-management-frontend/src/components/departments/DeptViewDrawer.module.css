@@ -173,34 +173,23 @@
 .infoLabel { font-size: 11px; color: var(--text-muted); }
 .infoValue { font-size: 13.5px; font-weight: 500; color: var(--text-primary); margin-top: 1px; overflow-wrap: anywhere; }
 
-/* ── Employee mini-table ── */
+/* ── Employee mini AG Grid ── */
 .noEmp { font-size: 13px; color: var(--text-muted); padding: 12px 0; }
-.empTableWrap {
-  overflow-x: auto;
+.empGridWrapper {
+  width: 100%;
   border-radius: var(--radius);
   border: 1px solid var(--border);
+  overflow: hidden;
+  --ag-font-family: var(--sans);
+  --ag-font-size: 12.5px;
+  --ag-header-background-color: var(--gray-50);
+  --ag-header-foreground-color: var(--text-muted);
+  --ag-row-hover-color: var(--gray-50);
+  --ag-border-color: var(--border);
+  --ag-row-border-color: var(--gray-100);
+  --ag-cell-horizontal-padding: 12px;
+  --ag-header-column-separator-display: none;
 }
-.empTable { width: 100%; border-collapse: collapse; min-width: 420px; }
-.empTable th {
-  padding: 9px 12px;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-  background: var(--gray-50);
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-.empTable td {
-  padding: 11px 12px;
-  font-size: 12.5px;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--gray-100);
-  vertical-align: middle;
-}
-.empTable tr:last-child td { border-bottom: none; }
-.empTable tr:hover td      { background: var(--gray-50); }
 
 .empId {
   font-family: ui-monospace, Consolas, monospace;

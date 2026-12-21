@@ -1,5 +1,9 @@
-import { X, Building2, MapPin, Calendar, Hash, FileText, Users } from 'lucide-react';
+import { useMemo } from 'react';
+import { X, Building2, MapPin, Calendar, Hash, Users } from 'lucide-react';
+import { AgGridReact } from 'ag-grid-react';
 import styles from './DeptViewDrawer.module.css';
+
+/* ── Shared sub-components ──────────────────────────────────────────────── */
 
 function StatusBadge({ status }) {
   return (
@@ -21,10 +25,69 @@ function InfoRow({ icon: Icon, label, value }) {
   );
 }
 
+/* ── AG Grid cell renderers for the employees mini-table ────────────────── */
+
+function EmpIdCell({ value }) {
+  return <span className={styles.empId}>{value}</span>;
+}
+
+function EmpNameCell({ data }) {
+  if (!data) return null;
+  return (
+    <div className={styles.empNameCell}>
+      <div className={styles.empAvatar}>
+        {data.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+      </div>
+      <div>
+        <div className={styles.empName}>{data.name}</div>
+        <div className={styles.empEmail}>{data.email}</div>
+      </div>
+    </div>
+  );
+}
+
+function EmpStatusCell({ value }) {
+  const cls =
+    value === 'Active'   ? styles.empActive   :
+    value === 'Inactive' ? styles.empInactive :
+                           styles.empLeave;
+  return <span className={`${styles.empStatus} ${cls}`}>{value}</span>;
+}
+
+/* ── Main component ─────────────────────────────────────────────────────── */
+
 export default function DeptViewDrawer({ department, employees, onClose, onEdit }) {
   if (!department) return null;
 
   const deptEmployees = employees.filter((e) => e.department === department.name);
+
+  const columnDefs = useMemo(() => [
+    {
+      field: 'id',
+      headerName: 'ID',
+      cellRenderer: EmpIdCell,
+      width: 90,
+    },
+    {
+      headerName: 'Name',
+      cellRenderer: EmpNameCell,
+      flex: 1,
+      minWidth: 180,
+      sortable: false,
+    },
+    {
+      field: 'designation',
+      headerName: 'Designation',
+      flex: 1,
+      minWidth: 140,
+    },
+    {
+      field: 'status',
+      headerName: 'Status',
+      cellRenderer: EmpStatusCell,
+      width: 110,
+    },
+  ], []);
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -80,7 +143,7 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
 
           <div className={styles.divider} />
 
-          {/* Employees table */}
+          {/* Employees mini AG Grid */}
           <div className={styles.section}>
             <div className={styles.sectionTitle}>
               Employees in this Department
@@ -90,45 +153,16 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
             {deptEmployees.length === 0 ? (
               <div className={styles.noEmp}>No employees assigned to this department.</div>
             ) : (
-              <div className={styles.empTableWrap}>
-                <table className={styles.empTable}>
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Name</th>
-                      <th>Designation</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {deptEmployees.map((emp) => (
-                      <tr key={emp.id}>
-                        <td><span className={styles.empId}>{emp.id}</span></td>
-                        <td>
-                          <div className={styles.empNameCell}>
-                            <div className={styles.empAvatar}>
-                              {emp.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
-                            </div>
-                            <div>
-                              <div className={styles.empName}>{emp.name}</div>
-                              <div className={styles.empEmail}>{emp.email}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className={styles.empDesig}>{emp.designation}</td>
-                        <td>
-                          <span className={`${styles.empStatus} ${
-                            emp.status === 'Active'   ? styles.empActive   :
-                            emp.status === 'Inactive' ? styles.empInactive :
-                                                        styles.empLeave
-                          }`}>
-                            {emp.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className={`ag-theme-quartz ${styles.empGridWrapper}`}>
+                <AgGridReact
+                  rowData={deptEmployees}
+                  columnDefs={columnDefs}
+                  rowHeight={52}
+                  headerHeight={40}
+                  suppressMovableColumns
+                  suppressCellFocus
+                  domLayout="autoHeight"
+                />
               </div>
             )}
           </div>
@@ -136,7 +170,6 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
 
         {/* Footer */}
         <div className={styles.footer}>
-          {/* X close — visible on mobile only */}
           <button className={styles.footerCloseBtn} onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>

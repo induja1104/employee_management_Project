@@ -6,77 +6,34 @@
   overflow: hidden;
 }
 
-/* Selection bar */
+/* ── Selection bar ── */
 .selectionBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px;
+  padding: 9px 20px;
   background: var(--primary-light);
-  border-bottom: 1px solid rgba(79 70 229 / 0.2);
+  border-bottom: 1px solid rgba(79 70 229 / 0.15);
   font-size: 13px;
   font-weight: 600;
   color: var(--primary);
 }
-
 .selBarDeactivateBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: var(--radius);
-  background: var(--danger);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 13px; border-radius: var(--radius);
+  background: var(--danger); color: #fff; font-size: 12px; font-weight: 600;
   transition: background 0.15s;
 }
 .selBarDeactivateBtn:hover { background: #dc2626; }
-
 .selBarActivateBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: var(--radius);
-  background: var(--success);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 13px; border-radius: var(--radius);
+  background: var(--success); color: #fff; font-size: 12px; font-weight: 600;
   transition: background 0.15s;
 }
 .selBarActivateBtn:hover { background: #059669; }
 
-/* Table */
-.tableWrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 980px;
-}
-
-.table th {
-  padding: 11px 14px;
-  text-align: left;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--text-muted);
-  background: var(--gray-50);
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-
-.checkTh, .checkTd {
-  width: 44px;
-  padding: 11px 0 11px 16px !important;
-}
-
+/* ── Checkbox ── */
 .checkbox {
   width: 15px;
   height: 15px;
@@ -84,160 +41,174 @@
   cursor: pointer;
 }
 
-.table td {
-  padding: 13px 14px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--gray-100);
-  vertical-align: middle;
-}
-
-.row:last-child td { border-bottom: none; }
-.row:hover td { background: var(--gray-50); }
-.rowSelected td { background: color-mix(in srgb, var(--primary) 4%, white) !important; }
-
-/* Cells */
+/* ── Employee ID ── */
 .empId {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 12px;
   font-weight: 600;
   color: var(--primary);
-  background: var(--primary-light);
-  padding: 2px 7px;
-  border-radius: 4px;
-  white-space: nowrap;
 }
 
+/* ── Name cell ── */
 .nameCell {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
 }
-
 .avatar {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 99px;
   background: var(--primary);
   color: #fff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
-
 .empName {
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
-  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
 }
-
 .empLocation {
   font-size: 11.5px;
   color: var(--text-muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
 }
 
-.email { white-space: nowrap; font-size: 12.5px; }
-
-.deptBadge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 500;
-  background: var(--info-light);
-  color: var(--info);
-  white-space: nowrap;
+/* ── Department — plain text ── */
+.deptText {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
-.designation { white-space: nowrap; font-size: 12.5px; }
-
-.typeBadge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 500;
-  background: var(--warning-light);
-  color: var(--warning);
-  white-space: nowrap;
+/* ── Employment type — plain text ── */
+.typeText {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
-.date { white-space: nowrap; color: var(--text-muted); font-size: 12.5px; }
-
-/* Status badges */
-.badge {
+/* ── Status — plain coloured text with dot, no box ── */
+.statusActive,
+.statusInactive,
+.statusLeave {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 600;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
 }
-.badgeActive   { background: var(--success-light); color: var(--success); }
-.badgeInactive { background: var(--danger-light);  color: var(--danger);  }
-.badgeLeave    { background: var(--warning-light); color: var(--warning); }
+.statusActive   { color: var(--success); }
+.statusInactive { color: var(--danger);  }
+.statusLeave    { color: var(--warning); }
 
 .dot {
-  width: 6px; height: 6px;
+  width: 6px;
+  height: 6px;
   border-radius: 99px;
   background: currentColor;
   flex-shrink: 0;
 }
 
-/* Action buttons */
-.actions { display: flex; gap: 5px; }
-
+/* ── Action buttons ── */
+.actions { display: flex; gap: 4px; align-items: center; }
 .actionBtn {
-  width: 28px;
-  height: 28px;
+  width: 28px; height: 28px;
   border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
   transition: background 0.15s, color 0.15s;
 }
+.viewBtn       { color: var(--info);    }
+.editBtn       { color: var(--warning); }
+.deactivateBtn { color: var(--danger);  }
+.activateBtn   { color: var(--success); }
+.viewBtn:hover       { background: var(--info-light);    }
+.editBtn:hover       { background: var(--warning-light); }
+.deactivateBtn:hover { background: var(--danger-light);  }
+.activateBtn:hover   { background: var(--success-light); }
 
-.viewBtn       { background: var(--info-light);    color: var(--info);    }
-.editBtn       { background: var(--warning-light); color: var(--warning); }
-.deactivateBtn { background: var(--danger-light);  color: var(--danger);  }
-.activateBtn   { background: var(--success-light); color: var(--success); }
+/* ── AG Grid wrapper ── */
+.gridWrapper {
+  width: 100%;
+  height: 500px;
+  --ag-font-family: var(--sans);
+  --ag-font-size: 13px;
+  --ag-background-color: #fff;
+  --ag-header-background-color: var(--gray-50);
+  --ag-header-foreground-color: var(--gray-600);
+  --ag-header-height: 38px;
+  --ag-row-height: 40px;
+  --ag-row-hover-color: var(--gray-50);
+  --ag-selected-row-background-color: color-mix(in srgb, var(--primary) 4%, white);
+  --ag-border-color: var(--border);
+  --ag-row-border-color: var(--gray-100);
+  --ag-cell-horizontal-padding: 12px;
+  --ag-cell-vertical-padding: 0px;
+  --ag-internal-padded-row-height: 40px;
+  --ag-header-column-separator-display: none;
+  --ag-wrapper-border-radius: 0;
+  --ag-borders: none;
+  --ag-row-border-style: solid;
+  --ag-row-border-width: 1px;
+  border-top: 1px solid var(--border);
+}
 
-.viewBtn:hover       { background: var(--info);    color: #fff; }
-.editBtn:hover       { background: var(--warning); color: #fff; }
-.deactivateBtn:hover { background: var(--danger);  color: #fff; }
-.activateBtn:hover   { background: var(--success); color: #fff; }
+/* Force header cells to vertically centre their text */
+.gridWrapper :global(.ag-header-cell-text) {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--gray-500);
+}
 
-/* Empty */
-.empty { padding: 64px 16px !important; text-align: center; }
+.gridWrapper :global(.ag-header-cell) {
+  display: flex;
+  align-items: center;
+}
+
+.gridWrapper :global(.ag-cell) {
+  display: flex !important;
+  align-items: center !important;
+  line-height: normal;
+}
+
+/* ── Empty overlay ── */
 .emptyInner { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.emptyIcon { font-size: 32px; }
-.emptyInner strong { font-size: 15px; color: var(--text-primary); }
-.emptyInner span   { font-size: 13px; color: var(--text-muted); }
+.emptyIcon  { font-size: 28px; }
+.emptyInner strong { font-size: 14px; color: var(--text-primary); }
+.emptyInner span   { font-size: 12.5px; color: var(--text-muted); }
 
-/* Pagination */
+/* ── Pagination ── */
 .pagination {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
+  padding: 12px 20px;
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
   gap: 10px;
 }
-
 .pageSizeWrap { display: flex; align-items: center; gap: 8px; }
-
 .pageMeta { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
-
 .pageSizeSelect {
-  padding: 5px 24px 5px 8px;
+  padding: 4px 24px 4px 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: 12.5px;
@@ -250,27 +221,17 @@
   cursor: pointer;
   font-family: var(--sans);
 }
-
-.pageControls { display: flex; align-items: center; gap: 3px; }
-
+.pageControls { display: flex; align-items: center; gap: 2px; }
 .pageBtn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 6px;
+  min-width: 30px; height: 30px; padding: 0 6px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  color: var(--text-secondary);
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--text-secondary);
   border: 1px solid transparent;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-
 .pageBtn:hover:not(:disabled) { background: var(--gray-100); border-color: var(--border); }
 .pageBtn:disabled { opacity: 0.35; cursor: not-allowed; }
 .pageBtnActive { background: var(--primary) !important; color: #fff !important; border-color: var(--primary) !important; }
-
-.ellipsis { font-size: 13px; color: var(--text-muted); padding: 0 4px; line-height: 32px; }
+.ellipsis { font-size: 13px; color: var(--text-muted); padding: 0 4px; line-height: 30px; }
