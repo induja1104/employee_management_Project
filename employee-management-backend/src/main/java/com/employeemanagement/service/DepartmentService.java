@@ -1,7 +1,9 @@
 package com.employeemanagement.service;
 
-import org.springframework.stereotype.Service;
+import com.employeemanagement.dto.department.DepartmentCreateRequest;
+import com.employeemanagement.dto.department.DepartmentResponse;
 
-@Service
-public class DepartmentService {
+public interface DepartmentService {
+
+    DepartmentResponse create(DepartmentCreateRequest request);
 }

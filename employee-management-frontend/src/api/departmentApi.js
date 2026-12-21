@@ -1,0 +1,43 @@
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
+
+/**
+ * POST /departments
+ *
+ * Sends a create-department request to the backend.
+ *
+ * @param {{ name: string, description?: string, location?: string, isActive?: boolean }} payload
+ * @returns {Promise<object>} the created DepartmentResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function createDepartment(payload) {
+  const response = await fetch(`${BASE_URL}/departments`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      // 409 Conflict — duplicate name
+      if (response.status === 409 && body.message) {
+        errorMessage = body.message;
+      }
+      // 400 Bad Request — validation errors
+      else if (response.status === 400 && body.fieldErrors) {
+        const fields = Object.entries(body.fieldErrors)
+          .map(([f, m]) => `${f}: ${m}`)
+          .join('; ');
+        errorMessage = fields;
+      } else if (response.status === 400 && body.message) {
+        errorMessage = body.message;
+      }
+    } catch (_) {
+      // response body was not JSON — keep the status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}

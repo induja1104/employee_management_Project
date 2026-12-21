@@ -21,6 +21,10 @@ spring:
   jooq:
     sql-dialect: POSTGRES
 
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
 server:
   port: ${SERVER_PORT:8080}
   servlet:
