@@ -12,7 +12,7 @@ import DeptViewDrawer from '../components/departments/DeptViewDrawer';
 import styles         from './DepartmentsPage.module.css';
 
 // ─── Filter helpers ───────────────────────────────────────────────────────────
-const DEFAULT_FILTERS = { search: '', status: '', sortBy: 'name', sortDirection: 'ASC' };
+const DEFAULT_FILTERS = { search: '', status: '', sortBy: 'name', sortDirection: 'ASC', includeInactive: true };
 
 function countActiveFilters(f) {
   let n = 0;
@@ -249,10 +249,10 @@ export default function DepartmentsPage() {
     setFetchError(null);
     try {
       // includeInactive logic:
-      // - no status filter → show only active (default)
-      // - Inactive filter  → includeInactive: true, then narrow client-side
-      // - Active filter    → includeInactive: false (only active returned)
-      const includeInactive = filters.status === 'Inactive' ? true : false;
+      // - no status filter → show all (active + inactive)
+      // - Active filter    → show only active
+      // - Inactive filter  → includeInactive: true, narrow client-side
+      const includeInactive = filters.status === 'Active' ? false : true;
 
       const data = await getAllDepartments({
         page:            currentPage,
