@@ -202,3 +202,16 @@
 .pageBtn:disabled { opacity: 0.35; cursor: not-allowed; }
 .pageBtnActive { background: var(--primary) !important; color: #fff !important; border-color: var(--primary) !important; }
 .ellipsis { font-size: 13px; color: var(--text-muted); padding: 0 4px; line-height: 30px; }
+
+@media (max-width: 640px) {
+  .pagination {
+    flex-wrap: nowrap;
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .pageSizeWrap { gap: 4px; }
+  .pageMeta { font-size: 11px; }
+  .pageSizeSelect { font-size: 11px; padding: 3px 20px 3px 6px; }
+  .pageBtn { min-width: 26px; height: 26px; font-size: 12px; }
+  .ellipsis { font-size: 12px; line-height: 26px; }
+}
