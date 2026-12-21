@@ -26,6 +26,15 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
+    /** GET /employees */
+    @GetMapping
+    public ResponseEntity<List<EmployeeResponse>> getAll() {
+        log.info("[EmployeeController] getAll");
+        List<EmployeeResponse> response = employeeService.getAll();
+        log.info("[EmployeeController] getAll — returning {} employees", response.size());
+        return ResponseEntity.ok(response);
+    }
+
     /** GET /employees/dropdown/employment-types */
     @GetMapping("/dropdown/employment-types")
     public ResponseEntity<List<DropdownOption>> getEmploymentTypes() {

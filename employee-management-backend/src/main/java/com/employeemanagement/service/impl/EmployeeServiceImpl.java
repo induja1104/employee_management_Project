@@ -35,6 +35,13 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<EmployeeResponse> getAll() {
+        log.info("[EmployeeService] getAll");
+        return employeeMapper.toResponseList(employeeRepository.findAll());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DropdownOption> getEmploymentTypes() {
         return employeeRepository.findActiveOptionsByListName("Employment Type");
     }

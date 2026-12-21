@@ -6,6 +6,7 @@ import StatsDrawer   from '../components/employees/StatsDrawer';
 import ViewDrawer    from '../components/employees/ViewDrawer';
 import EmployeeModal from '../components/employees/EmployeeModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import { getEmployees } from '../api/employeeApi';
 import styles        from './EmployeesPage.module.css';
 
 // ─── Default filter state ─────────────────────────────────────────────────────
@@ -57,6 +58,13 @@ function applyFilters(employees, f) {
 export default function EmployeesPage({ initialAction, onInitialActionConsumed }) {
   // Data
   const [employees, setEmployees] = useState([]);
+
+  // Fetch all employees on mount
+  useEffect(() => {
+    getEmployees()
+      .then((data) => setEmployees(data))
+      .catch((err) => console.error('[EmployeesPage] load failed:', err));
+  }, []);
 
   // Filters (pending = what user is editing; applied = what table sees)
   const [pendingFilters, setPendingFilters] = useState(DEFAULT_FILTERS);
