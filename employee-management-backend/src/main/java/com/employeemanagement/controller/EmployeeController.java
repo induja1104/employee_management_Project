@@ -1,7 +1,7 @@
 package com.employeemanagement.controller;
 
+import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
-import com.employeemanagement.dto.employee.EmployeeDropdownResponse;
 import com.employeemanagement.dto.employee.EmployeeResponse;
 import com.employeemanagement.service.EmployeeService;
 import jakarta.validation.Valid;
@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/employees")
@@ -25,31 +26,31 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
-    /**
-     * GET /employees/dropdown-options
-     * Returns all active Employment Types, Statuses, Designations, and Skills
-     * needed to populate the employee form dropdowns.
-     */
-    @GetMapping("/dropdown-options")
-    public ResponseEntity<EmployeeDropdownResponse> getDropdownOptions() {
-        log.info("[EmployeeController] getDropdownOptions");
-        EmployeeDropdownResponse response = employeeService.getDropdownOptions();
-        log.info("[EmployeeController] getDropdownOptions — employmentTypes={} statuses={} designations={} skills={}",
-                response.getEmploymentTypes().size(),
-                response.getStatuses().size(),
-                response.getDesignations().size(),
-                response.getSkills().size());
-        return ResponseEntity.ok(response);
+    /** GET /employees/dropdown/employment-types */
+    @GetMapping("/dropdown/employment-types")
+    public ResponseEntity<List<DropdownOption>> getEmploymentTypes() {
+        return ResponseEntity.ok(employeeService.getEmploymentTypes());
     }
 
-    /**
-     * POST /employees
-     * Creates a new employee.
-     *
-     * @param request validated request body
-     * @return 201 Created with the new employee in the body and a
-     *         {@code Location} header pointing to {@code /employees/{id}}
-     */
+    /** GET /employees/dropdown/designations */
+    @GetMapping("/dropdown/designations")
+    public ResponseEntity<List<DropdownOption>> getDesignations() {
+        return ResponseEntity.ok(employeeService.getDesignations());
+    }
+
+    /** GET /employees/dropdown/statuses */
+    @GetMapping("/dropdown/statuses")
+    public ResponseEntity<List<DropdownOption>> getStatuses() {
+        return ResponseEntity.ok(employeeService.getStatuses());
+    }
+
+    /** GET /employees/dropdown/skills */
+    @GetMapping("/dropdown/skills")
+    public ResponseEntity<List<DropdownOption>> getSkills() {
+        return ResponseEntity.ok(employeeService.getSkills());
+    }
+
+    /** POST /employees */
     @PostMapping
     public ResponseEntity<EmployeeResponse> create(
             @Valid @RequestBody EmployeeCreateRequest request) {

@@ -1,7 +1,7 @@
 package com.employeemanagement.service.impl;
 
+import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
-import com.employeemanagement.dto.employee.EmployeeDropdownResponse;
 import com.employeemanagement.dto.employee.EmployeeResponse;
 import com.employeemanagement.handler.EmployeeCreateHandler;
 import com.employeemanagement.mapper.EmployeeMapper;
@@ -27,25 +27,33 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeResponse create(EmployeeCreateRequest request) {
         log.info("[EmployeeService] create — name='{}' email='{}'",
                 request.getName(), request.getEmail());
-
-        EmployeeCreateHandler.CreateEmployeeCommand command =
+        return employeeCreateHandler.execute(
                 EmployeeCreateHandler.CreateEmployeeCommand.builder()
                         .request(request)
-                        .build();
-
-        return employeeCreateHandler.execute(command);
+                        .build());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public EmployeeDropdownResponse getDropdownOptions() {
-        log.info("[EmployeeService] getDropdownOptions");
+    public List<DropdownOption> getEmploymentTypes() {
+        return employeeRepository.findActiveOptionsByListName("Employment Type");
+    }
 
-        return EmployeeDropdownResponse.builder()
-                .employmentTypes(employeeRepository.findActiveOptionsByListName("Employment Type"))
-                .statuses(employeeRepository.findActiveOptionsByListName("Employee Status"))
-                .designations(employeeRepository.findActiveOptionsByListName("Designation"))
-                .skills(employeeRepository.findActiveOptionsByListName("Skill"))
-                .build();
+    @Override
+    @Transactional(readOnly = true)
+    public List<DropdownOption> getDesignations() {
+        return employeeRepository.findActiveOptionsByListName("Designation");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DropdownOption> getStatuses() {
+        return employeeRepository.findActiveOptionsByListName("Employee Status");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DropdownOption> getSkills() {
+        return employeeRepository.findActiveOptionsByListName("Skill");
     }
 }

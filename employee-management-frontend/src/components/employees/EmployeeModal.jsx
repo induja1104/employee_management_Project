@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, User, Mail, Briefcase, Calendar, ChevronDown, Search, Check, Globe, MapPin } from 'lucide-react';
 import { COUNTRIES, STATES_BY_COUNTRY, PHONE_COUNTRIES } from '../../data/locationData';
-import { getEmployeeDropdownOptions, getDepartmentsDropdown, createEmployee } from '../../api/employeeApi';
+import { getEmploymentTypes, getDesignations, getStatuses, getSkills, getDepartmentsDropdown, createEmployee } from '../../api/employeeApi';
 import SearchSelect from '../ui/SearchSelect';
 import MultiSelect  from '../ui/MultiSelect';
 import styles from './EmployeeModal.module.css';
@@ -140,12 +140,19 @@ export default function EmployeeModal({ open, mode, employee, onClose, onSave })
   useEffect(() => {
     if (!open) return;
 
-    Promise.all([getDepartmentsDropdown(), getEmployeeDropdownOptions()])
-      .then(([depts, opts]) => {
-        setDepartments(depts);                   // [{ id, name }]
-        setEmploymentTypes(opts.employmentTypes); // [{ id, name }]
-        setStatuses(opts.statuses);               // [{ id, name }]
-        setSkills(opts.skills);                   // [{ id, name }]
+    Promise.all([
+      getDepartmentsDropdown(),
+      getEmploymentTypes(),
+      getDesignations(),
+      getStatuses(),
+      getSkills(),
+    ])
+      .then(([depts, empTypes, desigs, stats, skills]) => {
+        setDepartments(depts);        // [{ id, name }]
+        setEmploymentTypes(empTypes); // [{ id, name }]
+        setDesignations(desigs);      // [{ id, name }]
+        setStatuses(stats);           // [{ id, name }]
+        setSkills(skills);            // [{ id, name }]
       })
       .catch((err) => console.error('[EmployeeModal] dropdown fetch failed:', err));
   // eslint-disable-next-line react-hooks/exhaustive-deps

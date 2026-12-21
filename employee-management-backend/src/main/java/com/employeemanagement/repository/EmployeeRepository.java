@@ -1,6 +1,6 @@
 package com.employeemanagement.repository;
 
-import com.employeemanagement.dto.employee.EmployeeDropdownResponse.DropdownOption;
+import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.generated.jooq.tables.records.EmployeesRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

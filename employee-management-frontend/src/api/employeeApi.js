@@ -56,29 +56,42 @@ export async function createEmployee(payload) {
 }
 
 /**
- * GET /employees/dropdown-options
- *
- * Returns all active dropdown options for the employee form:
- * employmentTypes, statuses, and skills.
- * Each option has { id: UUID, name: string }.
- *
- * @returns {Promise<{ employmentTypes: Option[], statuses: Option[], skills: Option[] }>}
- * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ * GET /employees/dropdown/employment-types
+ * @returns {Promise<Array<{ id: string, name: string }>>}
  */
-export async function getEmployeeDropdownOptions() {
-  const response = await fetch(`${BASE_URL}/employees/dropdown-options`);
+export async function getEmploymentTypes() {
+  const response = await fetch(`${BASE_URL}/employees/dropdown/employment-types`);
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  return response.json();
+}
 
-  if (!response.ok) {
-    let errorMessage = `Request failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (body.message) errorMessage = body.message;
-    } catch (_) {
-      // non-JSON body — keep status-code message
-    }
-    throw new Error(errorMessage);
-  }
+/**
+ * GET /employees/dropdown/designations
+ * @returns {Promise<Array<{ id: string, name: string }>>}
+ */
+export async function getDesignations() {
+  const response = await fetch(`${BASE_URL}/employees/dropdown/designations`);
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  return response.json();
+}
 
+/**
+ * GET /employees/dropdown/statuses
+ * @returns {Promise<Array<{ id: string, name: string }>>}
+ */
+export async function getStatuses() {
+  const response = await fetch(`${BASE_URL}/employees/dropdown/statuses`);
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  return response.json();
+}
+
+/**
+ * GET /employees/dropdown/skills
+ * @returns {Promise<Array<{ id: string, name: string }>>}
+ */
+export async function getSkills() {
+  const response = await fetch(`${BASE_URL}/employees/dropdown/skills`);
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
   return response.json();
 }
 
