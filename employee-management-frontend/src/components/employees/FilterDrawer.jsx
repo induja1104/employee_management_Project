@@ -2,16 +2,7 @@ import { X, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import MultiSelect     from '../ui/MultiSelect';
 import DateRangePicker from '../ui/DateRangePicker';
 import Toggle          from '../ui/Toggle';
-import {
-  EMPLOYMENT_TYPES,
-  ALL_SKILLS,
-  STATUSES,
-} from '../../data/employeeData';
 import styles from './FilterDrawer.module.css';
-
-const FILTER_DEPARTMENTS = [
-  'Engineering', 'Human Resources', 'Finance', 'Marketing', 'Sales',
-];
 
 function countActive(f) {
   let n = 0;
@@ -25,7 +16,10 @@ function countActive(f) {
   return n;
 }
 
-export default function FilterDrawer({ open, filters, onChange, onApply, onReset, onClose }) {
+export default function FilterDrawer({
+  open, filters, onChange, onApply, onReset, onClose,
+  departments = [], employmentTypes = [], statuses = [], skills = [],
+}) {
   if (!open) return null;
 
   function set(key, val) { onChange({ ...filters, [key]: val }); }
@@ -76,8 +70,8 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
                   onChange={(e) => set('department', e.target.value)}
                 >
                   <option value="">All Departments</option>
-                  {FILTER_DEPARTMENTS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.name}>{d.name}</option>
                   ))}
                 </select>
               </div>
@@ -85,7 +79,7 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
               <div className={styles.splitCol}>
                 <label className={styles.sectionLabel}>Skills</label>
                 <MultiSelect
-                  options={ALL_SKILLS}
+                  options={skills.map((s) => s.name)}
                   value={filters.skills}
                   onChange={(v) => set('skills', v)}
                   placeholder="Select one or more skills…"
@@ -100,7 +94,7 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
           <section className={styles.section}>
             <label className={styles.sectionLabel}>Employment Type</label>
             <div className={styles.radioGroup}>
-              {['', ...EMPLOYMENT_TYPES].map((t) => {
+              {['', ...employmentTypes.map((t) => t.name)].map((t) => {
                 const id      = `emptype-radio-${t || 'all'}`;
                 const checked = filters.employmentType === t;
                 return (
@@ -134,7 +128,7 @@ export default function FilterDrawer({ open, filters, onChange, onApply, onReset
           <section className={styles.section}>
             <label className={styles.sectionLabel}>Employee Status</label>
             <div className={styles.radioGroup}>
-              {['', ...STATUSES].map((s) => {
+              {['', ...statuses.map((s) => s.name)].map((s) => {
                 const id      = `status-radio-${s || 'all'}`;
                 const checked = filters.status === s;
                 return (

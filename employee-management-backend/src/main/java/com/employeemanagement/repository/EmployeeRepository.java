@@ -1,16 +1,22 @@
 package com.employeemanagement.repository;
 
 import com.employeemanagement.dto.employee.DropdownOption;
+import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
 import com.employeemanagement.generated.jooq.tables.records.EmployeesRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.Record2;
+import org.jooq.SortField;
+import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -19,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.employeemanagement.generated.jooq.tables.Departments.DEPARTMENTS;
 import static com.employeemanagement.generated.jooq.tables.Employees.EMPLOYEES;
@@ -141,13 +148,130 @@ public class EmployeeRepository {
 
     // ── FindAll ───────────────────────────────────────────────────────────────
 
+    // Aliases used by the GetAll query. list_values has no generated jOOQ class,
+    // so the employment-type / status joins are written with plain SQL fields.
+    private static final Table<?> EMPLOYMENT_TYPE_LV = DSL.table("list_values").as("et");
+    private static final Table<?> STATUS_LV          = DSL.table("list_values").as("st");
+
+    private static final Field<UUID>   ET_ID   = DSL.field("et.id",   UUID.class);
+    private static final Field<String> ET_NAME = DSL.field("et.name", String.class);
+    private static final Field<UUID>   ST_ID   = DSL.field("st.id",   UUID.class);
+    private static final Field<String> ST_NAME = DSL.field("st.name", String.class);
+
     /**
-     * Returns all employee records ordered by created_on descending.
+     * Returns a page of employee records matching the given filters and sort.
+     *
+     * <p>Department and list_values are LEFT JOINed so the search filter and
+     * the {@code department} / {@code employmentType} / {@code status} sort
+     * options can operate on the resolved names, mirroring how
+     * {@link DepartmentRepository#findAll} works for departments.
      */
-    public List<EmployeesRecord> findAll() {
-        return dsl.selectFrom(EMPLOYEES)
-                .orderBy(EMPLOYEES.CREATED_ON.desc())
+    public List<EmployeesRecord> findAll(GetAllEmployeesRequest request) {
+        int page     = request.getPage()     == null ? 1  : request.getPage();
+        int pageSize = request.getPageSize() == null ? 25 : request.getPageSize();
+        int offset   = (page - 1) * pageSize;
+
+        return dsl
+                .select(EMPLOYEES.asterisk())
+                .from(EMPLOYEES)
+                .leftJoin(DEPARTMENTS)
+                    .on(EMPLOYEES.DEPARTMENT_ID.eq(DEPARTMENTS.ID))
+                .leftJoin(EMPLOYMENT_TYPE_LV)
+                    .on(EMPLOYEES.EMPLOYMENT_TYPE_ID.eq(ET_ID))
+                .leftJoin(STATUS_LV)
+                    .on(EMPLOYEES.STATUS_ID.eq(ST_ID))
+                .where(buildConditions(request))
+                .orderBy(buildSort(request))
+                .limit(pageSize)
+                .offset(offset)
                 .fetchInto(EmployeesRecord.class);
+    }
+
+    /**
+     * Returns the total number of employee records matching the given filters.
+     */
+    public int countAll(GetAllEmployeesRequest request) {
+        Integer count = dsl
+                .selectCount()
+                .from(EMPLOYEES)
+                .leftJoin(DEPARTMENTS)
+                    .on(EMPLOYEES.DEPARTMENT_ID.eq(DEPARTMENTS.ID))
+                .leftJoin(EMPLOYMENT_TYPE_LV)
+                    .on(EMPLOYEES.EMPLOYMENT_TYPE_ID.eq(ET_ID))
+                .leftJoin(STATUS_LV)
+                    .on(EMPLOYEES.STATUS_ID.eq(ST_ID))
+                .where(buildConditions(request))
+                .fetchOneInto(Integer.class);
+        return count != null ? count : 0;
+    }
+
+    private List<Condition> buildConditions(GetAllEmployeesRequest request) {
+        List<Condition> conditions = new ArrayList<>();
+
+        if (request.getDepartment() != null) {
+            conditions.add(EMPLOYEES.DEPARTMENT_ID.eq(request.getDepartment()));
+        }
+        if (request.getEmploymentType() != null) {
+            conditions.add(EMPLOYEES.EMPLOYMENT_TYPE_ID.eq(request.getEmploymentType()));
+        }
+        if (request.getStatus() != null) {
+            conditions.add(EMPLOYEES.STATUS_ID.eq(request.getStatus()));
+        }
+        if (request.getSkills() != null && !request.getSkills().isEmpty()) {
+            conditions.add(skillsContainAll(request.getSkills()));
+        }
+        if (request.getJoiningDateFrom() != null) {
+            conditions.add(EMPLOYEES.JOINING_DATE.ge(request.getJoiningDateFrom()));
+        }
+        if (request.getJoiningDateTo() != null) {
+            conditions.add(EMPLOYEES.JOINING_DATE.le(request.getJoiningDateTo()));
+        }
+        if (Boolean.TRUE.equals(request.getActiveOnly())) {
+            conditions.add(DSL.lower(ST_NAME).eq("active"));
+        }
+
+        if (request.getSearch() != null && !request.getSearch().isBlank()) {
+            String pattern = "%" + request.getSearch().trim().toLowerCase() + "%";
+            conditions.add(
+                    EMPLOYEES.NAME.likeIgnoreCase(pattern)
+                            .or(EMPLOYEES.EMPLOYEE_CODE.likeIgnoreCase(pattern))
+                            .or(EMPLOYEES.EMAIL.likeIgnoreCase(pattern))
+                            .or(EMPLOYEES.PHONE.likeIgnoreCase(pattern))
+                            .or(DEPARTMENTS.NAME.likeIgnoreCase(pattern))
+                            .or(ET_NAME.likeIgnoreCase(pattern))
+                            .or(ST_NAME.likeIgnoreCase(pattern))
+            );
+        }
+
+        return conditions;
+    }
+
+    /**
+     * {@code skill_ids @> '["id1","id2"]'::jsonb} — matches employees whose
+     * JSONB UUID array contains every requested skill id (AND semantics).
+     */
+    private Condition skillsContainAll(List<UUID> skillIds) {
+        String json = skillIds.stream()
+                .map(id -> "\"" + id + "\"")
+                .collect(Collectors.joining(",", "[", "]"));
+        return DSL.condition("skill_ids @> {0}::jsonb", DSL.val(json));
+    }
+
+    private SortField<?> buildSort(GetAllEmployeesRequest request) {
+        boolean desc = "DESC".equalsIgnoreCase(request.getSortDirection());
+
+        return switch (request.getSortBy() == null ? "name" : request.getSortBy()) {
+            case "employeeCode"   -> desc ? EMPLOYEES.EMPLOYEE_CODE.desc() : EMPLOYEES.EMPLOYEE_CODE.asc();
+            case "email"         -> desc ? EMPLOYEES.EMAIL.desc()         : EMPLOYEES.EMAIL.asc();
+            case "phone"          -> desc ? EMPLOYEES.PHONE.desc()          : EMPLOYEES.PHONE.asc();
+            case "department"     -> desc ? DEPARTMENTS.NAME.desc()         : DEPARTMENTS.NAME.asc();
+            case "employmentType" -> desc ? ET_NAME.desc()                  : ET_NAME.asc();
+            case "status"         -> desc ? ST_NAME.desc()                  : ST_NAME.asc();
+            case "joiningDate"    -> desc ? EMPLOYEES.JOINING_DATE.desc()   : EMPLOYEES.JOINING_DATE.asc();
+            case "createdOn"      -> desc ? EMPLOYEES.CREATED_ON.desc()     : EMPLOYEES.CREATED_ON.asc();
+            case "updatedOn"      -> desc ? EMPLOYEES.UPDATED_ON.desc()     : EMPLOYEES.UPDATED_ON.asc();
+            default               -> desc ? EMPLOYEES.NAME.desc()           : EMPLOYEES.NAME.asc();
+        };
     }
 
     // ── Dropdown options ──────────────────────────────────────────────────────
