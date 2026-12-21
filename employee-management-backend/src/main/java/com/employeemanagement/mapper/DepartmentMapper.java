@@ -2,6 +2,7 @@ package com.employeemanagement.mapper;
 
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
+import com.employeemanagement.dto.department.DepartmentUpdateResponse;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -45,6 +46,23 @@ public class DepartmentMapper {
      */
     public DepartmentCreateResponse toCreateResponse(DepartmentsRecord record) {
         return DepartmentCreateResponse.builder()
+                .id(record.getId())
+                .departmentCode(record.getDepartmentCode())
+                .name(record.getName())
+                .isActive(Boolean.TRUE.equals(record.getIsActive()))
+                .build();
+    }
+
+    /**
+     * Maps a {@link DepartmentsRecord} to the slim {@link DepartmentUpdateResponse}
+     * returned by the PUT /departments/{id} endpoint.
+     *
+     * <p>Mirrors {@link #toCreateResponse} — only server-confirmed fields are
+     * included. Fields the caller submitted ({@code description}, {@code location})
+     * and timestamps ({@code createdOn}) are intentionally omitted.
+     */
+    public DepartmentUpdateResponse toUpdateResponse(DepartmentsRecord record) {
+        return DepartmentUpdateResponse.builder()
                 .id(record.getId())
                 .departmentCode(record.getDepartmentCode())
                 .name(record.getName())

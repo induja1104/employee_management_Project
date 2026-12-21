@@ -3,9 +3,10 @@ package com.employeemanagement.controller;
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
+import com.employeemanagement.dto.department.DepartmentUpdateRequest;
+import com.employeemanagement.dto.department.DepartmentUpdateResponse;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
-import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.service.DepartmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -118,14 +119,14 @@ public class DepartmentController {
      *         or 409 when the new name already belongs to another department
      */
     @PutMapping("/{id}")
-    public ResponseEntity<DepartmentResponse> update(
+    public ResponseEntity<DepartmentUpdateResponse> update(
             @PathVariable("id") UUID id,
             @Valid @RequestBody DepartmentUpdateRequest request) {
 
         log.info("[DepartmentController] update — id={} name='{}'",
                 id, request.getName());
 
-        DepartmentResponse response = departmentService.update(id, request);
+        DepartmentUpdateResponse response = departmentService.update(id, request);
 
         log.info("[DepartmentController] update — updated code='{}'",
                 response.getDepartmentCode());

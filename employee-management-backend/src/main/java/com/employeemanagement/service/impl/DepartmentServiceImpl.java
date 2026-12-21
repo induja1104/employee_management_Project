@@ -4,6 +4,7 @@ import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
+import com.employeemanagement.dto.department.DepartmentUpdateResponse;
 import com.employeemanagement.dto.department.GetAllDepartmentsRequest;
 import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.handler.DepartmentCreateHandler;
@@ -73,7 +74,7 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     @Transactional
-    public DepartmentResponse update(UUID id, DepartmentUpdateRequest request) {
+    public DepartmentUpdateResponse update(UUID id, DepartmentUpdateRequest request) {
         log.info("[DepartmentService] update — id={} name='{}'", id, request.getName());
 
         DepartmentUpdateHandler.UpdateDepartmentCommand command =
@@ -82,7 +83,7 @@ public class DepartmentServiceImpl implements DepartmentService {
                         .request(request)
                         .build();
 
-        DepartmentResponse response = departmentUpdateHandler.execute(command);
+        DepartmentUpdateResponse response = departmentUpdateHandler.execute(command);
 
         log.info("[DepartmentService] update — updated id={} code='{}'",
                 id, response.getDepartmentCode());
