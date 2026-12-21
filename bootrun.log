@@ -1,8 +1,7 @@
-Starting a Gradle Daemon, 1 busy and 1 incompatible Daemons could not be reused, use --status for details
 > Task :compileJava UP-TO-DATE
 > Task :processResources UP-TO-DATE
 > Task :classes UP-TO-DATE
-> Task :resolveMainClassName UP-TO-DATE
+> Task :resolveMainClassName
 
 > Task :bootRun
 
@@ -15,50 +14,96 @@ Starting a Gradle Daemon, 1 busy and 1 incompatible Daemons could not be reused,
 
  :: Spring Boot ::                (v3.4.1)
 
-2026-12-18T14:36:58.623+05:30  INFO 15588 --- [employee-management-backend] [           main] c.e.EmployeeManagementApplication        : Starting EmployeeManagementApplication using Java 21.0.13.1 with PID 15588 (C:\employee_management_Project\employee-management-backend\build\classes\java\main started by induj in C:\employee_management_Project\employee-management-backend)
-2026-12-18T14:36:58.627+05:30 DEBUG 15588 --- [employee-management-backend] [           main] c.e.EmployeeManagementApplication        : Running with Spring Boot v3.4.1, Spring v6.2.1
-2026-12-18T14:36:58.628+05:30  INFO 15588 --- [employee-management-backend] [           main] c.e.EmployeeManagementApplication        : The following 1 profile is active: "local"
-2026-12-18T14:37:01.639+05:30  INFO 15588 --- [employee-management-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
-2026-12-18T14:37:01.682+05:30  INFO 15588 --- [employee-management-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-18T14:37:01.683+05:30  INFO 15588 --- [employee-management-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.34]
-2026-12-18T14:37:01.793+05:30  INFO 15588 --- [employee-management-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/api]    : Initializing Spring embedded WebApplicationContext
-2026-12-18T14:37:01.795+05:30  INFO 15588 --- [employee-management-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3091 ms
-2026-12-18T14:37:02.871+05:30  INFO 15588 --- [employee-management-backend] [           main] com.zaxxer.hikari.HikariDataSource       : EmployeeManagementHikariPool - Starting...
-2026-12-18T14:37:03.233+05:30  INFO 15588 --- [employee-management-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : EmployeeManagementHikariPool - Added connection org.postgresql.jdbc.PgConnection@250967f1
-2026-12-18T14:37:03.238+05:30  INFO 15588 --- [employee-management-backend] [           main] com.zaxxer.hikari.HikariDataSource       : EmployeeManagementHikariPool - Start completed.
-2026-12-18T14:37:03.555+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.database                       : Set default schema name to public
-2026-12-18T14:37:04.433+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
-2026-12-18T14:37:04.503+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.ui                             : Database is up to date, no changesets to execute
-2026-12-18T14:37:04.506+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
-2026-12-18T14:37:04.516+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.util                           : UPDATE SUMMARY
-2026-12-18T14:37:04.517+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.util                           : Run:                          0
-2026-12-18T14:37:04.517+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.util                           : Previously run:               2
-2026-12-18T14:37:04.517+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.util                           : Filtered out:                 0
-2026-12-18T14:37:04.517+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.util                           : -------------------------------
-2026-12-18T14:37:04.517+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.util                           : Total change sets:            2
-2026-12-18T14:37:04.518+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.util                           : Update summary generated
-2026-12-18T14:37:04.519+05:30  INFO 15588 --- [employee-management-backend] [           main] liquibase.command                        : Command execution complete
-2026-12-18T14:37:05.521+05:30  INFO 15588 --- [employee-management-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
-2026-12-18T14:37:05.817+05:30  WARN 15588 --- [employee-management-backend] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
-2026-12-18T14:37:05.822+05:30  INFO 15588 --- [employee-management-backend] [           main] com.zaxxer.hikari.HikariDataSource       : EmployeeManagementHikariPool - Shutdown initiated...
-2026-12-18T14:37:05.834+05:30  INFO 15588 --- [employee-management-backend] [           main] com.zaxxer.hikari.HikariDataSource       : EmployeeManagementHikariPool - Shutdown completed.
-2026-12-18T14:37:05.864+05:30  INFO 15588 --- [employee-management-backend] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+2026-12-21T21:10:06.116+05:30  INFO 30132 --- [employee-management-backend] [           main] c.e.EmployeeManagementApplication        : Starting EmployeeManagementApplication using Java 21.0.13.1 with PID 30132 (C:\employee_management_Project\employee-management-backend\build\classes\java\main started by induj in C:\employee_management_Project\employee-management-backend)
+2026-12-21T21:10:06.119+05:30 DEBUG 30132 --- [employee-management-backend] [           main] c.e.EmployeeManagementApplication        : Running with Spring Boot v3.4.1, Spring v6.2.1
+2026-12-21T21:10:06.120+05:30  INFO 30132 --- [employee-management-backend] [           main] c.e.EmployeeManagementApplication        : The following 1 profile is active: "local"
+2026-12-21T21:10:08.347+05:30  INFO 30132 --- [employee-management-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-21T21:10:08.373+05:30  INFO 30132 --- [employee-management-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-21T21:10:08.374+05:30  INFO 30132 --- [employee-management-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.34]
+2026-12-21T21:10:08.504+05:30  INFO 30132 --- [employee-management-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/api]    : Initializing Spring embedded WebApplicationContext
+2026-12-21T21:10:08.506+05:30  INFO 30132 --- [employee-management-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2318 ms
+2026-12-21T21:10:08.920+05:30  INFO 30132 --- [employee-management-backend] [           main] com.zaxxer.hikari.HikariDataSource       : EmployeeManagementHikariPool - Starting...
+2026-12-21T21:10:09.186+05:30  INFO 30132 --- [employee-management-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : EmployeeManagementHikariPool - Added connection org.postgresql.jdbc.PgConnection@545d2560
+2026-12-21T21:10:09.188+05:30  INFO 30132 --- [employee-management-backend] [           main] com.zaxxer.hikari.HikariDataSource       : EmployeeManagementHikariPool - Start completed.
+2026-12-21T21:10:09.413+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.database                       : Set default schema name to public
+2026-12-21T21:10:10.037+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-21T21:10:10.091+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.ui                             : Database is up to date, no changesets to execute
+2026-12-21T21:10:10.093+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-21T21:10:10.106+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.util                           : UPDATE SUMMARY
+2026-12-21T21:10:10.106+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.util                           : Run:                          0
+2026-12-21T21:10:10.106+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.util                           : Previously run:               4
+2026-12-21T21:10:10.106+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.util                           : Filtered out:                 0
+2026-12-21T21:10:10.106+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.util                           : -------------------------------
+2026-12-21T21:10:10.106+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.util                           : Total change sets:            4
+2026-12-21T21:10:10.107+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.util                           : Update summary generated
+2026-12-21T21:10:10.107+05:30  INFO 30132 --- [employee-management-backend] [           main] liquibase.command                        : Command execution complete
+2026-12-21T21:10:11.741+05:30  INFO 30132 --- [employee-management-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-21T21:10:11.909+05:30  INFO 30132 --- [employee-management-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/api'
+2026-12-21T21:10:11.929+05:30  INFO 30132 --- [employee-management-backend] [           main] c.e.EmployeeManagementApplication        : Started EmployeeManagementApplication in 6.492 seconds (process running for 7.153)
+2026-12-21T21:11:05.652+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/api]    : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-21T21:11:05.652+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-21T21:11:05.655+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-21T21:11:05.731+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] c.e.controller.EmployeeController        : [EmployeeController] getAll
+2026-12-21T21:11:05.749+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] c.e.service.impl.EmployeeServiceImpl     : [EmployeeService] getAll
+2026-12-21T21:11:06.316+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.Constants                       : 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.19.16 (Build date: 2024-12-10T08:05:48Z)
+                                      
+2026-12-21T21:11:06.317+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.Constants                       : 
 
-Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
-2026-12-18T14:37:05.915+05:30 ERROR 15588 --- [employee-management-backend] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+jOOQ tip of the day: Synthetic primary keys / foreign keys are very helpful when working with views: https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-database/codegen-database-synthetic-objects/codegen-database-synthetic-fks/
 
-***************************
-APPLICATION FAILED TO START
-***************************
-
-Description:
-
-Web server failed to start. Port 8080 was already in use.
-
-Action:
-
-Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
-
-
-> Task :bootRun FAILED
-4 actionable tasks: 1 executed, 3 up-to-date
+2026-12-21T21:11:06.374+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Executing query          : select "public"."employees"."id", "public"."employees"."employee_code", "public"."employees"."name", "public"."employees"."email", "public"."employees"."phone", "public"."employees"."department_id", "public"."employees"."joining_date", "public"."employees"."employment_type_id", "public"."employees"."status_id", "public"."employees"."designation_id", "public"."employees"."skill_ids", "public"."employees"."meta_data", "public"."employees"."created_by", "public"."employees"."updated_by", "public"."employees"."created_on", "public"."employees"."updated_on" from "public"."employees" order by "public"."employees"."created_on" desc
+2026-12-21T21:11:06.381+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] o.j.i.D.logVersionSupport                : Version                  : Database version is supported by dialect POSTGRES: 16.16
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Fetched result           : +------------------------------------+-------------+-----------+---------------------------+--------------+------------------------------------+------------+------------------------------------+------------------------------------+--------------+--------------------------------------------------+-----------------------------------+----------+----------+--------------------------------+--------------------------------+
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |id                                  |employee_code|name       |email                      |phone         |department_id                       |joining_date|employment_type_id                  |status_id                           |designation_id|skill_ids                                         |meta_data                          |created_by|updated_by|created_on                      |updated_on                      |
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : +------------------------------------+-------------+-----------+---------------------------+--------------+------------------------------------+------------+------------------------------------+------------------------------------+--------------+--------------------------------------------------+-----------------------------------+----------+----------+--------------------------------+--------------------------------+
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |3ca70fe1-c8a0-4a54-942a-b6d4e4644edc|EMP-013      |asreetha   |asree@gmail.com            |+91 7896541235|62750296-80bb-4f4d-a124-86891c8c6f3f|2026-12-21  |3e7f9a2b-4c8d-4e1f-b5a6-7d2c0e9f1b3a|4f8e2a1b-7c3d-4e9f-a0b5-6c1d2e3f4a5b|{null}        |[]                                                |{location=Scotland, United Kingdom}|{null}    |{null}    |2026-12-21T20:55:41.627303+05:30|2026-12-21T20:55:41.627303+05:30|
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |007fd87c-703d-4ffe-9aaf-8d2baf9581b0|EMP-012      |vyshnavi   |vyshnavi@gmail.com         |+91 9632587415|62750296-80bb-4f4d-a124-86891c8c6f3f|2026-12-14  |3e7f9a2b-4c8d-4e1f-b5a6-7d2c0e9f1b3a|4f8e2a1b-7c3d-4e9f-a0b5-6c1d2e3f4a5b|{null}        |[8b1d3f5c-7a9e-4b2d-c6f0-4e6f8b1d3c5e, 7e9f1c3d...|{location=Bihar, India}            |{null}    |{null}    |2026-12-21T20:12:47.406529+05:30|2026-12-21T20:12:47.406529+05:30|
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |ff65abae-7d2f-4d98-aa2b-2c74497a8f32|EMP-011      |angel      |angel@gmail.com            |+91 7186284832|142be7d8-df86-43a7-8d02-5ba748a1260c|2026-12-31  |3e7f9a2b-4c8d-4e1f-b5a6-7d2c0e9f1b3a|4f8e2a1b-7c3d-4e9f-a0b5-6c1d2e3f4a5b|{null}        |[5e7f1b3d-9c2a-4e8f-b6d0-3c5e7f1b3d9c, 8b1d3f5c...|{location=Assam, India}            |{null}    |{null}    |2026-12-21T18:31:33.339593+05:30|2026-12-21T18:31:33.339593+05:30|
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |99721c63-3ea3-4cf3-b3bc-14c2accd3c97|EMP-010      |Shape Check|shape.final.xyz@example.com|{null}        |5d2c5f53-5628-4788-be0e-ad86fa5091cc|2026-12-21  |3e7f9a2b-4c8d-4e1f-b5a6-7d2c0e9f1b3a|4f8e2a1b-7c3d-4e9f-a0b5-6c1d2e3f4a5b|{null}        |[5e7f1b3d-9c2a-4e8f-b6d0-3c5e7f1b3d9c, 3c5e7f9b...|{}                                 |{null}    |{null}    |2026-12-21T18:30:17.967071+05:30|2026-12-21T18:30:17.967071+05:30|
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |8bfbbc68-ae6e-43eb-a4fc-ad556522c334|EMP-009      |Shape Check|shape.check.99@example.com |{null}        |5d2c5f53-5628-4788-be0e-ad86fa5091cc|2026-12-21  |3e7f9a2b-4c8d-4e1f-b5a6-7d2c0e9f1b3a|4f8e2a1b-7c3d-4e9f-a0b5-6c1d2e3f4a5b|{null}        |[5e7f1b3d-9c2a-4e8f-b6d0-3c5e7f1b3d9c, 3c5e7f9b...|{}                                 |{null}    |{null}    |2026-12-21T18:29:59.275479+05:30|2026-12-21T18:29:59.275479+05:30|
+2026-12-21T21:11:06.475+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : +------------------------------------+-------------+-----------+---------------------------+--------------+------------------------------------+------------+------------------------------------+------------------------------------+--------------+--------------------------------------------------+-----------------------------------+----------+----------+--------------------------------+--------------------------------+
+2026-12-21T21:11:06.477+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Fetched row(s)           : 5 (or more)
+2026-12-21T21:11:06.528+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Executing query          : select id, name from list_values where id in (cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid))
+2026-12-21T21:11:06.529+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : -> with bind values      : select id, name from list_values where id in (cast('4f6b8d1c-3e5f-4b9d-c4a8-6e8f1b3d5c7f' as uuid), cast('8d1e3f5b-7a9c-4d8e-b5f9-1b3d5e7f9a1c' as uuid), cast('1f3b5d7a-9e1c-4f8b-a4c8-7d9f1b3c5e7a' as uuid), cast('3e7f9a2b-4c8d-4e1f-b5a6-7d2c0e9f1b3a' as uuid), cast('7e9f1c3d-5b7a-4e2f-a1c5-3d5e7f9b1c3e' as uuid), cast('4f8e2a1b-7c3d-4e9f-a0b5-6c1d2e3f4a5b' as uuid), cast('9d1f3b5e-7c9a-4d2f-a8b4-0c2d4f6b8e1d' as uuid), cast('8b1d3f5c-7a9e-4b2d-c6f0-4e6f8b1d3c5e' as uuid), cast('5e7f1b3d-9c2a-4e8f-b6d0-3c5e7f1b3d9c' as uuid), cast('3c5e7f9b-1d3a-4c8e-b2f6-8a1b3d5e7f9c' as uuid))
+2026-12-21T21:11:06.539+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Fetched result           : +------------------------------------+----------+
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |id                                  |name      |
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : +------------------------------------+----------+
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |3e7f9a2b-4c8d-4e1f-b5a6-7d2c0e9f1b3a|Full-time |
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |4f8e2a1b-7c3d-4e9f-a0b5-6c1d2e3f4a5b|Active    |
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |5e7f1b3d-9c2a-4e8f-b6d0-3c5e7f1b3d9c|Java      |
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |1f3b5d7a-9e1c-4f8b-a4c8-7d9f1b3c5e7a|Python    |
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |8b1d3f5c-7a9e-4b2d-c6f0-4e6f8b1d3c5e|JavaScript|
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : +------------------------------------+----------+
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |...record(s) truncated...
+2026-12-21T21:11:06.540+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Fetched row(s)           : 10
+2026-12-21T21:11:06.542+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Executing query          : select "public"."departments"."id", "public"."departments"."name" from "public"."departments" where "public"."departments"."id" in (cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid))
+2026-12-21T21:11:06.542+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : -> with bind values      : select "public"."departments"."id", "public"."departments"."name" from "public"."departments" where "public"."departments"."id" in (cast('f88d8f8f-b022-43ed-ae27-7723c7232f88' as uuid), cast('5e60c928-05b0-4536-ba56-09066e63d715' as uuid), cast('142be7d8-df86-43a7-8d02-5ba748a1260c' as uuid), cast('62750296-80bb-4f4d-a124-86891c8c6f3f' as uuid), cast('5d2c5f53-5628-4788-be0e-ad86fa5091cc' as uuid))
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Fetched result           : +------------------------------------+----------------+
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |id                                  |name            |
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : +------------------------------------+----------------+
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |5d2c5f53-5628-4788-be0e-ad86fa5091cc|Developer       |
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |f88d8f8f-b022-43ed-ae27-7723c7232f88|Machine learning|
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |5e60c928-05b0-4536-ba56-09066e63d715|business        |
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |62750296-80bb-4f4d-a124-86891c8c6f3f|Human resources |
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : |142be7d8-df86-43a7-8d02-5ba748a1260c|hey test        |
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            :                          : +------------------------------------+----------------+
+2026-12-21T21:11:06.545+05:30 DEBUG 30132 --- [employee-management-backend] [nio-8080-exec-1] org.jooq.tools.LoggerListener            : Fetched row(s)           : 5
+2026-12-21T21:11:06.549+05:30  INFO 30132 --- [employee-management-backend] [nio-8080-exec-1] c.e.controller.EmployeeController        : [EmployeeController] getAll — returning 13 employees
