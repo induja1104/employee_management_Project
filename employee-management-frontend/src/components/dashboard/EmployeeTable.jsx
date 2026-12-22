@@ -1,68 +1,25 @@
 import { useState, useMemo } from 'react';
-import { AgGridReact } from 'ag-grid-react';
-import { Search, Eye, Pencil, Filter } from 'lucide-react';
+import { Search, Eye, Pencil, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import { EMPLOYEES, DEPARTMENTS } from '../../data/employeeData';
 import styles from './EmployeeTable.module.css';
 
-/* ── Cell renderers ─────────────────────────────────────────────────────── */
+const PAGE_SIZE_OPTIONS = [5, 10, 15];
 
-function StatusBadge({ value }) {
+function StatusBadge({ status }) {
   return (
-    <span className={`${styles.badge} ${value === 'Active' ? styles.badgeActive : styles.badgeInactive}`}>
+    <span className={`${styles.badge} ${status === 'Active' ? styles.badgeActive : styles.badgeInactive}`}>
       <span className={styles.badgeDot} />
-      {value}
+      {status}
     </span>
   );
 }
 
-function EmpIdCell({ value }) {
-  return <span className={styles.empId}>{value}</span>;
-}
-
-function NameCell({ data }) {
-  if (!data) return null;
-  return (
-    <div className={styles.nameCell}>
-      <div className={styles.avatar}>
-        {data.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
-      </div>
-      <span className={styles.empName}>{data.name}</span>
-    </div>
-  );
-}
-
-function DeptCell({ value }) {
-  return <span className={styles.dept}>{value}</span>;
-}
-
-function DateCell({ value }) {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('en-US', {
-    year: 'numeric', month: 'short', day: '2-digit',
-  });
-}
-
-function ActionsCell() {
-  return (
-    <div className={styles.actions}>
-      <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View">
-        <Eye size={15} />
-      </button>
-      <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit">
-        <Pencil size={15} />
-      </button>
-    </div>
-  );
-}
-
-/* ── Main component ─────────────────────────────────────────────────────── */
-
 export default function EmployeeTable() {
-  const [search,       setSearch]       = useState('');
-  const [deptFilter,   setDeptFilter]   = useState('');
+  const [search, setSearch]           = useState('');
+  const [deptFilter, setDeptFilter]   = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [page,         setPage]         = useState(1);
-  const [pageSize,     setPageSize]     = useState(5);
+  const [page, setPage]               = useState(1);
+  const [pageSize, setPageSize]       = useState(5);
 
   const filtered = useMemo(() => {
     return EMPLOYEES.filter((emp) => {
@@ -71,8 +28,7 @@ export default function EmployeeTable() {
         !q ||
         emp.name.toLowerCase().includes(q) ||
         emp.email.toLowerCase().includes(q) ||
-        emp.id.toLowerCase().includes(q) ||
-        emp.designation.toLowerCase().includes(q);
+        emp.id.toLowerCase().includes(q);
       const matchDept   = !deptFilter   || emp.department === deptFilter;
       const matchStatus = !statusFilter || emp.status     === statusFilter;
       return matchSearch && matchDept && matchStatus;
@@ -83,58 +39,18 @@ export default function EmployeeTable() {
   const safePage   = Math.min(page, totalPages);
   const slice      = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const columnDefs = useMemo(() => [
-    {
-      field: 'id',
-      headerName: 'Employee ID',
-      cellRenderer: EmpIdCell,
-      width: 130,
-    },
-    {
-      headerName: 'Name',
-      cellRenderer: NameCell,
-      width: 190,
-      sortable: false,
-    },
-    {
-      field: 'email',
-      headerName: 'Email',
-      flex: 1,
-      minWidth: 190,
-    },
-    {
-      field: 'department',
-      headerName: 'Department',
-      cellRenderer: DeptCell,
-      width: 150,
-    },
-    {
-      field: 'designation',
-      headerName: 'Designation',
-      width: 160,
-    },
-    {
-      field: 'joiningDate',
-      headerName: 'Joining Date',
-      cellRenderer: DateCell,
-      width: 140,
-    },
-    {
-      field: 'status',
-      headerName: 'Status',
-      cellRenderer: StatusBadge,
-      width: 120,
-    },
-    {
-      headerName: 'Actions',
-      cellRenderer: ActionsCell,
-      width: 110,
-      sortable: false,
-      pinned: 'right',
-    },
-  ], []);
-
-  const PAGE_SIZE_OPTIONS = [5, 10, 15];
+  function handleSearchChange(e) {
+    setSearch(e.target.value);
+    setPage(1);
+  }
+  function handleDeptChange(e) {
+    setDeptFilter(e.target.value);
+    setPage(1);
+  }
+  function handleStatusChange(e) {
+    setStatusFilter(e.target.value);
+    setPage(1);
+  }
 
   return (
     <div className={styles.card}>
@@ -157,13 +73,13 @@ export default function EmployeeTable() {
             type="text"
             placeholder="Search by name, email, ID…"
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            onChange={handleSearchChange}
           />
         </div>
 
         <div className={styles.filterGroup}>
           <Filter size={14} className={styles.filterIcon} />
-          <select className={styles.select} value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}>
+          <select className={styles.select} value={deptFilter} onChange={handleDeptChange}>
             <option value="">All Departments</option>
             {DEPARTMENTS.map((d) => (
               <option key={d} value={d}>{d}</option>
@@ -172,7 +88,7 @@ export default function EmployeeTable() {
         </div>
 
         <div className={styles.filterGroup}>
-          <select className={styles.select} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
+          <select className={styles.select} value={statusFilter} onChange={handleStatusChange}>
             <option value="">All Status</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
@@ -180,19 +96,66 @@ export default function EmployeeTable() {
         </div>
       </div>
 
-      {/* AG Grid */}
-      <div className={`ag-theme-quartz ${styles.gridWrapper}`}>
-        <AgGridReact
-          rowData={slice}
-          columnDefs={columnDefs}
-          rowHeight={52}
-          headerHeight={44}
-          suppressMovableColumns
-          suppressCellFocus
-          noRowsOverlayComponent={() => (
-            <div className={styles.empty}>No employees match the current filters.</div>
-          )}
-        />
+      {/* Table */}
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Joining Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {slice.length === 0 ? (
+              <tr>
+                <td colSpan={7} className={styles.empty}>
+                  No employees match the current filters.
+                </td>
+              </tr>
+            ) : (
+              slice.map((emp) => (
+                <tr key={emp.id} className={styles.row}>
+                  <td>
+                    <span className={styles.empId}>{emp.id}</span>
+                  </td>
+                  <td>
+                    <div className={styles.nameCell}>
+                      <div className={styles.avatar}>
+                        {emp.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                      </div>
+                      <span className={styles.empName}>{emp.name}</span>
+                    </div>
+                  </td>
+                  <td className={styles.email}>{emp.email}</td>
+                  <td>
+                    <span className={styles.dept}>{emp.department}</span>
+                  </td>
+                  <td className={styles.date}>
+                    {new Date(emp.joiningDate).toLocaleDateString('en-US', {
+                      year: 'numeric', month: 'short', day: '2-digit',
+                    })}
+                  </td>
+                  <td><StatusBadge status={emp.status} /></td>
+                  <td>
+                    <div className={styles.actions}>
+                      <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View">
+                        <Eye size={15} />
+                      </button>
+                      <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit">
+                        <Pencil size={15} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
       {/* Pagination */}
@@ -222,7 +185,7 @@ export default function EmployeeTable() {
             onClick={() => setPage((p) => p - 1)}
             aria-label="Previous page"
           >
-            ‹
+            <ChevronLeft size={16} />
           </button>
 
           {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -252,7 +215,7 @@ export default function EmployeeTable() {
             onClick={() => setPage((p) => p + 1)}
             aria-label="Next page"
           >
-            ›
+            <ChevronRight size={16} />
           </button>
         </div>
       </div>

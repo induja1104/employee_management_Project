@@ -3,7 +3,6 @@ package com.employeemanagement.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -40,17 +39,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // ── 400 Bad Request — malformed path variable (e.g. non-UUID id) ──────────
+    // ── 400 Bad Request — invalid lookup UUID reference ──────────────────────
 
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Map<String, Object>> handleTypeMismatch(
-            MethodArgumentTypeMismatchException ex) {
+    @ExceptionHandler(InvalidReferenceException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidReference(
+            InvalidReferenceException ex) {
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", OffsetDateTime.now());
         body.put("status",    HttpStatus.BAD_REQUEST.value());
         body.put("error",     "Bad Request");
-        body.put("message",   "Invalid value for path variable '" + ex.getName() + "'");
+        body.put("message",   ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
@@ -89,6 +88,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex) {
+
+        ex.printStackTrace();
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", OffsetDateTime.now());

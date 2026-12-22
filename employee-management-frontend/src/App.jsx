@@ -14,23 +14,26 @@ const PAGE_TITLES = {
 
 const VALID_PAGES = new Set(Object.keys(PAGE_TITLES));
 
+/** Read the current page from the URL hash, falling back to 'dashboard'. */
 function getPageFromHash() {
-  const hash = window.location.hash.replace('#', '').toLowerCase();
+  const hash = window.location.hash.replace('#', '').trim();
   return VALID_PAGES.has(hash) ? hash : 'dashboard';
 }
 
 export default function App() {
   const [activePage,       setActivePage]       = useState(getPageFromHash);
   const [collapsed,        setCollapsed]         = useState(false);
+  // Off-canvas navigation drawer (mobile + tablet, ≤1024px only)
   const [mobileNavOpen,    setMobileNavOpen]    = useState(false);
+  // 'add' | null — signals EmployeesPage to open the Add Employee modal on mount
   const [empInitialAction, setEmpInitialAction] = useState(null);
 
-  // Keep the hash in sync when activePage changes
+  // Keep the hash in sync when the page changes programmatically (sidebar, quick actions).
   useEffect(() => {
     window.location.hash = activePage;
   }, [activePage]);
 
-  // Handle browser back/forward navigation
+  // Handle browser back/forward navigation.
   useEffect(() => {
     function onHashChange() {
       setActivePage(getPageFromHash());
@@ -39,9 +42,10 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  // Central navigation used by sidebar AND Quick Actions
   const navigateTo = useCallback((page, action = null) => {
-    setEmpInitialAction(null);
-    setMobileNavOpen(false);
+    setEmpInitialAction(null);        // clear any stale action first
+    setMobileNavOpen(false);          // close the drawer after navigating
     setActivePage(page);
     if (action) setEmpInitialAction(action);
   }, []);
@@ -66,6 +70,7 @@ export default function App() {
 
   return (
     <div className={styles.shell}>
+      {/* Mobile nav backdrop — tap outside the drawer to close it */}
       {mobileNavOpen && (
         <div
           className={styles.backdrop}

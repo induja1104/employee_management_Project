@@ -190,4 +190,13 @@ public class DepartmentRepository {
                 .where(DEPARTMENTS.ID.eq(id))
                 .execute();
     }
+
+    // ── Dropdown ──────────────────────────────────────────────────────────────
+
+    public List<DepartmentsRecord> findAllActiveForDropdown() {
+        return dsl.selectFrom(DEPARTMENTS)
+                .where(DEPARTMENTS.IS_ACTIVE.isTrue())
+                .orderBy(DEPARTMENTS.NAME.asc())
+                .fetchInto(DepartmentsRecord.class);
+    }
 }
