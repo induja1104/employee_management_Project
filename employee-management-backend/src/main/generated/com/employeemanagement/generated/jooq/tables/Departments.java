@@ -121,19 +121,6 @@ public class Departments extends TableImpl<DepartmentsRecord> {
      */
     public final TableField<DepartmentsRecord, OffsetDateTime> UPDATED_ON = createField(DSL.name("updated_on"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "Timestamp when the record was last modified. Set by the application on every update.");
 
-    /**
-     * The column <code>public.departments.status</code>. Department lifecycle
-     * status: ACTIVE when the department is operational, INACTIVE when
-     * deactivated. Written only by the activate/deactivate endpoints.
-     */
-    public final TableField<DepartmentsRecord, String> STATUS = createField(DSL.name("status"), SQLDataType.VARCHAR(20).nullable(false).defaultValue(DSL.field(DSL.raw("'ACTIVE'::character varying"), SQLDataType.VARCHAR)), this, "Department lifecycle status: ACTIVE when the department is operational, INACTIVE when deactivated. Written only by the activate/deactivate endpoints.");
-
-    /**
-     * The column <code>public.departments.status_changed_on</code>. Timestamp
-     * of the last lifecycle status transition (activate/deactivate).
-     */
-    public final TableField<DepartmentsRecord, OffsetDateTime> STATUS_CHANGED_ON = createField(DSL.name("status_changed_on"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("CURRENT_TIMESTAMP"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "Timestamp of the last lifecycle status transition (activate/deactivate).");
-
     private Departments(Name alias, Table<DepartmentsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -228,8 +215,7 @@ public class Departments extends TableImpl<DepartmentsRecord> {
     public List<Check<DepartmentsRecord>> getChecks() {
         return Arrays.asList(
             Internal.createCheck(this, DSL.name("chk_departments_code_format"), "(((department_code)::text ~ '^DEPT-[0-9]+$'::text))", true),
-            Internal.createCheck(this, DSL.name("chk_departments_name_not_blank"), "((TRIM(BOTH FROM name) <> ''::text))", true),
-            Internal.createCheck(this, DSL.name("chk_departments_status"), "(((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying])::text[])))", true)
+            Internal.createCheck(this, DSL.name("chk_departments_name_not_blank"), "((TRIM(BOTH FROM name) <> ''::text))", true)
         );
     }
 

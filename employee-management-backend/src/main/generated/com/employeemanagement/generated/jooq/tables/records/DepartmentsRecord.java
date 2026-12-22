@@ -184,42 +184,6 @@ public class DepartmentsRecord extends UpdatableRecordImpl<DepartmentsRecord> {
         return (OffsetDateTime) get(8);
     }
 
-    /**
-     * Setter for <code>public.departments.status</code>. Department lifecycle
-     * status: ACTIVE when the department is operational, INACTIVE when
-     * deactivated. Written only by the activate/deactivate endpoints.
-     */
-    public DepartmentsRecord setStatus(String value) {
-        set(9, value);
-        return this;
-    }
-
-    /**
-     * Getter for <code>public.departments.status</code>. Department lifecycle
-     * status: ACTIVE when the department is operational, INACTIVE when
-     * deactivated. Written only by the activate/deactivate endpoints.
-     */
-    public String getStatus() {
-        return (String) get(9);
-    }
-
-    /**
-     * Setter for <code>public.departments.status_changed_on</code>. Timestamp
-     * of the last lifecycle status transition (activate/deactivate).
-     */
-    public DepartmentsRecord setStatusChangedOn(OffsetDateTime value) {
-        set(10, value);
-        return this;
-    }
-
-    /**
-     * Getter for <code>public.departments.status_changed_on</code>. Timestamp
-     * of the last lifecycle status transition (activate/deactivate).
-     */
-    public OffsetDateTime getStatusChangedOn() {
-        return (OffsetDateTime) get(10);
-    }
-
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -243,7 +207,7 @@ public class DepartmentsRecord extends UpdatableRecordImpl<DepartmentsRecord> {
     /**
      * Create a detached, initialised DepartmentsRecord
      */
-    public DepartmentsRecord(UUID id, String departmentCode, String name, Boolean isActive, Map<String, Object> metaData, UUID createdBy, UUID updatedBy, OffsetDateTime createdOn, OffsetDateTime updatedOn, String status, OffsetDateTime statusChangedOn) {
+    public DepartmentsRecord(UUID id, String departmentCode, String name, Boolean isActive, Map<String, Object> metaData, UUID createdBy, UUID updatedBy, OffsetDateTime createdOn, OffsetDateTime updatedOn) {
         super(Departments.DEPARTMENTS);
 
         setId(id);
@@ -255,8 +219,6 @@ public class DepartmentsRecord extends UpdatableRecordImpl<DepartmentsRecord> {
         setUpdatedBy(updatedBy);
         setCreatedOn(createdOn);
         setUpdatedOn(updatedOn);
-        setStatus(status);
-        setStatusChangedOn(statusChangedOn);
         resetChangedOnNotNull();
     }
 }
