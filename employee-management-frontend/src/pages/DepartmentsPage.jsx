@@ -9,6 +9,7 @@ import { createDepartment, getAllDepartments, getDepartmentById, patchDepartment
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
+import Toast          from '../components/ui/Toast';
 import styles         from './DepartmentsPage.module.css';
 
 // ─── Filter helpers ───────────────────────────────────────────────────────────
@@ -240,6 +241,16 @@ export default function DepartmentsPage() {
   const [viewError,   setViewError]   = useState(null);
   const [deleteIds,   setDeleteIds]   = useState(null);
 
+  // ── Toast notification ────────────────────────────────────────────────────
+  const [toast, setToast] = useState({ visible: false, message: '', type: 'info' });
+
+  function showToast(message, type = 'info') {
+    setToast({ visible: true, message, type });
+  }
+  function hideToast() {
+    setToast((t) => ({ ...t, visible: false }));
+  }
+
   const searchWrapRef  = useRef(null);
   const searchInputRef = useRef(null);
 
@@ -399,6 +410,15 @@ export default function DepartmentsPage() {
 
     if (targets.length === 0) return;
 
+    // Determine the action for the toast — driven by the dialog's isActivating
+    // logic (all-inactive → activating, otherwise deactivating).
+    const isActivating = targets.every((d) => d.status === 'Inactive');
+    const toastType    = isActivating ? 'activate' : 'deactivate';
+    const actionWord   = isActivating ? 'activated' : 'deactivated';
+    const toastMessage = targets.length === 1
+      ? `"${targets[0].name}" ${actionWord}`
+      : `${targets.length} departments ${actionWord}`;
+
     (async () => {
       setLoading(true);
       setFetchError(null);
@@ -407,6 +427,7 @@ export default function DepartmentsPage() {
           patchDepartment(d.uuid, { isActive: d.status !== 'Active' })
         ));
         await fetchDepartments(appliedFilters, page, pageSize);
+        showToast(toastMessage, toastType);
       } catch (err) {
         setFetchError(err.message);
       } finally {
@@ -653,6 +674,14 @@ export default function DepartmentsPage() {
         toggleIds={deleteIds}
         onConfirm={handleToggleStatusConfirm}
         onCancel={() => setDeleteIds(null)}
+      />
+
+      {/* ── Toast notification ── */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        visible={toast.visible}
+        onHide={hideToast}
       />
     </div>
   );
