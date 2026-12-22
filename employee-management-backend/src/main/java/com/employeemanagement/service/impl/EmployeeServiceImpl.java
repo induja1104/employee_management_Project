@@ -2,8 +2,10 @@ package com.employeemanagement.service.impl;
 
 import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
+import com.employeemanagement.dto.employee.EmployeeCreateResponse;
 import com.employeemanagement.dto.employee.EmployeeResponse;
 import com.employeemanagement.dto.employee.EmployeeUpdateRequest;
+import com.employeemanagement.dto.employee.EmployeeUpdateResponse;
 import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
 import com.employeemanagement.dto.employee.GetAllEmployeesResponse;
 import com.employeemanagement.handler.EmployeeCreateHandler;
@@ -34,7 +36,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeMapper         employeeMapper;
 
     @Override
-    public EmployeeResponse create(EmployeeCreateRequest request) {
+    public EmployeeCreateResponse create(EmployeeCreateRequest request) {
         log.info("[EmployeeService] create — name='{}' email='{}'",
                 request.getName(), request.getEmail());
         return employeeCreateHandler.execute(
@@ -67,12 +69,12 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     @Transactional
-    public EmployeeResponse update(UUID id, EmployeeUpdateRequest request) {
+    public EmployeeUpdateResponse update(UUID id, EmployeeUpdateRequest request) {
         log.info("[EmployeeService] update — id={} name='{}'", id, request.getName());
         EmployeeUpdateHandler.UpdateEmployeeCommand command =
                 EmployeeUpdateHandler.UpdateEmployeeCommand.builder()
                         .id(id).request(request).build();
-        EmployeeResponse response = employeeUpdateHandler.execute(command);
+        EmployeeUpdateResponse response = employeeUpdateHandler.execute(command);
         log.info("[EmployeeService] update — updated id={} code='{}'",
                 id, response.getEmployeeCode());
         return response;

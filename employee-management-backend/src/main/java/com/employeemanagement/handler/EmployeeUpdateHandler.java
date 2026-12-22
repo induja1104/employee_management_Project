@@ -1,7 +1,7 @@
 package com.employeemanagement.handler;
 
 import com.employeemanagement.dto.employee.EmployeeUpdateRequest;
-import com.employeemanagement.dto.employee.EmployeeResponse;
+import com.employeemanagement.dto.employee.EmployeeUpdateResponse;
 import com.employeemanagement.exception.InvalidReferenceException;
 import com.employeemanagement.exception.ResourceNotFoundException;
 import com.employeemanagement.generated.jooq.tables.records.EmployeesRecord;
@@ -38,7 +38,8 @@ import java.util.UUID;
  *   <li>Update the mutable columns via a jOOQ {@code UPDATE ... WHERE id = ?}.
  *       Immutable columns ({@code email}, {@code employee_code},
  *       {@code created_on}, {@code created_by}) are never written.</li>
- *   <li>Re-fetch the row and map it to a full {@link EmployeeResponse}.</li>
+ *   <li>Re-fetch the row and map it to a slim {@link EmployeeUpdateResponse}
+ *       — the same contract the POST /employees endpoint returns.</li>
  * </ol>
  */
 @Component
@@ -61,7 +62,7 @@ public class EmployeeUpdateHandler {
     // ── Execute ───────────────────────────────────────────────────────────────
 
     @Transactional
-    public EmployeeResponse execute(UpdateEmployeeCommand command) {
+    public EmployeeUpdateResponse execute(UpdateEmployeeCommand command) {
         UUID id = command.getId();
         EmployeeUpdateRequest request = command.getRequest();
         String name = request.getName().trim();
@@ -138,6 +139,6 @@ public class EmployeeUpdateHandler {
             throw new ResourceNotFoundException("Employee not found with id: " + id);
         }
 
-        return employeeMapper.toResponse(refreshed);
+        return employeeMapper.toUpdateResponse(refreshed);
     }
 }
