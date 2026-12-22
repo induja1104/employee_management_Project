@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.SortField;
+import org.jooq.UpdateSetMoreStep;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -187,6 +188,43 @@ public class DepartmentRepository {
                 .set(DEPARTMENTS.IS_ACTIVE, isActive)
                 .set(DEPARTMENTS.META_DATA, metaData)
                 .set(DEPARTMENTS.UPDATED_ON, updatedOn)
+                .where(DEPARTMENTS.ID.eq(id))
+                .execute();
+    }
+
+    // ── Patch ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Partial update for PATCH semantics — writes only the columns whose
+     * accompanying {@code update*} flag (or non-null {@code isActive}) marks
+     * them as supplied in the request. Absent fields keep their stored values.
+     * {@code updated_on} is always stamped. Immutable columns
+     * ({@code department_code}, {@code created_on}, {@code created_by},
+     * {@code id}) are never written.
+     *
+     * @param name       trimmed name — written only when {@code updateName}
+     * @param updateName whether {@code name} was supplied in the patch body
+     * @param metaData   merged meta_data map — written only when {@code updateMeta}
+     * @param updateMeta whether {@code description}/{@code location} were supplied
+     * @param isActive    new active flag — written only when non-null
+     * @return the affected row count — {@code 0} when no row matches the id
+     */
+    public int patchById(UUID id,
+                         String name, boolean updateName,
+                         Map<String, Object> metaData, boolean updateMeta,
+                         Boolean isActive,
+                         OffsetDateTime updatedOn) {
+        log.debug("[DepartmentRepository] patchById — id={}", id);
+
+        UpdateSetMoreStep<DepartmentsRecord> step = dsl
+                .update(DEPARTMENTS)
+                .set(DEPARTMENTS.UPDATED_ON, updatedOn);
+
+        if (updateName)          step = step.set(DEPARTMENTS.NAME, name);
+        if (updateMeta)          step = step.set(DEPARTMENTS.META_DATA, metaData);
+        if (isActive != null)    step = step.set(DEPARTMENTS.IS_ACTIVE, isActive);
+
+        return step
                 .where(DEPARTMENTS.ID.eq(id))
                 .execute();
     }

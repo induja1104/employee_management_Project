@@ -5,7 +5,7 @@ import {
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
-import { createDepartment, getAllDepartments, getDepartmentById, updateDepartment } from '../api/departmentApi';
+import { createDepartment, getAllDepartments, getDepartmentById, patchDepartment } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
@@ -162,16 +162,13 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose }) {
 }
 
 // ─── Deactivate / Activate guard dialog ──────────────────────────────────────
-function ToggleStatusDialog({ open, departments, toggleIds, employees, onConfirm, onCancel }) {
+function ToggleStatusDialog({ open, departments, toggleIds, onConfirm, onCancel }) {
   if (!open || !toggleIds) return null;
 
   const targets    = departments.filter((d) => toggleIds.includes(d.id));
   const isActivating = targets.length > 0 && targets.every((d) => d.status === 'Inactive');
   const names      = targets.map((d) => d.name).join(', ');
   const action     = isActivating ? 'Activate' : 'Deactivate';
-  const empCount   = targets.reduce(
-    (sum, d) => sum + employees.filter((e) => e.department === d.name).length, 0
-  );
 
   return (
     <div className={styles.dlgOverlay} onClick={onCancel}>
@@ -184,13 +181,14 @@ function ToggleStatusDialog({ open, departments, toggleIds, employees, onConfirm
         <p className={styles.dlgMsg}>
           {isActivating ? (
             <>
-              You are about to activate <strong>{names}</strong>.
-              {empCount > 0 && <> The {empCount} employee{empCount > 1 ? 's' : ''} in {targets.length > 1 ? 'these departments' : 'this department'} will also be activated.</>}
+              You are about to activate <strong>{names}</strong>. Editing and new
+              employee assignments will be enabled again. No employee records are changed.
             </>
           ) : (
             <>
-              You are about to deactivate <strong>{names}</strong>.
-              {empCount > 0 && <> The {empCount} employee{empCount > 1 ? 's' : ''} in {targets.length > 1 ? 'these departments' : 'this department'} will also be deactivated.</>}
+              You are about to deactivate <strong>{names}</strong>. It cannot be edited
+              and cannot take new employee assignments until reactivated. Employees already
+              assigned keep their assignment; no employee records are changed.
             </>
           )}
         </p>
@@ -344,16 +342,16 @@ export default function DepartmentsPage() {
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
   const handleSave = useCallback(async (form) => {
-    // PUT is a full replace on the server — always send isActive, and send
-    // description/location as-is so clearing the field clears the stored value.
+    // PATCH sends only business fields — status never round-trips through the
+    // edit form. Absent description/location keep their stored values, and a
+    // blank string clears the stored value server-side.
     const payload = {
       name:        form.name.trim(),
-      description: form.description?.trim(),
-      location:    form.location?.trim(),
-      isActive:    form.status === 'Active',
+      description: form.description?.trim() || undefined,
+      location:    form.location?.trim()    || undefined,
     };
 
-    // ── Edit — PUT /departments/{uuid}, then refresh the list ──
+    // ── Edit — PATCH /departments/{uuid}, then refresh the list ──
     if (modalMode === 'edit' && editTarget) {
       if (!editTarget.uuid) {
         setModalApiError('Cannot update this department — missing server id.');
@@ -363,7 +361,7 @@ export default function DepartmentsPage() {
       setModalLoading(true);
       setModalApiError(null);
       try {
-        await updateDepartment(editTarget.uuid, payload);
+        await patchDepartment(editTarget.uuid, payload);
         setModalOpen(false);
         fetchDepartments(appliedFilters, page, pageSize);
       } catch (err) {
@@ -390,9 +388,31 @@ export default function DepartmentsPage() {
   }, [modalMode, editTarget, appliedFilters, page, pageSize, fetchDepartments]);
 
   function handleToggleStatusConfirm() {
-    // Toggle stays local until PATCH endpoint is implemented
+    // Activate/deactivate — PATCH /departments/{uuid} with isActive only.
+    // Each selected row is toggled to the inverse of its current status, so a
+    // mixed selection activates the inactive rows and vice versa. Employee
+    // records are never touched by this action.
+    const targets = departments.filter((d) => deleteIds?.includes(d.id) && d.uuid);
+
     setSelected(new Set());
     setDeleteIds(null);
+
+    if (targets.length === 0) return;
+
+    (async () => {
+      setLoading(true);
+      setFetchError(null);
+      try {
+        await Promise.all(targets.map((d) =>
+          patchDepartment(d.uuid, { isActive: d.status !== 'Active' })
+        ));
+        await fetchDepartments(appliedFilters, page, pageSize);
+      } catch (err) {
+        setFetchError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }
 
   function openAdd()       { setModalMode('add');  setEditTarget(null); setModalApiError(null); setModalOpen(true); }
@@ -631,7 +651,6 @@ export default function DepartmentsPage() {
         open={!!deleteIds}
         departments={departments}
         toggleIds={deleteIds}
-        employees={employees}
         onConfirm={handleToggleStatusConfirm}
         onCancel={() => setDeleteIds(null)}
       />

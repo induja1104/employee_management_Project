@@ -39,6 +39,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
+    // ── 400 Bad Request — structurally meaningless request ───────────────────
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Map<String, Object>> handleBadRequest(
+            BadRequestException ex) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", OffsetDateTime.now());
+        body.put("status",    HttpStatus.BAD_REQUEST.value());
+        body.put("error",     "Bad Request");
+        body.put("message",   ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
     // ── 400 Bad Request — invalid lookup UUID reference ──────────────────────
 
     @ExceptionHandler(InvalidReferenceException.class)
@@ -59,6 +74,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<Map<String, Object>> handleDuplicate(
             DuplicateResourceException ex) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", OffsetDateTime.now());
+        body.put("status",    HttpStatus.CONFLICT.value());
+        body.put("error",     "Conflict");
+        body.put("message",   ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    // ── 409 Conflict — inactive department cannot be edited ──────────────────
+
+    @ExceptionHandler(DepartmentInactiveException.class)
+    public ResponseEntity<Map<String, Object>> handleDepartmentInactive(
+            DepartmentInactiveException ex) {
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", OffsetDateTime.now());

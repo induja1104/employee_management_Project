@@ -2,6 +2,7 @@ package com.employeemanagement.handler;
 
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.dto.department.DepartmentUpdateResponse;
+import com.employeemanagement.exception.DepartmentInactiveException;
 import com.employeemanagement.exception.DuplicateResourceException;
 import com.employeemanagement.exception.ResourceNotFoundException;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
@@ -68,6 +69,15 @@ public class DepartmentUpdateHandler {
         if (existing == null) {
             log.warn("[DepartmentUpdateHandler] execute — not found id={}", id);
             throw new ResourceNotFoundException("Department not found with id: " + id);
+        }
+
+        // ── Inactive guard — PUT is an edit; edits are legal only when active ──
+        if (!Boolean.TRUE.equals(existing.getIsActive())) {
+            log.warn("[DepartmentUpdateHandler] execute — edit rejected, inactive id={} code='{}'",
+                    id, existing.getDepartmentCode());
+            throw new DepartmentInactiveException(
+                    "Department is inactive and cannot be edited. Activate it first — code: "
+                            + existing.getDepartmentCode());
         }
 
         // ── Duplicate name check excluding this row ───────────────────────────

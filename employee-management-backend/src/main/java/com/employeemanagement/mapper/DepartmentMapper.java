@@ -1,6 +1,7 @@
 package com.employeemanagement.mapper;
 
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
+import com.employeemanagement.dto.department.DepartmentPatchResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateResponse;
 import com.employeemanagement.generated.jooq.tables.records.DepartmentsRecord;
@@ -63,6 +64,23 @@ public class DepartmentMapper {
      */
     public DepartmentUpdateResponse toUpdateResponse(DepartmentsRecord record) {
         return DepartmentUpdateResponse.builder()
+                .id(record.getId())
+                .departmentCode(record.getDepartmentCode())
+                .name(record.getName())
+                .isActive(Boolean.TRUE.equals(record.getIsActive()))
+                .build();
+    }
+
+    /**
+     * Maps a {@link DepartmentsRecord} to the slim {@link DepartmentPatchResponse}
+     * returned by the PATCH /departments/{id} endpoint.
+     *
+     * <p>Mirrors {@link #toUpdateResponse} — only server-confirmed fields are
+     * included. Fields the caller submitted ({@code description},
+     * {@code location}) and timestamps are intentionally omitted.
+     */
+    public DepartmentPatchResponse toPatchResponse(DepartmentsRecord record) {
+        return DepartmentPatchResponse.builder()
                 .id(record.getId())
                 .departmentCode(record.getDepartmentCode())
                 .name(record.getName())

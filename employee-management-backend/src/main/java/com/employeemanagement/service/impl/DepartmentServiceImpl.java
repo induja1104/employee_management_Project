@@ -3,6 +3,8 @@ package com.employeemanagement.service.impl;
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentDropdownResponse;
+import com.employeemanagement.dto.department.DepartmentPatchRequest;
+import com.employeemanagement.dto.department.DepartmentPatchResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.dto.department.DepartmentUpdateResponse;
@@ -11,6 +13,7 @@ import com.employeemanagement.dto.department.GetAllDepartmentsResponse;
 import com.employeemanagement.handler.DepartmentCreateHandler;
 import com.employeemanagement.handler.DepartmentGetAllHandler;
 import com.employeemanagement.handler.DepartmentGetByIdHandler;
+import com.employeemanagement.handler.DepartmentPatchHandler;
 import com.employeemanagement.handler.DepartmentUpdateHandler;
 import com.employeemanagement.repository.DepartmentRepository;
 import com.employeemanagement.service.DepartmentService;
@@ -32,6 +35,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     private final DepartmentGetAllHandler  departmentGetAllHandler;
     private final DepartmentGetByIdHandler departmentGetByIdHandler;
     private final DepartmentUpdateHandler  departmentUpdateHandler;
+    private final DepartmentPatchHandler   departmentPatchHandler;
     private final DepartmentRepository     departmentRepository;
 
     @Override
@@ -73,6 +77,20 @@ public class DepartmentServiceImpl implements DepartmentService {
                         .id(id).request(request).build();
         DepartmentUpdateResponse response = departmentUpdateHandler.execute(command);
         log.info("[DepartmentService] update — updated id={} code='{}'",
+                id, response.getDepartmentCode());
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public DepartmentPatchResponse patch(UUID id, DepartmentPatchRequest request) {
+        log.info("[DepartmentService] patch — id={} name={} isActive={}",
+                id, request.getName() != null, request.getIsActive());
+        DepartmentPatchHandler.PatchDepartmentCommand command =
+                DepartmentPatchHandler.PatchDepartmentCommand.builder()
+                        .id(id).request(request).build();
+        DepartmentPatchResponse response = departmentPatchHandler.execute(command);
+        log.info("[DepartmentService] patch — patched id={} code='{}'",
                 id, response.getDepartmentCode());
         return response;
     }

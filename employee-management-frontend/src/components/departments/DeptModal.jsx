@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { X, Building2, FileText, MapPin, MapPinned } from 'lucide-react';
-import Toggle      from '../ui/Toggle';
 import SearchSelect from '../ui/SearchSelect';
 import { COUNTRIES, STATES_BY_COUNTRY } from '../../data/locationData';
 import styles from './DeptModal.module.css';
 
+// Status is deliberately absent — activate/deactivate lives in the table's
+// power action (PATCH isActive), never in the edit form.
 const EMPTY = {
-  name: '', description: '', location: '', status: 'Active',
+  name: '', description: '', location: '',
 };
 
 function validate(form) {
@@ -42,9 +43,9 @@ export default function DeptModal({ open, mode, department, onClose, onSave, loa
     setState(initState);
 
     setForm(mode === 'edit' && department
-      ? { name: department.name, description: department.description ?? '',
-          location: department.location ?? '',
-          status: department.status ?? 'Active' }
+      ? { name: department.name,
+          description: department.description ?? '',
+          location:    department.location    ?? '' }
       : EMPTY
     );
   }, [open, mode, department]);
@@ -165,18 +166,6 @@ export default function DeptModal({ open, mode, department, onClose, onSave, loa
                 disabled={!country}
                 icon={<MapPinned size={14} />}
               />
-            </div>
-
-            {/* Department Status */}
-            <div className={styles.field}>
-              <label className={styles.label}>Department Status</label>
-              <div className={styles.toggleRow}>
-                <Toggle
-                  checked={form.status === 'Active'}
-                  onChange={(v) => set('status', v ? 'Active' : 'Inactive')}
-                  label={form.status === 'Active' ? 'Active' : 'Inactive'}
-                />
-              </div>
             </div>
           </div>
 

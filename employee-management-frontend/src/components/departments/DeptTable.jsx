@@ -67,7 +67,13 @@ export default function DeptTable({
         <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View" onClick={() => onView(data)}>
           <Eye size={14} />
         </button>
-        <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit" onClick={() => onEdit(data)}>
+        <button
+          className={`${styles.actionBtn} ${styles.editBtn}`}
+          title={data.status === 'Inactive' ? 'Activate this department to edit it' : 'Edit'}
+          disabled={data.status === 'Inactive'}
+          style={data.status === 'Inactive' ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+          onClick={() => onEdit(data)}
+        >
           <Pencil size={14} />
         </button>
         {data.status === 'Inactive' ? (

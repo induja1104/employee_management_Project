@@ -138,7 +138,12 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
           <button className={styles.footerCloseBtn} onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>
-          <button className={styles.editBtn} onClick={() => { onClose(); onEdit(department); }}>
+          <button
+            className={styles.editBtn}
+            disabled={department.status === 'Inactive'}
+            title={department.status === 'Inactive' ? 'Activate this department to edit it' : 'Edit department'}
+            onClick={() => { onClose(); onEdit(department); }}
+          >
             Edit Department
           </button>
         </div>

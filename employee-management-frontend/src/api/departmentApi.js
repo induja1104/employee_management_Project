@@ -113,6 +113,57 @@ export async function updateDepartment(id, payload) {
 }
 
 /**
+ * PATCH /departments/{id}
+ *
+ * Partially updates a department. Only the supplied fields are written — this
+ * wrapper serves both the edit modal (name/description/location) and the
+ * activate/deactivate action (isActive only). Backend rules: 404 unknown id,
+ * 409 duplicate name or inactive-department edit rejection, 400 validation or
+ * empty patch body.
+ *
+ * @param {string} id department UUID
+ * @param {{ name?: string, description?: string, location?: string, isActive?: boolean }} payload
+ * @returns {Promise<object>} the patched DepartmentPatchResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function patchDepartment(id, payload) {
+  const response = await fetch(`${BASE_URL}/departments/${encodeURIComponent(id)}`, {
+    method:  'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      // 409 Conflict — duplicate name, or editing an inactive department
+      if (response.status === 409 && body.message) {
+        errorMessage = body.message;
+      }
+      // 404 Not Found — unknown department id (e.g. deleted in another tab)
+      else if (response.status === 404 && body.message) {
+        errorMessage = body.message;
+      }
+      // 400 Bad Request — validation errors or an empty patch body
+      else if (response.status === 400 && body.fieldErrors) {
+        const fields = Object.entries(body.fieldErrors)
+          .map(([f, m]) => `${f}: ${m}`)
+          .join('; ');
+        errorMessage = fields;
+      } else if (body.message) {
+        errorMessage = body.message;
+      }
+    } catch (_) {
+      // response body was not JSON — keep the status-code message
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
  * POST /departments
  *
  * Sends a create-department request to the backend.
