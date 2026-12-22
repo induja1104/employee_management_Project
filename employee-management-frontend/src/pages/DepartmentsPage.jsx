@@ -376,7 +376,7 @@ export default function DepartmentsPage() {
     setModalLoading(true);
     setModalApiError(null);
     try {
-      await createDepartment(payload);
+      await createDepartment({ ...payload, isActive: form.status !== 'Inactive' });
       setModalOpen(false);
       // Refresh current page so the new department appears
       fetchDepartments(appliedFilters, page, pageSize);
