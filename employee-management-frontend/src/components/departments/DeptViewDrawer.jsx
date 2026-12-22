@@ -21,10 +21,10 @@ function InfoRow({ icon: Icon, label, value }) {
   );
 }
 
-export default function DeptViewDrawer({ department, employees, onClose, onEdit }) {
+export default function DeptViewDrawer({ department, employees, employeesLoading, onClose, onEdit }) {
   if (!department) return null;
 
-  const deptEmployees = employees.filter((e) => e.department === department.name);
+  const deptEmployees = employees ?? [];
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -74,7 +74,7 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
                   ? new Date(department.createdDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
                   : '—'
               } />
-              <InfoRow icon={Users}    label="Total Employees" value={deptEmployees.length} />
+              <InfoRow icon={Users}    label="Total Employees" value={department.employeeCount ?? deptEmployees.length} />
             </div>
           </div>
 
@@ -87,7 +87,9 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
               <span className={styles.empCount}>{deptEmployees.length}</span>
             </div>
 
-            {deptEmployees.length === 0 ? (
+            {employeesLoading ? (
+              <div className={styles.noEmp}>Loading employees…</div>
+            ) : deptEmployees.length === 0 ? (
               <div className={styles.noEmp}>No employees assigned to this department.</div>
             ) : (
               <div className={styles.empTableWrap}>
@@ -100,31 +102,37 @@ export default function DeptViewDrawer({ department, employees, onClose, onEdit 
                     </tr>
                   </thead>
                   <tbody>
-                    {deptEmployees.map((emp) => (
-                      <tr key={emp.id}>
-                        <td className={styles.empId}>{emp.id}</td>
-                        <td>
-                          <div className={styles.empNameCell}>
-                            <div className={styles.empAvatar}>
-                              {emp.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                    {deptEmployees.map((emp) => {
+                      const empId     = emp.employeeCode ?? emp.id;
+                      const empName   = emp.name;
+                      const empEmail  = emp.email;
+                      const empStatus = emp.status?.name ?? emp.status ?? '';
+                      return (
+                        <tr key={empId}>
+                          <td className={styles.empId}>{empId}</td>
+                          <td>
+                            <div className={styles.empNameCell}>
+                              <div className={styles.empAvatar}>
+                                {empName.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                              </div>
+                              <div>
+                                <div className={styles.empName}>{empName}</div>
+                                <div className={styles.empEmail}>{empEmail}</div>
+                              </div>
                             </div>
-                            <div>
-                              <div className={styles.empName}>{emp.name}</div>
-                              <div className={styles.empEmail}>{emp.email}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`${styles.empStatus} ${
-                            emp.status === 'Active'   ? styles.empActive   :
-                            emp.status === 'Inactive' ? styles.empInactive :
-                                                        styles.empLeave
-                          }`}>
-                            {emp.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td>
+                            <span className={`${styles.empStatus} ${
+                              empStatus === 'Active'   ? styles.empActive   :
+                              empStatus === 'Inactive' ? styles.empInactive :
+                                                         styles.empLeave
+                            }`}>
+                              {empStatus}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

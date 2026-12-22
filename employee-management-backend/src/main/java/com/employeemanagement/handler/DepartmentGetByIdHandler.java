@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -56,7 +57,11 @@ public class DepartmentGetByIdHandler {
             throw new ResourceNotFoundException("Department not found with id: " + id);
         }
 
-        DepartmentResponse response = departmentMapper.toResponse(record);
+        int employeeCount = departmentRepository
+                .countEmployeesByDepartmentIds(List.of(id))
+                .getOrDefault(id, 0);
+
+        DepartmentResponse response = departmentMapper.toResponse(record, employeeCount);
 
         log.info("[DepartmentGetByIdHandler] execute — found id={} code='{}'",
                 id, response.getDepartmentCode());

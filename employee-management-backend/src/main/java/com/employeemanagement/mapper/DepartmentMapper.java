@@ -22,6 +22,14 @@ public class DepartmentMapper {
      * is absent the field is set to {@code null}.
      */
     public DepartmentResponse toResponse(DepartmentsRecord record) {
+        return toResponse(record, 0);
+    }
+
+    /**
+     * Maps a {@link DepartmentsRecord} to a full {@link DepartmentResponse},
+     * including the pre-computed {@code employeeCount}.
+     */
+    public DepartmentResponse toResponse(DepartmentsRecord record, int employeeCount) {
         Map<String, Object> meta = record.getMetaData();
 
         return DepartmentResponse.builder()
@@ -34,6 +42,7 @@ public class DepartmentMapper {
                         ? meta.get("description").toString() : null)
                 .location(meta != null && meta.get("location") != null
                         ? meta.get("location").toString() : null)
+                .employeeCount(employeeCount)
                 .build();
     }
 

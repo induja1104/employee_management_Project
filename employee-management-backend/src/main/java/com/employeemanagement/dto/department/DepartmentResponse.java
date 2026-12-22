@@ -30,4 +30,5 @@ public class DepartmentResponse {
     private String         location;
     private boolean        isActive;
     private OffsetDateTime createdOn;
+    private int            employeeCount;
 }
