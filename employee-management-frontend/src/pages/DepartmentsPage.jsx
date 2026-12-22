@@ -4,8 +4,8 @@ import {
   Search, RotateCcw, X,
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
-import { EMPLOYEES } from '../data/employeeData';
 import { activateDepartment, deactivateDepartment, createDepartment, getAllDepartments, getDepartmentById, patchDepartment } from '../api/departmentApi';
+import { getAllEmployees } from '../api/employeeApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
@@ -25,24 +25,25 @@ function countActiveFilters(f) {
 /** Maps a backend DepartmentResponse to the shape the table/drawer expect */
 function toRow(dept) {
   return {
-    id:          dept.departmentCode,
-    uuid:        dept.id,
-    name:        dept.name,
-    description: dept.description ?? '',
-    location:    dept.location    ?? '',
-    createdDate: dept.createdOn ? dept.createdOn.slice(0, 10) : '',
-    status:      (dept.active ?? dept.isActive) === true ? 'Active' : 'Inactive',
+    id:            dept.departmentCode,
+    uuid:          dept.id,
+    name:          dept.name,
+    description:   dept.description ?? '',
+    location:      dept.location    ?? '',
+    createdDate:   dept.createdOn ? dept.createdOn.slice(0, 10) : '',
+    status:        (dept.active ?? dept.isActive) === true ? 'Active' : 'Inactive',
+    employeeCount: dept.employeeCount ?? 0,
   };
 }
 
 // ─── Statistics bar ───────────────────────────────────────────────────────────
-function StatsBar({ open, departments, employees, onClose }) {
+function StatsBar({ open, departments, onClose }) {
   if (!open) return null;
 
-  const total    = departments.length;
-  const active   = departments.filter((d) => d.status === 'Active').length;
-  const inactive = departments.filter((d) => d.status === 'Inactive').length;
-  const empTotal = employees.length;
+  const total      = departments.length;
+  const active     = departments.filter((d) => d.status === 'Active').length;
+  const inactive   = departments.filter((d) => d.status === 'Inactive').length;
+  const empTotal   = departments.reduce((sum, d) => sum + (d.employeeCount ?? 0), 0);
 
   const ITEMS = [
     { icon: Building2,   label: 'Total Departments',    value: total,    color: '#4f46e5' },
@@ -210,8 +211,6 @@ function ToggleStatusDialog({ open, departments, toggleIds, onConfirm, onCancel 
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function DepartmentsPage() {
-  const [employees] = useState(EMPLOYEES);
-
   // ── API-driven department state ───────────────────────────────────────────
   const [departments, setDepartments] = useState([]);   // current page rows (mapped)
   const [totalCount,  setTotalCount]  = useState(0);
@@ -240,6 +239,8 @@ export default function DepartmentsPage() {
   const [viewTarget,  setViewTarget]  = useState(null);
   const [viewLoading, setViewLoading] = useState(false);
   const [viewError,   setViewError]   = useState(null);
+  const [viewEmployees,        setViewEmployees]        = useState([]);
+  const [viewEmployeesLoading, setViewEmployeesLoading] = useState(false);
   const [deleteIds,   setDeleteIds]   = useState(null);
 
   // ── Toast notification ────────────────────────────────────────────────────
@@ -309,7 +310,7 @@ export default function DepartmentsPage() {
     total:    totalCount,
     active:   departments.filter((d) => d.status === 'Active').length,
     inactive: departments.filter((d) => d.status === 'Inactive').length,
-    empTotal: employees.length,
+    empTotal: departments.reduce((sum, d) => sum + (d.employeeCount ?? 0), 0),
   };
 
   const activeFilterCount = countActiveFilters(appliedFilters);
@@ -452,16 +453,24 @@ export default function DepartmentsPage() {
   async function openView(dept) {
     setViewTarget(dept);
     setViewError(null);
+    setViewEmployees([]);
     if (!dept.uuid) return;
 
+    // Fetch fresh department details and its employees in parallel.
     setViewLoading(true);
+    setViewEmployeesLoading(true);
     try {
-      const fresh = await getDepartmentById(dept.uuid);
+      const [fresh, empData] = await Promise.all([
+        getDepartmentById(dept.uuid),
+        getAllEmployees({ department: dept.uuid, pageSize: 1000, sortBy: 'name', sortDirection: 'ASC' }),
+      ]);
       setViewTarget(toRow(fresh));
+      setViewEmployees(empData.employees ?? []);
     } catch (err) {
       setViewError(err.message);
     } finally {
       setViewLoading(false);
+      setViewEmployeesLoading(false);
     }
   }
 
@@ -589,7 +598,6 @@ export default function DepartmentsPage() {
       <StatsBar
         open={statsOpen}
         departments={departments}
-        employees={employees}
         onClose={() => setStatsOpen(false)}
       />
 
@@ -626,7 +634,6 @@ export default function DepartmentsPage() {
         pageSize={pageSize}
         totalRows={totalCount}
         selected={selected}
-        employees={employees}
         loading={loading}
         onSelectAll={handleSelectAll}
         onSelectOne={handleSelectOne}
@@ -669,9 +676,10 @@ export default function DepartmentsPage() {
       <DeptViewDrawer
         department={viewTarget}
         loading={viewLoading}
-        employees={employees}
-        onClose={() => setViewTarget(null)}
-        onEdit={(dept) => { setViewTarget(null); openEdit(dept); }}
+        employees={viewEmployees}
+        employeesLoading={viewEmployeesLoading}
+        onClose={() => { setViewTarget(null); setViewEmployees([]); }}
+        onEdit={(dept) => { setViewTarget(null); setViewEmployees([]); openEdit(dept); }}
       />
 
       {/* ── Toggle status dialog ── */}

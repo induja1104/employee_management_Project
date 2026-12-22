@@ -15,11 +15,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import static com.employeemanagement.generated.jooq.tables.Departments.DEPARTMENTS;
+import static com.employeemanagement.generated.jooq.tables.Employees.EMPLOYEES;
 
 @Repository
 @RequiredArgsConstructor
@@ -227,6 +231,33 @@ public class DepartmentRepository {
         return step
                 .where(DEPARTMENTS.ID.eq(id))
                 .execute();
+    }
+
+    // ── Employee counts ───────────────────────────────────────────────────────
+
+    /**
+     * Returns a map of department UUID → employee count for the given set of
+     * department IDs. Executed as a single GROUP BY query so callers can enrich
+     * an entire page of departments without N+1 round trips. Department IDs that
+     * have no employees are absent from the returned map (treat missing as 0).
+     */
+    public Map<UUID, Integer> countEmployeesByDepartmentIds(Collection<UUID> departmentIds) {
+        if (departmentIds == null || departmentIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        var rows = dsl
+                .select(EMPLOYEES.DEPARTMENT_ID, DSL.count().as("emp_count"))
+                .from(EMPLOYEES)
+                .where(EMPLOYEES.DEPARTMENT_ID.in(departmentIds))
+                .groupBy(EMPLOYEES.DEPARTMENT_ID)
+                .fetch();
+
+        Map<UUID, Integer> result = new LinkedHashMap<>();
+        for (var row : rows) {
+            result.put(row.value1(), row.value2());
+        }
+        return result;
     }
 
     // ── Dropdown ──────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AgGridReact } from 'ag-grid-react';
-import { Eye, Pencil, PowerOff, Power } from 'lucide-react';
+import { Eye, Pencil, PowerOff, Power, MoreHorizontal } from 'lucide-react';
 import styles from './EmpTable.module.css';
 
 /* ── Cell renderers ─────────────────────────────────────────────────────── */
@@ -54,6 +55,59 @@ function StatusCell({ value }) {
   return <span className={cls}><span className={styles.dot} />{value}</span>;
 }
 
+/* ── Three-dots actions menu (portal-based to escape AG Grid event capture) ── */
+
+function ActionsMenu({ data, onView, onEdit, onToggleStatus, triggerRef, onClose }) {
+  const menuRef = useRef(null);
+
+  // Position the dropdown below the trigger button
+  const rect = triggerRef.current?.getBoundingClientRect();
+  const top  = rect ? rect.bottom + window.scrollY + 4 : 0;
+  const right = rect ? window.innerWidth - rect.right : 0;
+
+  useEffect(() => {
+    function handleDown(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target) &&
+          triggerRef.current && !triggerRef.current.contains(e.target)) {
+        onClose();
+      }
+    }
+    document.addEventListener('mousedown', handleDown);
+    return () => document.removeEventListener('mousedown', handleDown);
+  }, [onClose, triggerRef]);
+
+  const isInactive = data.status === 'Inactive';
+
+  return createPortal(
+    <div
+      ref={menuRef}
+      className={styles.menuDropdown}
+      style={{ position: 'absolute', top, right, left: 'auto' }}
+    >
+      <button className={`${styles.menuItem} ${styles.viewItem}`}
+        onMouseDown={(e) => { e.stopPropagation(); onClose(); onView(data); }}>
+        <Eye size={13} /> View
+      </button>
+      <button className={`${styles.menuItem} ${styles.editItem}`}
+        onMouseDown={(e) => { e.stopPropagation(); onClose(); onEdit(data); }}>
+        <Pencil size={13} /> Edit
+      </button>
+      {isInactive ? (
+        <button className={`${styles.menuItem} ${styles.activateItem}`}
+          onMouseDown={(e) => { e.stopPropagation(); onClose(); onToggleStatus([data.id]); }}>
+          <Power size={13} /> Activate
+        </button>
+      ) : (
+        <button className={`${styles.menuItem} ${styles.deactivateItem}`}
+          onMouseDown={(e) => { e.stopPropagation(); onClose(); onToggleStatus([data.id]); }}>
+          <PowerOff size={13} /> Deactivate
+        </button>
+      )}
+    </div>,
+    document.body
+  );
+}
+
 /* ── Main component ─────────────────────────────────────────────────────── */
 
 const PAGE_SIZES = [10, 20, 50];
@@ -73,32 +127,47 @@ export default function EmpTable({
   const selectedRows    = rows.filter((r) => selected.has(r.id));
   const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
 
+  // Track which row's menu is open + the trigger button's ref for positioning
+  const [openRowId,   setOpenRowId]   = useState(null);
+  const triggerRef = useRef(null);
+
   /* ── Stable cell renderers ── */
   const NameCellRenderer = useCallback(({ data }) => <NameCell_ data={data} />, []);
 
   const ActionsCell = useCallback(({ data }) => {
     if (!data) return null;
+    const isOpen = openRowId === data.id;
     return (
-      <div className={styles.actions}>
-        <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View" onClick={() => onView(data)}>
-          <Eye size={14} />
+      <div className={styles.menuWrap}>
+        <button
+          className={styles.menuTrigger}
+          title="Actions"
+          onMouseDown={(e) => {
+            e.stopPropagation();
+            if (isOpen) {
+              setOpenRowId(null);
+            } else {
+              triggerRef.current = e.currentTarget;
+              setOpenRowId(data.id);
+            }
+          }}
+        >
+          <MoreHorizontal size={16} />
         </button>
-        <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit" onClick={() => onEdit(data)}>
-          <Pencil size={14} />
-        </button>
-        {data.status === 'Inactive' ? (
-          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([data.id])}>
-            <Power size={14} />
-          </button>
-        ) : (
-          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([data.id])}>
-            <PowerOff size={14} />
-          </button>
+        {isOpen && (
+          <ActionsMenu
+            data={data}
+            onView={onView}
+            onEdit={onEdit}
+            onToggleStatus={onToggleStatus}
+            triggerRef={triggerRef}
+            onClose={() => setOpenRowId(null)}
+          />
         )}
       </div>
     );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onView, onEdit, onToggleStatus]);
+  }, [openRowId, onView, onEdit, onToggleStatus]);
 
   const CheckboxCell = useCallback(({ data }) => {
     if (!data) return null;
