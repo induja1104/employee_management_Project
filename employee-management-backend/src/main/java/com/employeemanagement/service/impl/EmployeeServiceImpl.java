@@ -2,12 +2,16 @@ package com.employeemanagement.service.impl;
 
 import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
+import com.employeemanagement.dto.employee.EmployeeCreateResponse;
 import com.employeemanagement.dto.employee.EmployeeResponse;
+import com.employeemanagement.dto.employee.EmployeeUpdateRequest;
+import com.employeemanagement.dto.employee.EmployeeUpdateResponse;
 import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
 import com.employeemanagement.dto.employee.GetAllEmployeesResponse;
 import com.employeemanagement.handler.EmployeeCreateHandler;
 import com.employeemanagement.handler.EmployeeGetAllHandler;
 import com.employeemanagement.handler.EmployeeGetByIdHandler;
+import com.employeemanagement.handler.EmployeeUpdateHandler;
 import com.employeemanagement.mapper.EmployeeMapper;
 import com.employeemanagement.repository.EmployeeRepository;
 import com.employeemanagement.service.EmployeeService;
@@ -27,11 +31,12 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeCreateHandler  employeeCreateHandler;
     private final EmployeeGetAllHandler  employeeGetAllHandler;
     private final EmployeeGetByIdHandler employeeGetByIdHandler;
+    private final EmployeeUpdateHandler employeeUpdateHandler;
     private final EmployeeRepository     employeeRepository;
     private final EmployeeMapper         employeeMapper;
 
     @Override
-    public EmployeeResponse create(EmployeeCreateRequest request) {
+    public EmployeeCreateResponse create(EmployeeCreateRequest request) {
         log.info("[EmployeeService] create — name='{}' email='{}'",
                 request.getName(), request.getEmail());
         return employeeCreateHandler.execute(
@@ -58,6 +63,19 @@ public class EmployeeServiceImpl implements EmployeeService {
                         .id(id).build();
         EmployeeResponse response = employeeGetByIdHandler.execute(command);
         log.info("[EmployeeService] getById — found id={} code='{}'",
+                id, response.getEmployeeCode());
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public EmployeeUpdateResponse update(UUID id, EmployeeUpdateRequest request) {
+        log.info("[EmployeeService] update — id={} name='{}'", id, request.getName());
+        EmployeeUpdateHandler.UpdateEmployeeCommand command =
+                EmployeeUpdateHandler.UpdateEmployeeCommand.builder()
+                        .id(id).request(request).build();
+        EmployeeUpdateResponse response = employeeUpdateHandler.execute(command);
+        log.info("[EmployeeService] update — updated id={} code='{}'",
                 id, response.getEmployeeCode());
         return response;
     }

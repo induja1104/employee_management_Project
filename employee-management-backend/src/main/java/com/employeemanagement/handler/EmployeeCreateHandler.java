@@ -1,7 +1,7 @@
 package com.employeemanagement.handler;
 
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
-import com.employeemanagement.dto.employee.EmployeeResponse;
+import com.employeemanagement.dto.employee.EmployeeCreateResponse;
 import com.employeemanagement.exception.DuplicateResourceException;
 import com.employeemanagement.exception.InvalidReferenceException;
 import com.employeemanagement.exception.ResourceNotFoundException;
@@ -63,7 +63,7 @@ public class EmployeeCreateHandler {
     // ── Execute ───────────────────────────────────────────────────────────────
 
     @Transactional
-    public EmployeeResponse execute(CreateEmployeeCommand command) {
+    public EmployeeCreateResponse execute(CreateEmployeeCommand command) {
         EmployeeCreateRequest request = command.getRequest();
 
         String name  = request.getName().trim();
@@ -122,7 +122,7 @@ public class EmployeeCreateHandler {
             try {
                 EmployeesRecord saved = employeeRepository.insert(record);
                 log.info("[EmployeeCreateHandler] created — code='{}' id={}", code, saved.getId());
-                return employeeMapper.toResponse(saved);
+                return employeeMapper.toCreateResponse(saved);
             } catch (DataAccessException ex) {
                 if (isEmailIndexViolation(ex)) {
                     throw new DuplicateResourceException(

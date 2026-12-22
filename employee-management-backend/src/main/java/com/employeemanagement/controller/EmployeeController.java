@@ -2,7 +2,10 @@ package com.employeemanagement.controller;
 
 import com.employeemanagement.dto.employee.DropdownOption;
 import com.employeemanagement.dto.employee.EmployeeCreateRequest;
+import com.employeemanagement.dto.employee.EmployeeCreateResponse;
 import com.employeemanagement.dto.employee.EmployeeResponse;
+import com.employeemanagement.dto.employee.EmployeeUpdateRequest;
+import com.employeemanagement.dto.employee.EmployeeUpdateResponse;
 import com.employeemanagement.dto.employee.GetAllEmployeesRequest;
 import com.employeemanagement.dto.employee.GetAllEmployeesResponse;
 import com.employeemanagement.service.EmployeeService;
@@ -13,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -66,15 +70,24 @@ public class EmployeeController {
         return ResponseEntity.ok(response);
     }
 
+    /** PUT /employees/{id} */
+    @PutMapping("/{id}")
+    public ResponseEntity<EmployeeUpdateResponse> update(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody EmployeeUpdateRequest request) {
+        log.info("[EmployeeController] update — id={} name='{}'", id, request.getName());
+        return ResponseEntity.ok(employeeService.update(id, request));
+    }
+
     /** POST /employees */
     @PostMapping
-    public ResponseEntity<EmployeeResponse> create(
+    public ResponseEntity<EmployeeCreateResponse> create(
             @Valid @RequestBody EmployeeCreateRequest request) {
 
         log.info("[EmployeeController] create — name='{}' email='{}'",
                 request.getName(), request.getEmail());
 
-        EmployeeResponse response = employeeService.create(request);
+        EmployeeCreateResponse response = employeeService.create(request);
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()

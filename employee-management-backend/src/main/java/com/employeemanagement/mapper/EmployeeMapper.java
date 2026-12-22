@@ -2,6 +2,8 @@ package com.employeemanagement.mapper;
 
 import com.employeemanagement.dto.employee.EmployeeResponse;
 import com.employeemanagement.dto.employee.EmployeeResponse.LookupValue;
+import com.employeemanagement.dto.employee.EmployeeCreateResponse;
+import com.employeemanagement.dto.employee.EmployeeUpdateResponse;
 import com.employeemanagement.generated.jooq.tables.records.EmployeesRecord;
 import com.employeemanagement.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +48,37 @@ public class EmployeeMapper {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Maps a {@link EmployeesRecord} to the slim {@link EmployeeCreateResponse}
+     * returned by the POST /employees endpoint.
+     *
+     * <p>Only server-generated or server-confirmed fields are included.
+     * Fields the caller already submitted ({@code email}, {@code phone},
+     * {@code location}) are omitted.
+     */
+    public EmployeeCreateResponse toCreateResponse(EmployeesRecord record) {
+        Map<UUID, String> listValueNames  = employeeRepository.findListValueNamesByIds(collectListValueIds(record));
+        Map<UUID, String> departmentNames = employeeRepository.findDepartmentNamesByIds(
+                record.getDepartmentId() != null ? Set.of(record.getDepartmentId()) : Set.of());
+        return buildCreate(record, departmentNames, listValueNames);
+    }
+
+    /**
+     * Maps a {@link EmployeesRecord} to the slim {@link EmployeeUpdateResponse}
+     * returned by the PUT /employees/{id} endpoint.
+     *
+     * <p>Mirrors {@link #toCreateResponse} — the PUT response is the same
+     * contract as the POST response. Only server-confirmed fields are
+     * included; caller-submitted values ({@code email}, {@code phone},
+     * {@code location}) are intentionally omitted.
+     */
+    public EmployeeUpdateResponse toUpdateResponse(EmployeesRecord record) {
+        Map<UUID, String> listValueNames  = employeeRepository.findListValueNamesByIds(collectListValueIds(record));
+        Map<UUID, String> departmentNames = employeeRepository.findDepartmentNamesByIds(
+                record.getDepartmentId() != null ? Set.of(record.getDepartmentId()) : Set.of());
+        return buildUpdate(record, departmentNames, listValueNames);
+    }
+
     // ── Private helpers ───────────────────────────────────────────────────────
 
     private static Set<UUID> collectListValueIds(EmployeesRecord r) {
@@ -61,6 +94,76 @@ public class EmployeeMapper {
         String name = names.get(id);
         if (name == null) return null;
         return LookupValue.builder().id(id).name(name).build();
+    }
+
+    private static EmployeeCreateResponse.LookupValue toCreateLookup(UUID id, Map<UUID, String> names) {
+        if (id == null) return null;
+        String name = names.get(id);
+        if (name == null) return null;
+        return EmployeeCreateResponse.LookupValue.builder().id(id).name(name).build();
+    }
+
+    private static EmployeeCreateResponse buildCreate(EmployeesRecord r,
+                                                     Map<UUID, String> departmentNames,
+                                                     Map<UUID, String> listValueNames) {
+        return EmployeeCreateResponse.builder()
+                .id(r.getId())
+                .employeeCode(r.getEmployeeCode())
+                .name(r.getName())
+                .joiningDate(r.getJoiningDate())
+                .department(toCreateLookup(r.getDepartmentId(), departmentNames))
+                .employmentType(toCreateLookup(r.getEmploymentTypeId(), listValueNames))
+                .status(toCreateLookup(r.getStatusId(), listValueNames))
+                .skills(toCreateSkills(r.getSkillIds(), listValueNames))
+                .build();
+    }
+
+    private static List<EmployeeCreateResponse.LookupValue> toCreateSkills(List<UUID> skillIds,
+                                                                           Map<UUID, String> names) {
+        return (skillIds != null)
+                ? skillIds.stream()
+                        .filter(names::containsKey)
+                        .map(id -> EmployeeCreateResponse.LookupValue.builder()
+                                .id(id)
+                                .name(names.get(id))
+                                .build())
+                        .collect(Collectors.toList())
+                : Collections.emptyList();
+    }
+
+    private static EmployeeUpdateResponse.LookupValue toUpdateLookup(UUID id, Map<UUID, String> names) {
+        if (id == null) return null;
+        String name = names.get(id);
+        if (name == null) return null;
+        return EmployeeUpdateResponse.LookupValue.builder().id(id).name(name).build();
+    }
+
+    private static EmployeeUpdateResponse buildUpdate(EmployeesRecord r,
+                                                      Map<UUID, String> departmentNames,
+                                                      Map<UUID, String> listValueNames) {
+        return EmployeeUpdateResponse.builder()
+                .id(r.getId())
+                .employeeCode(r.getEmployeeCode())
+                .name(r.getName())
+                .joiningDate(r.getJoiningDate())
+                .department(toUpdateLookup(r.getDepartmentId(), departmentNames))
+                .employmentType(toUpdateLookup(r.getEmploymentTypeId(), listValueNames))
+                .status(toUpdateLookup(r.getStatusId(), listValueNames))
+                .skills(toUpdateSkills(r.getSkillIds(), listValueNames))
+                .build();
+    }
+
+    private static List<EmployeeUpdateResponse.LookupValue> toUpdateSkills(List<UUID> skillIds,
+                                                                           Map<UUID, String> names) {
+        return (skillIds != null)
+                ? skillIds.stream()
+                        .filter(names::containsKey)
+                        .map(id -> EmployeeUpdateResponse.LookupValue.builder()
+                                .id(id)
+                                .name(names.get(id))
+                                .build())
+                        .collect(Collectors.toList())
+                : Collections.emptyList();
     }
 
     private static EmployeeResponse build(EmployeesRecord r,
