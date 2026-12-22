@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { X, Building2, FileText, MapPin, MapPinned } from 'lucide-react';
-import Toggle      from '../ui/Toggle';
+import Toggle       from '../ui/Toggle';
 import SearchSelect from '../ui/SearchSelect';
 import { COUNTRIES, STATES_BY_COUNTRY } from '../../data/locationData';
 import styles from './DeptModal.module.css';
 
+// Add mode includes a status toggle (defaults Active); edit mode does not —
+// activate/deactivate is done exclusively via the power button in the table.
 const EMPTY = {
   name: '', description: '', location: '', status: 'Active',
 };
@@ -42,9 +44,10 @@ export default function DeptModal({ open, mode, department, onClose, onSave, loa
     setState(initState);
 
     setForm(mode === 'edit' && department
-      ? { name: department.name, description: department.description ?? '',
-          location: department.location ?? '',
-          status: department.status ?? 'Active' }
+      ? { name:        department.name,
+          description: department.description ?? '',
+          location:    department.location    ?? '',
+          status:      'Active' }   // not used in edit mode; kept for shape consistency
       : EMPTY
     );
   }, [open, mode, department]);
@@ -167,17 +170,19 @@ export default function DeptModal({ open, mode, department, onClose, onSave, loa
               />
             </div>
 
-            {/* Department Status */}
-            <div className={styles.field}>
-              <label className={styles.label}>Department Status</label>
-              <div className={styles.toggleRow}>
-                <Toggle
-                  checked={form.status === 'Active'}
-                  onChange={(v) => set('status', v ? 'Active' : 'Inactive')}
-                  label={form.status === 'Active' ? 'Active' : 'Inactive'}
-                />
+            {/* Department Status — add mode only */}
+            {!isEdit && (
+              <div className={styles.field}>
+                <label className={styles.label}>Department Status</label>
+                <div className={styles.toggleRow}>
+                  <Toggle
+                    checked={form.status === 'Active'}
+                    onChange={(v) => set('status', v ? 'Active' : 'Inactive')}
+                    label={form.status === 'Active' ? 'Active' : 'Inactive'}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
         </form>

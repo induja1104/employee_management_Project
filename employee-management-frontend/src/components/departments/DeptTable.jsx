@@ -67,15 +67,21 @@ export default function DeptTable({
         <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View" onClick={() => onView(data)}>
           <Eye size={14} />
         </button>
-        <button className={`${styles.actionBtn} ${styles.editBtn}`} title="Edit" onClick={() => onEdit(data)}>
+        <button
+          className={`${styles.actionBtn} ${styles.editBtn}`}
+          title={data.status === 'Inactive' ? 'Activate this department to edit it' : 'Edit'}
+          disabled={data.status === 'Inactive'}
+          style={data.status === 'Inactive' ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+          onClick={() => onEdit(data)}
+        >
           <Pencil size={14} />
         </button>
         {data.status === 'Inactive' ? (
-          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([data.id])}>
+          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([data.uuid])}>
             <Power size={14} />
           </button>
         ) : (
-          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([data.id])}>
+          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([data.uuid])}>
             <PowerOff size={14} />
           </button>
         )}
@@ -185,11 +191,11 @@ export default function DeptTable({
         <div className={styles.selBar}>
           <span>{selected.size} department{selected.size > 1 ? 's' : ''} selected</span>
           {allSelectedInactive ? (
-            <button className={styles.selActivateBtn} onClick={() => onToggleStatus([...selected])}>
+            <button className={styles.selActivateBtn} onClick={() => onToggleStatus(rows.filter((r) => selected.has(r.id)).map((r) => r.uuid))}>
               <Power size={13} /> Activate selected
             </button>
           ) : (
-            <button className={styles.selDeactivateBtn} onClick={() => onToggleStatus([...selected])}>
+            <button className={styles.selDeactivateBtn} onClick={() => onToggleStatus(rows.filter((r) => selected.has(r.id)).map((r) => r.uuid))}>
               <PowerOff size={13} /> Deactivate selected
             </button>
           )}

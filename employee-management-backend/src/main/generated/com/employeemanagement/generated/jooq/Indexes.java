@@ -5,6 +5,7 @@ package com.employeemanagement.generated.jooq;
 
 
 import com.employeemanagement.generated.jooq.tables.Employees;
+import com.employeemanagement.generated.jooq.tables.ListValues;
 
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -27,4 +28,5 @@ public class Indexes {
     public static final Index IDX_EMPLOYEES_EMPLOYMENT_TYPE_ID = Internal.createIndex(DSL.name("idx_employees_employment_type_id"), Employees.EMPLOYEES, new OrderField[] { Employees.EMPLOYEES.EMPLOYMENT_TYPE_ID }, false);
     public static final Index IDX_EMPLOYEES_JOINING_DATE = Internal.createIndex(DSL.name("idx_employees_joining_date"), Employees.EMPLOYEES, new OrderField[] { Employees.EMPLOYEES.JOINING_DATE }, false);
     public static final Index IDX_EMPLOYEES_STATUS_ID = Internal.createIndex(DSL.name("idx_employees_status_id"), Employees.EMPLOYEES, new OrderField[] { Employees.EMPLOYEES.STATUS_ID }, false);
+    public static final Index IDX_LIST_VALUES_LIST_NAME_ID = Internal.createIndex(DSL.name("idx_list_values_list_name_id"), ListValues.LIST_VALUES, new OrderField[] { ListValues.LIST_VALUES.LIST_NAME_ID }, false);
 }

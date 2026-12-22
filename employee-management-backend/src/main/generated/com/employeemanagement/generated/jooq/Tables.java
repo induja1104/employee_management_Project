@@ -6,6 +6,8 @@ package com.employeemanagement.generated.jooq;
 
 import com.employeemanagement.generated.jooq.tables.Departments;
 import com.employeemanagement.generated.jooq.tables.Employees;
+import com.employeemanagement.generated.jooq.tables.ListNames;
+import com.employeemanagement.generated.jooq.tables.ListValues;
 
 
 /**
@@ -27,4 +29,17 @@ public class Tables {
      * of skill UUIDs.
      */
     public static final Employees EMPLOYEES = Employees.EMPLOYEES;
+
+    /**
+     * Stores the category names for all configurable application dropdowns.
+     * Each row represents one dropdown category, e.g. Employment Type, Employee
+     * Status, Designation, Skill.
+     */
+    public static final ListNames LIST_NAMES = ListNames.LIST_NAMES;
+
+    /**
+     * Stores the individual dropdown options for each list_names category. Each
+     * row is one selectable option, e.g. 'Full-time' under Employment Type.
+     */
+    public static final ListValues LIST_VALUES = ListValues.LIST_VALUES;
 }

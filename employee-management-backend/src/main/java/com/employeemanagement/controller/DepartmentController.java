@@ -3,6 +3,8 @@ package com.employeemanagement.controller;
 import com.employeemanagement.dto.department.DepartmentCreateRequest;
 import com.employeemanagement.dto.department.DepartmentCreateResponse;
 import com.employeemanagement.dto.department.DepartmentDropdownResponse;
+import com.employeemanagement.dto.department.DepartmentPatchRequest;
+import com.employeemanagement.dto.department.DepartmentPatchResponse;
 import com.employeemanagement.dto.department.DepartmentResponse;
 import com.employeemanagement.dto.department.DepartmentUpdateRequest;
 import com.employeemanagement.dto.department.DepartmentUpdateResponse;
@@ -14,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -71,6 +74,38 @@ public class DepartmentController {
             @Valid @RequestBody DepartmentUpdateRequest request) {
         log.info("[DepartmentController] update — id={} name='{}'", id, request.getName());
         return ResponseEntity.ok(departmentService.update(id, request));
+    }
+
+    /** PATCH /departments/{id} */
+    @PatchMapping("/{id}")
+    public ResponseEntity<DepartmentPatchResponse> patch(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody DepartmentPatchRequest request) {
+        log.info("[DepartmentController] patch — id={} nameSupplied={} isActive={}",
+                id, request.getName() != null, request.getIsActive());
+        return ResponseEntity.ok(departmentService.patch(id, request));
+    }
+
+    /** PATCH /departments/{id}/activate */
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<DepartmentPatchResponse> activate(
+            @PathVariable("id") UUID id) {
+        log.info("[DepartmentController] activate — id={}", id);
+        DepartmentPatchRequest request = DepartmentPatchRequest.builder()
+                .isActive(true)
+                .build();
+        return ResponseEntity.ok(departmentService.patch(id, request));
+    }
+
+    /** PATCH /departments/{id}/deactivate */
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<DepartmentPatchResponse> deactivate(
+            @PathVariable("id") UUID id) {
+        log.info("[DepartmentController] deactivate — id={}", id);
+        DepartmentPatchRequest request = DepartmentPatchRequest.builder()
+                .isActive(false)
+                .build();
+        return ResponseEntity.ok(departmentService.patch(id, request));
     }
 
     /** GET /departments/dropdown */
