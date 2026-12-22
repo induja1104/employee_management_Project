@@ -403,28 +403,34 @@ export default function DepartmentsPage() {
     // Each selected row is toggled to the inverse of its current status, so a
     // mixed selection activates the inactive rows and vice versa. Employee
     // records are never touched by this action.
-    const targets = departments.filter((d) => deleteIds?.includes(d.id) && d.uuid);
+    const targets = departments.filter((d) => deleteIds?.includes(d.uuid));
 
     setSelected(new Set());
     setDeleteIds(null);
 
     if (targets.length === 0) return;
 
-    // Determine the action for the toast — driven by the dialog's isActivating
-    // logic (all-inactive → activating, otherwise deactivating).
+    // Determine action and toast message up-front from the row data we already
+    // have — capture as plain strings so the async closure never reads stale state.
     const isActivating = targets.every((d) => d.status === 'Inactive');
     const toastType    = isActivating ? 'activate' : 'deactivate';
     const actionWord   = isActivating ? 'activated' : 'deactivated';
+    const firstName    = targets[0].name;
     const toastMessage = targets.length === 1
-      ? `"${targets[0].name}" ${actionWord}`
+      ? `"${firstName}" ${actionWord}`
       : `${targets.length} departments ${actionWord}`;
+
+    const patches = targets.map((d) => ({
+      uuid:     d.uuid,
+      isActive: d.status !== 'Active',
+    }));
 
     (async () => {
       setLoading(true);
       setFetchError(null);
       try {
-        await Promise.all(targets.map((d) =>
-          patchDepartment(d.uuid, { isActive: d.status !== 'Active' })
+        await Promise.all(patches.map(({ uuid, isActive }) =>
+          patchDepartment(uuid, { isActive })
         ));
         await fetchDepartments(appliedFilters, page, pageSize);
         showToast(toastMessage, toastType);
