@@ -164,6 +164,60 @@ export async function patchDepartment(id, payload) {
 }
 
 /**
+ * PATCH /departments/{id}/activate
+ *
+ * Activates a department. Shows as "activate" in the browser network tab.
+ *
+ * @param {string} id department UUID
+ * @returns {Promise<object>} the patched DepartmentPatchResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function activateDepartment(id) {
+  const response = await fetch(
+    `${BASE_URL}/departments/${encodeURIComponent(id)}/activate`,
+    { method: 'PATCH', headers: { 'Content-Type': 'application/json' } }
+  );
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (body.message) errorMessage = body.message;
+    } catch (_) { /* non-JSON */ }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
+ * PATCH /departments/{id}/deactivate
+ *
+ * Deactivates a department. Shows as "deactivate" in the browser network tab.
+ *
+ * @param {string} id department UUID
+ * @returns {Promise<object>} the patched DepartmentPatchResponse from the server
+ * @throws {Error} with a human-readable message on 4xx/5xx or network failure
+ */
+export async function deactivateDepartment(id) {
+  const response = await fetch(
+    `${BASE_URL}/departments/${encodeURIComponent(id)}/deactivate`,
+    { method: 'PATCH', headers: { 'Content-Type': 'application/json' } }
+  );
+
+  if (!response.ok) {
+    let errorMessage = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (body.message) errorMessage = body.message;
+    } catch (_) { /* non-JSON */ }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
+/**
  * POST /departments
  *
  * Sends a create-department request to the backend.

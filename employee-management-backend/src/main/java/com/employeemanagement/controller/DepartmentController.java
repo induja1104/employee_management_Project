@@ -86,6 +86,28 @@ public class DepartmentController {
         return ResponseEntity.ok(departmentService.patch(id, request));
     }
 
+    /** PATCH /departments/{id}/activate */
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<DepartmentPatchResponse> activate(
+            @PathVariable("id") UUID id) {
+        log.info("[DepartmentController] activate — id={}", id);
+        DepartmentPatchRequest request = DepartmentPatchRequest.builder()
+                .isActive(true)
+                .build();
+        return ResponseEntity.ok(departmentService.patch(id, request));
+    }
+
+    /** PATCH /departments/{id}/deactivate */
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<DepartmentPatchResponse> deactivate(
+            @PathVariable("id") UUID id) {
+        log.info("[DepartmentController] deactivate — id={}", id);
+        DepartmentPatchRequest request = DepartmentPatchRequest.builder()
+                .isActive(false)
+                .build();
+        return ResponseEntity.ok(departmentService.patch(id, request));
+    }
+
     /** GET /departments/dropdown */
     @GetMapping("/dropdown")
     public ResponseEntity<List<DepartmentDropdownResponse>> getDropdown() {

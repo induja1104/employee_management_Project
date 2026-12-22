@@ -5,7 +5,7 @@ import {
   BarChart2, SlidersHorizontal,
 } from 'lucide-react';
 import { EMPLOYEES } from '../data/employeeData';
-import { createDepartment, getAllDepartments, getDepartmentById, patchDepartment } from '../api/departmentApi';
+import { activateDepartment, deactivateDepartment, createDepartment, getAllDepartments, getDepartmentById, patchDepartment } from '../api/departmentApi';
 import DeptTable      from '../components/departments/DeptTable';
 import DeptModal      from '../components/departments/DeptModal';
 import DeptViewDrawer from '../components/departments/DeptViewDrawer';
@@ -166,7 +166,8 @@ function FilterModal({ open, pending, onChange, onApply, onReset, onClose }) {
 function ToggleStatusDialog({ open, departments, toggleIds, onConfirm, onCancel }) {
   if (!open || !toggleIds) return null;
 
-  const targets    = departments.filter((d) => toggleIds.includes(d.id));
+  // toggleIds now contains UUIDs — match on d.uuid
+  const targets    = departments.filter((d) => toggleIds.includes(d.uuid));
   const isActivating = targets.length > 0 && targets.every((d) => d.status === 'Inactive');
   const names      = targets.map((d) => d.name).join(', ');
   const action     = isActivating ? 'Activate' : 'Deactivate';
@@ -430,7 +431,7 @@ export default function DepartmentsPage() {
       setFetchError(null);
       try {
         await Promise.all(patches.map(({ uuid, isActive }) =>
-          patchDepartment(uuid, { isActive })
+          isActive ? activateDepartment(uuid) : deactivateDepartment(uuid)
         ));
         await fetchDepartments(appliedFilters, page, pageSize);
         showToast(toastMessage, toastType);
