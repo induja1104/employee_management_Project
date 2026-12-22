@@ -175,7 +175,7 @@ export async function patchDepartment(id, payload) {
 export async function activateDepartment(id) {
   const response = await fetch(
     `${BASE_URL}/departments/${encodeURIComponent(id)}/activate`,
-    { method: 'PATCH', headers: { 'Content-Type': 'application/json' } }
+    { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ isActive: true }) }
   );
 
   if (!response.ok) {
@@ -202,7 +202,7 @@ export async function activateDepartment(id) {
 export async function deactivateDepartment(id) {
   const response = await fetch(
     `${BASE_URL}/departments/${encodeURIComponent(id)}/deactivate`,
-    { method: 'PATCH', headers: { 'Content-Type': 'application/json' } }
+    { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ isActive: false }) }
   );
 
   if (!response.ok) {
