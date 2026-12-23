@@ -462,7 +462,7 @@ export default function DepartmentsPage() {
     try {
       const [fresh, empData] = await Promise.all([
         getDepartmentById(dept.uuid),
-        getAllEmployees({ department: dept.uuid, pageSize: 1000, sortBy: 'name', sortDirection: 'ASC' }),
+        getAllEmployees({ department: dept.uuid, pageSize: 500, sortBy: 'name', sortDirection: 'ASC' }),
       ]);
       setViewTarget(toRow(fresh));
       setViewEmployees(empData.employees ?? []);
