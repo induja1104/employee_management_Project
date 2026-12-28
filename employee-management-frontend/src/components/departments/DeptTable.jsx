@@ -1,6 +1,7 @@
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AgGridReact } from 'ag-grid-react';
-import { Eye, Pencil, PowerOff, Power } from 'lucide-react';
+import { Eye, Pencil, PowerOff, Power, MoreHorizontal } from 'lucide-react';
 import styles from './DeptTable.module.css';
 
 /* ── Cell renderers ─────────────────────────────────────────────────────── */
@@ -29,6 +30,62 @@ function EmpCountCell({ value }) {
   return <span className={styles.empCount}>{value ?? 0}</span>;
 }
 
+/* ── Three-dots actions menu (portal-based to escape AG Grid event capture) ── */
+
+function DeptActionsMenu({ data, onView, onEdit, onToggleStatus, triggerRef, onClose }) {
+  const menuRef = useRef(null);
+
+  const rect = triggerRef.current?.getBoundingClientRect();
+  const top  = rect ? rect.bottom + window.scrollY + 4 : 0;
+  const right = rect ? window.innerWidth - rect.right : 0;
+
+  useEffect(() => {
+    function handleDown(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target) &&
+          triggerRef.current && !triggerRef.current.contains(e.target)) {
+        onClose();
+      }
+    }
+    document.addEventListener('mousedown', handleDown);
+    return () => document.removeEventListener('mousedown', handleDown);
+  }, [onClose, triggerRef]);
+
+  const isInactive = data.status === 'Inactive';
+
+  return createPortal(
+    <div
+      ref={menuRef}
+      className={styles.menuDropdown}
+      style={{ position: 'absolute', top, right, left: 'auto' }}
+    >
+      <button className={`${styles.menuItem} ${styles.viewItem}`}
+        onMouseDown={(e) => { e.stopPropagation(); onClose(); onView(data); }}>
+        <Eye size={13} /> View
+      </button>
+      <button
+        className={`${styles.menuItem} ${styles.editItem}`}
+        disabled={isInactive}
+        style={isInactive ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+        title={isInactive ? 'Activate this department to edit it' : 'Edit'}
+        onMouseDown={(e) => { e.stopPropagation(); if (!isInactive) { onClose(); onEdit(data); } }}>
+        <Pencil size={13} /> Edit
+      </button>
+      {isInactive ? (
+        <button className={`${styles.menuItem} ${styles.activateItem}`}
+          onMouseDown={(e) => { e.stopPropagation(); onClose(); onToggleStatus([data.uuid]); }}>
+          <Power size={13} /> Activate
+        </button>
+      ) : (
+        <button className={`${styles.menuItem} ${styles.deactivateItem}`}
+          onMouseDown={(e) => { e.stopPropagation(); onClose(); onToggleStatus([data.uuid]); }}>
+          <PowerOff size={13} /> Deactivate
+        </button>
+      )}
+    </div>,
+    document.body
+  );
+}
+
 /* ── Main component ─────────────────────────────────────────────────────── */
 
 export default function DeptTable({
@@ -36,7 +93,7 @@ export default function DeptTable({
   selected, onSelectAll, onSelectOne,
   onView, onEdit, onToggleStatus,
   onPageChange, onPageSizeChange,
-  employees, loading,
+  loading,
 }) {
   const totalPages       = Math.max(1, Math.ceil(totalRows / pageSize));
   const start            = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -46,13 +103,12 @@ export default function DeptTable({
   const selectedRows     = rows.filter((r) => selected.has(r.id));
   const allSelectedInactive = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Inactive');
 
-  /* Enrich rows with employee count so AG Grid can use it as a plain field */
-  const enrichedRows = useMemo(() =>
-    rows.map((dept) => ({
-      ...dept,
-      empCount: employees.filter((e) => e.department === dept.name).length,
-    })),
-  [rows, employees]);
+  /* Rows already carry empCount from the API response — no client-side enrichment needed */
+  const enrichedRows = rows;
+
+  // Track which row's menu is open + the trigger button's ref for positioning
+  const [openRowId, setOpenRowId] = useState(null);
+  const triggerRef = useRef(null);
 
   /* Stable cell renderers */
   const NameCell = useCallback(({ data }) => {
@@ -62,33 +118,38 @@ export default function DeptTable({
 
   const ActionsCell = useCallback(({ data }) => {
     if (!data) return null;
+    const isOpen = openRowId === data.id;
     return (
-      <div className={styles.actions}>
-        <button className={`${styles.actionBtn} ${styles.viewBtn}`} title="View" onClick={() => onView(data)}>
-          <Eye size={14} />
-        </button>
+      <div className={styles.menuWrap}>
         <button
-          className={`${styles.actionBtn} ${styles.editBtn}`}
-          title={data.status === 'Inactive' ? 'Activate this department to edit it' : 'Edit'}
-          disabled={data.status === 'Inactive'}
-          style={data.status === 'Inactive' ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
-          onClick={() => onEdit(data)}
+          className={styles.menuTrigger}
+          title="Actions"
+          onMouseDown={(e) => {
+            e.stopPropagation();
+            if (isOpen) {
+              setOpenRowId(null);
+            } else {
+              triggerRef.current = e.currentTarget;
+              setOpenRowId(data.id);
+            }
+          }}
         >
-          <Pencil size={14} />
+          <MoreHorizontal size={16} />
         </button>
-        {data.status === 'Inactive' ? (
-          <button className={`${styles.actionBtn} ${styles.activateBtn}`} title="Activate" onClick={() => onToggleStatus([data.uuid])}>
-            <Power size={14} />
-          </button>
-        ) : (
-          <button className={`${styles.actionBtn} ${styles.deactivateBtn}`} title="Deactivate" onClick={() => onToggleStatus([data.uuid])}>
-            <PowerOff size={14} />
-          </button>
+        {isOpen && (
+          <DeptActionsMenu
+            data={data}
+            onView={onView}
+            onEdit={onEdit}
+            onToggleStatus={onToggleStatus}
+            triggerRef={triggerRef}
+            onClose={() => setOpenRowId(null)}
+          />
         )}
       </div>
     );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onView, onEdit, onToggleStatus]);
+  }, [openRowId, onView, onEdit, onToggleStatus]);
 
   const CheckboxCell = useCallback(({ data }) => {
     if (!data) return null;
@@ -144,7 +205,7 @@ export default function DeptTable({
       filter: 'agTextColumnFilter',
     },
     {
-      field: 'empCount',
+      field: 'employeeCount',
       headerName: 'Employees',
       cellRenderer: EmpCountCell,
       width: 100,

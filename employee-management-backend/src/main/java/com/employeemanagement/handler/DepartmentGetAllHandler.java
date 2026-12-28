@@ -14,6 +14,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Handles all business logic for the paginated department list.
@@ -59,8 +63,14 @@ public class DepartmentGetAllHandler {
         List<DepartmentsRecord> rows = departmentRepository.findAll(request);
         int totalCount               = departmentRepository.countAll(request);
 
+        // Batch-fetch employee counts for every department on this page in one query.
+        Set<UUID> deptIds = rows.stream()
+                .map(DepartmentsRecord::getId)
+                .collect(Collectors.toSet());
+        Map<UUID, Integer> empCounts = departmentRepository.countEmployeesByDepartmentIds(deptIds);
+
         List<DepartmentResponse> departments = rows.stream()
-                .map(departmentMapper::toResponse)
+                .map(r -> departmentMapper.toResponse(r, empCounts.getOrDefault(r.getId(), 0)))
                 .toList();
 
         int totalPages = pageSize > 0 ? (int) Math.ceil((double) totalCount / pageSize) : 0;

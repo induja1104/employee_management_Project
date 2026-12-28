@@ -2,7 +2,6 @@ import {
   LayoutDashboard,
   Users,
   Building2,
-  LogOut,
   ChevronRight,
 } from 'lucide-react';
 import styles from './Sidebar.module.css';
@@ -64,18 +63,6 @@ export default function Sidebar({ activePage, collapsed, mobileOpen, onNavigate,
           ))}
         </ul>
       </nav>
-
-      {/* Logout */}
-      <div className={styles.sidebarFooter}>
-        <button
-          className={`${styles.navItem} ${styles.logout}`}
-          title={collapsed ? 'Logout' : undefined}
-          onClick={onCloseMobileNav}
-        >
-          <LogOut size={18} className={styles.navIcon} />
-          {!collapsed && <span className={styles.navLabel}>Logout</span>}
-        </button>
-      </div>
     </aside>
   );
 }
